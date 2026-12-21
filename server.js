@@ -828,6 +828,9 @@ io.on('connection', (socket) => {
     // -- Evento: Audio de Usuario (Chat de Voz) --
     socket.on('sendAudio', (datos) => {
         const { audioData, clave, nombre } = datos;
+        const sizeBytes = audioData ? audioData.length : 0;
+        const header = audioData ? audioData.slice(0, 45) : 'VACIO';
+        console.log(`[AUDIO-SERVER] Recibido de "${nombre}" en sala "${clave}" | bytes=${sizeBytes} | header=${header}`);
 
         // Simplemente retransmitimos a la sala.
         // No guardamos en disco (memoria efímera de Socket.io).
@@ -837,7 +840,15 @@ io.on('connection', (socket) => {
                 type: 'audio',
                 nombre: nombre
             });
+            console.log(`[AUDIO-SERVER] Reenviado a sala "${clave}" (${partidas[clave].jugadores.length} jugadores)`);
+        } else {
+            console.warn(`[AUDIO-SERVER] Sala "${clave}" no encontrada para reenviar audio.`);
         }
+    });
+
+    // -- DEBUG TEMPORAL: Logs de reproducción de audio desde clientes (visible en Render) --
+    socket.on('audioDebugLog', (info) => {
+        console.log(`[AUDIO-CLIENT][${info.user || 'anon'}][${info.platform || 'unknown'}] ${info.event}:`, info.details || '');
     });
 
     // -- NUEVOS EVENTOS DE ESTADO Y EXPULSIÓN --

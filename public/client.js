@@ -20,6 +20,25 @@ let audioQueue = [];
 let isPlayingQueue = false;
 let currentAudioPlaying = null; // Trackeamos el audio actual
 
+// Helper temporal para enviar logs de audio al servidor (Render)
+function logAudioDebug(event, details) {
+    console.log(`[AUDIO-DEBUG] ${event}`, details || '');
+    try {
+        const ua = navigator.userAgent || '';
+        const isIOS = /iPhone|iPad|iPod/i.test(ua);
+        const isAndroid = /Android/i.test(ua);
+        const platform = isIOS ? 'iOS' : (isAndroid ? 'Android' : 'Desktop');
+        socket.emit('audioDebugLog', {
+            user: miNombre || 'sin-nombre',
+            platform: platform,
+            event: event,
+            details: typeof details === 'string' ? details : JSON.stringify(details)
+        });
+    } catch (e) {
+        console.warn("No se pudo enviar audioDebugLog:", e);
+    }
+}
+
 function processAudioQueue() {
     if (isPlayingQueue || audioQueue.length === 0) return;
 
@@ -27,19 +46,44 @@ function processAudioQueue() {
     const nextAudioEl = audioQueue.shift();
     currentAudioPlaying = nextAudioEl; // Guardamos referencia global
 
+    const srcHeader = (nextAudioEl.src || '').slice(0, 45);
     console.log("Reproduciendo audio de cola...");
+    logAudioDebug('queue-play-attempt', {
+        header: srcHeader,
+        len: (nextAudioEl.src || '').length,
+        readyState: nextAudioEl.readyState,
+        autoPlayAudio: autoPlayAudio
+    });
 
     // Configurar evento de fin para el siguiente
     nextAudioEl.onended = () => {
         console.log("Audio terminado via onended.");
+        logAudioDebug('queue-play-ended', { header: srcHeader });
         isPlayingQueue = false;
         currentAudioPlaying = null; // Limpiamos referencia
         processAudioQueue();
     };
 
+    nextAudioEl.onerror = () => {
+        const mediaErr = nextAudioEl.error;
+        logAudioDebug('queue-media-error', {
+            code: mediaErr ? mediaErr.code : null,
+            message: mediaErr ? mediaErr.message : 'unknown',
+            header: srcHeader
+        });
+    };
+
     // Intentar reproducir
-    nextAudioEl.play().catch(err => {
+    nextAudioEl.play().then(() => {
+        logAudioDebug('queue-play-success', { header: srcHeader });
+    }).catch(err => {
         console.warn("Error al reproducir audio de cola:", err);
+        logAudioDebug('queue-play-failed', {
+            name: err ? err.name : 'unknown',
+            message: err ? err.message : String(err),
+            header: srcHeader,
+            readyState: nextAudioEl.readyState
+        });
         // Si falla, marcamos como libre y seguimos con el siguiente
         isPlayingQueue = false;
         currentAudioPlaying = null;
@@ -715,6 +759,12 @@ function setupAudioRecording(btnElement, getClave) {
 
                     // Crear Blob y convertir a Base64
                     const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                    logAudioDebug('record-stop', {
+                        recorderMimeType: mediaRecorder.mimeType || 'empty',
+                        blobType: audioBlob.type,
+                        blobSize: audioBlob.size,
+                        chunks: audioChunks.length
+                    });
                     const reader = new FileReader();
                     reader.readAsDataURL(audioBlob);
                     reader.onloadend = () => {
@@ -722,6 +772,11 @@ function setupAudioRecording(btnElement, getClave) {
                         const clave = getClave();
 
                         if (clave && clave !== '---') {
+                            logAudioDebug('record-emit', {
+                                clave: clave,
+                                len: base64Audio ? base64Audio.length : 0,
+                                header: base64Audio ? base64Audio.slice(0, 45) : 'VACIO'
+                            });
                             socket.emit('sendAudio', {
                                 audioData: base64Audio,
                                 clave: clave,
