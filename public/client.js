@@ -356,7 +356,7 @@ function mostrarMensajeChat(logElement, data) {
         // Indicador visual + botón ▶ para reproducir manualmente o volver a escuchar
         html += `<span class="msg-usuario" style="color:#e74c3c; display:inline-flex; align-items:center; gap:6px;">
                     🎤 Audio de ${data.nombre}
-                    <button type="button" class="btn-play-audio-msg" title="Reproducir audio" style="background:#e74c3c; color:#fff; border:none; border-radius:4px; padding:1px 6px; font-size:11px; cursor:pointer;">▶</button>
+                    <button type="button" class="btn-play-audio-msg" title="Reproducir audio">▶</button>
                  </span>`;
 
     } else if (data.type === 'alerta') {

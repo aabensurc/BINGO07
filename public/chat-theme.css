@@ -172,4 +172,29 @@
     font-weight: bold;
 }
 
+/* Botón cuadrado compacto para reproducir audio en el chat */
+.btn-play-audio-msg {
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    padding: 0;
+    margin: 0;
+    background-color: #e74c3c;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    font-size: 11px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.btn-play-audio-msg:hover,
+.btn-play-audio-msg:focus {
+    background-color: #c0392b;
+}
+
 /* Azul para sistema */
