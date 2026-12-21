@@ -15,10 +15,48 @@ let miNombre = "";
 const PLAYER_ID_KEY = 'bingoPlayerId';
 let isReconnecting = false; // Flag para silent reconnection
 
-// --- COLA DE AUDIO (Audio Queue) ---
+// --- COLA DE AUDIO (Audio Queue compatible con iOS + Android) ---
 let audioQueue = [];
 let isPlayingQueue = false;
-let currentAudioPlaying = null; // Trackeamos el audio actual
+let currentAudioPlaying = null; // HTMLAudioElement o { stop, isSource: true }
+let sharedAudioEl = null; // Único <audio> reutilizable (mejor compatibilidad en iOS)
+let audioUnlockDone = false;
+
+function getSharedAudioEl() {
+    if (!sharedAudioEl) {
+        sharedAudioEl = new Audio();
+        sharedAudioEl.playsInline = true;
+        sharedAudioEl.preload = 'auto';
+        sharedAudioEl.setAttribute('playsinline', '');
+        sharedAudioEl.setAttribute('webkit-playsinline', '');
+    }
+    return sharedAudioEl;
+}
+
+// Desbloquear AudioContext y el <audio> compartido en el primer toque/clic
+function unlockAudioForIOS() {
+    if (typeof SoundFX !== 'undefined') {
+        SoundFX.init();
+    }
+    if (!audioUnlockDone) {
+        try {
+            const el = getSharedAudioEl();
+            // Micro WAV silencioso para desbloquear la sesión multimedia de iOS Safari
+            el.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+            const p = el.play();
+            if (p && typeof p.then === 'function') {
+                p.then(() => {
+                    el.pause();
+                    el.currentTime = 0;
+                    audioUnlockDone = true;
+                }).catch(() => {});
+            }
+        } catch (e) {}
+    }
+}
+document.addEventListener('touchstart', unlockAudioForIOS, { passive: true, capture: true });
+document.addEventListener('pointerdown', unlockAudioForIOS, { passive: true, capture: true });
+document.addEventListener('click', unlockAudioForIOS, { passive: true, capture: true });
 
 // Helper temporal para enviar logs de audio al servidor (Render)
 function logAudioDebug(event, details) {
@@ -39,56 +77,142 @@ function logAudioDebug(event, details) {
     }
 }
 
-function processAudioQueue() {
-    if (isPlayingQueue || audioQueue.length === 0) return;
+function dataUrlToArrayBuffer(dataUrl) {
+    const base64 = dataUrl.split(',')[1];
+    if (!base64) throw new Error('DataURL sin base64');
+    const binary = atob(base64);
+    const len = binary.length;
+    const bytes = new Uint8Array(len);
+    for (let i = 0; i < len; i++) {
+        bytes[i] = binary.charCodeAt(i);
+    }
+    return bytes.buffer;
+}
 
-    isPlayingQueue = true;
-    const nextAudioEl = audioQueue.shift();
-    currentAudioPlaying = nextAudioEl; // Guardamos referencia global
-
-    const srcHeader = (nextAudioEl.src || '').slice(0, 45);
-    console.log("Reproduciendo audio de cola...");
-    logAudioDebug('queue-play-attempt', {
-        header: srcHeader,
-        len: (nextAudioEl.src || '').length,
-        readyState: nextAudioEl.readyState,
-        autoPlayAudio: autoPlayAudio
+function decodeAudioBufferCompat(ctx, arrayBuffer) {
+    return new Promise((resolve, reject) => {
+        ctx.decodeAudioData(
+            arrayBuffer.slice(0),
+            decoded => resolve(decoded),
+            err => reject(err || new Error('decodeAudioData falló'))
+        );
     });
+}
 
-    // Configurar evento de fin para el siguiente
-    nextAudioEl.onended = () => {
-        console.log("Audio terminado via onended.");
-        logAudioDebug('queue-play-ended', { header: srcHeader });
-        isPlayingQueue = false;
-        currentAudioPlaying = null; // Limpiamos referencia
-        processAudioQueue();
+function finishQueueItem() {
+    isPlayingQueue = false;
+    currentAudioPlaying = null;
+    processAudioQueue();
+}
+
+function playViaSharedAudioEl(dataUrl, srcHeader, onDone) {
+    const el = getSharedAudioEl();
+    currentAudioPlaying = el;
+
+    el.onended = () => {
+        logAudioDebug('queue-play-ended', { via: 'sharedEl', header: srcHeader });
+        onDone();
     };
-
-    nextAudioEl.onerror = () => {
-        const mediaErr = nextAudioEl.error;
+    el.onerror = () => {
+        const mediaErr = el.error;
         logAudioDebug('queue-media-error', {
+            via: 'sharedEl',
             code: mediaErr ? mediaErr.code : null,
             message: mediaErr ? mediaErr.message : 'unknown',
             header: srcHeader
         });
+        onDone();
     };
 
-    // Intentar reproducir
-    nextAudioEl.play().then(() => {
-        logAudioDebug('queue-play-success', { header: srcHeader });
+    el.src = dataUrl;
+    el.play().then(() => {
+        logAudioDebug('queue-play-success', { via: 'sharedEl', header: srcHeader });
     }).catch(err => {
-        console.warn("Error al reproducir audio de cola:", err);
+        console.warn("Error al reproducir audio via sharedEl:", err);
         logAudioDebug('queue-play-failed', {
+            via: 'sharedEl',
             name: err ? err.name : 'unknown',
             message: err ? err.message : String(err),
-            header: srcHeader,
-            readyState: nextAudioEl.readyState
+            header: srcHeader
         });
-        // Si falla, marcamos como libre y seguimos con el siguiente
-        isPlayingQueue = false;
-        currentAudioPlaying = null;
-        processAudioQueue();
+        onDone();
     });
+}
+
+async function playAudioItem(dataUrl, srcHeader, onDone) {
+    // 1. Intentar primero vía Web Audio API (AudioContext) - funciona sin bloqueo de autoplay en iOS
+    if (typeof SoundFX !== 'undefined') {
+        try {
+            SoundFX.init();
+            const ctx = SoundFX.ctx;
+            if (ctx && ctx.state === 'suspended') {
+                await ctx.resume();
+            }
+            if (ctx && ctx.state === 'running') {
+                const arrayBuffer = dataUrlToArrayBuffer(dataUrl);
+                const audioBuffer = await decodeAudioBufferCompat(ctx, arrayBuffer);
+                const source = ctx.createBufferSource();
+                source.buffer = audioBuffer;
+                source.connect(ctx.destination);
+
+                let ended = false;
+                currentAudioPlaying = {
+                    isSource: true,
+                    paused: false,
+                    ended: false,
+                    pause: function () {
+                        if (!ended) {
+                            ended = true;
+                            this.paused = true;
+                            this.ended = true;
+                            try { source.stop(); } catch (e) {}
+                        }
+                    },
+                    play: function () { return Promise.resolve(); }
+                };
+
+                source.onended = () => {
+                    if (!ended) {
+                        ended = true;
+                        logAudioDebug('queue-play-ended', { via: 'AudioContext', header: srcHeader });
+                        onDone();
+                    }
+                };
+
+                source.start(0);
+                logAudioDebug('queue-play-success', { via: 'AudioContext', header: srcHeader });
+                return;
+            }
+        } catch (err) {
+            logAudioDebug('queue-webaudio-fallback', {
+                name: err ? err.name : 'unknown',
+                message: err ? err.message : String(err),
+                header: srcHeader
+            });
+        }
+    }
+
+    // 2. Fallback: único elemento <audio playsinline> reutilizable
+    playViaSharedAudioEl(dataUrl, srcHeader, onDone);
+}
+
+function processAudioQueue() {
+    if (isPlayingQueue || audioQueue.length === 0) return;
+
+    isPlayingQueue = true;
+    const item = audioQueue.shift();
+    const dataUrl = typeof item === 'string' ? item : item.audioData;
+    const srcHeader = (dataUrl || '').slice(0, 45);
+
+    console.log("Reproduciendo audio de cola...");
+    logAudioDebug('queue-play-attempt', {
+        header: srcHeader,
+        len: (dataUrl || '').length,
+        autoPlayAudio: autoPlayAudio,
+        ctxState: (typeof SoundFX !== 'undefined' && SoundFX.ctx) ? SoundFX.ctx.state : 'none'
+    });
+
+    playAudioItem(dataUrl, srcHeader, finishQueueItem);
 }
 
 // NUEVA VARIABLE DE ESTADO GLOBAL PARA EL NOMBRE AUTENTICADO
@@ -229,15 +353,11 @@ function mostrarMensajeChat(logElement, data) {
     } else if (data.type === 'evento') {
         html += `<span class="msg-evento">${data.msg}</span>`;
     } else if (data.type === 'audio') {
-        // LÓGICA DE AUDIO OCULTO Y AUTO-PLAY
-        // Mostramos solo un indicador visual
-        html += `<span class="msg-usuario" style="color:#e74c3c; display:flex; align-items:center; gap:5px;">
-                    🎤 Audio de ${data.nombre} <span style="font-size:10px; opacity:0.7;">(Auto-Play)</span>
+        // Indicador visual + botón ▶ para reproducir manualmente o volver a escuchar
+        html += `<span class="msg-usuario" style="color:#e74c3c; display:inline-flex; align-items:center; gap:6px;">
+                    🎤 Audio de ${data.nombre}
+                    <button type="button" class="btn-play-audio-msg" title="Reproducir audio" style="background:#e74c3c; color:#fff; border:none; border-radius:4px; padding:1px 6px; font-size:11px; cursor:pointer;">▶</button>
                  </span>`;
-
-        // Elemento de audio oculto (pero funcional)
-        // Nota: 'autoplay' a veces se bloquea si no hubo interacción previa, pero en un juego de clic es probable que funcione.
-        html += `<audio src="${data.audioData}" style="display:none;" class="audio-oculto"></audio>`;
 
     } else if (data.type === 'alerta') {
         html += `<span class="msg-sistema">${data.msg}</span>`;
@@ -251,16 +371,19 @@ function mostrarMensajeChat(logElement, data) {
     // Auto-scroll al final
     logElement.scrollTop = logElement.scrollHeight;
 
-    // --- LÓGICA DE AUTO-PLAY CON COLA ---
-    if (data.type === 'audio' && autoPlayAudio) {
-        // Solo reproducir si NO soy yo quien lo envió (para evitar eco o redundancia)
-        if (data.nombre !== miNombre) {
-            const audioEl = div.querySelector('audio');
-            if (audioEl) {
-                // Encolar en lugar de reproducir inmediatamente
-                audioQueue.push(audioEl);
-                processAudioQueue();
-            }
+    if (data.type === 'audio' && data.audioData) {
+        const playBtn = div.querySelector('.btn-play-audio-msg');
+        if (playBtn) {
+            playBtn.addEventListener('click', () => {
+                unlockAudioForIOS();
+                playAudioItem(data.audioData, data.audioData.slice(0, 45), () => {});
+            });
+        }
+
+        // --- LÓGICA DE AUTO-PLAY CON COLA ---
+        if (autoPlayAudio && data.nombre !== miNombre) {
+            audioQueue.push({ audioData: data.audioData });
+            processAudioQueue();
         }
     }
 }
@@ -746,7 +869,16 @@ function setupAudioRecording(btnElement, getClave) {
                 }
 
                 const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                mediaRecorder = new MediaRecorder(stream);
+
+                // Preferir audio/mp4 (compatible tanto con iPhone Safari como con Android Chrome moderno)
+                let preferredMimeType = '';
+                if (typeof MediaRecorder.isTypeSupported === 'function') {
+                    const mimeCandidates = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'];
+                    preferredMimeType = mimeCandidates.find(t => MediaRecorder.isTypeSupported(t)) || '';
+                }
+                mediaRecorder = preferredMimeType
+                    ? new MediaRecorder(stream, { mimeType: preferredMimeType })
+                    : new MediaRecorder(stream);
 
                 audioChunks = [];
                 mediaRecorder.ondataavailable = (event) => {
@@ -757,9 +889,11 @@ function setupAudioRecording(btnElement, getClave) {
                     // Detener tracks
                     stream.getTracks().forEach(track => track.stop());
 
-                    // Crear Blob y convertir a Base64
-                    const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                    // Usar el mimeType real del grabador (evita etiquetar MP4 como audio/webm en iOS)
+                    const actualMimeType = mediaRecorder.mimeType || preferredMimeType || 'audio/mp4';
+                    const audioBlob = new Blob(audioChunks, { type: actualMimeType });
                     logAudioDebug('record-stop', {
+                        preferredMimeType: preferredMimeType || 'default',
                         recorderMimeType: mediaRecorder.mimeType || 'empty',
                         blobType: audioBlob.type,
                         blobSize: audioBlob.size,

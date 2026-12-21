@@ -13,7 +13,18 @@ const SoundFX = {
             this.ctx = new AudioContext();
         }
         if (this.ctx.state === 'suspended') {
-            this.ctx.resume();
+            this.ctx.resume().catch(() => {});
+        }
+        // Desbloqueo real en iOS Safari con un buffer silencioso de 1 muestra
+        if (!this.unlocked && this.ctx.state === 'running') {
+            try {
+                const buffer = this.ctx.createBuffer(1, 1, 22050);
+                const source = this.ctx.createBufferSource();
+                source.buffer = buffer;
+                source.connect(this.ctx.destination);
+                source.start(0);
+                this.unlocked = true;
+            } catch (e) {}
         }
     },
 
