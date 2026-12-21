@@ -58,25 +58,6 @@ document.addEventListener('touchstart', unlockAudioForIOS, { passive: true, capt
 document.addEventListener('pointerdown', unlockAudioForIOS, { passive: true, capture: true });
 document.addEventListener('click', unlockAudioForIOS, { passive: true, capture: true });
 
-// Helper temporal para enviar logs de audio al servidor (Render)
-function logAudioDebug(event, details) {
-    console.log(`[AUDIO-DEBUG] ${event}`, details || '');
-    try {
-        const ua = navigator.userAgent || '';
-        const isIOS = /iPhone|iPad|iPod/i.test(ua);
-        const isAndroid = /Android/i.test(ua);
-        const platform = isIOS ? 'iOS' : (isAndroid ? 'Android' : 'Desktop');
-        socket.emit('audioDebugLog', {
-            user: miNombre || 'sin-nombre',
-            platform: platform,
-            event: event,
-            details: typeof details === 'string' ? details : JSON.stringify(details)
-        });
-    } catch (e) {
-        console.warn("No se pudo enviar audioDebugLog:", e);
-    }
-}
-
 function dataUrlToArrayBuffer(dataUrl) {
     const base64 = dataUrl.split(',')[1];
     if (!base64) throw new Error('DataURL sin base64');
@@ -110,31 +91,16 @@ function playViaSharedAudioEl(dataUrl, srcHeader, onDone) {
     currentAudioPlaying = el;
 
     el.onended = () => {
-        logAudioDebug('queue-play-ended', { via: 'sharedEl', header: srcHeader });
         onDone();
     };
     el.onerror = () => {
-        const mediaErr = el.error;
-        logAudioDebug('queue-media-error', {
-            via: 'sharedEl',
-            code: mediaErr ? mediaErr.code : null,
-            message: mediaErr ? mediaErr.message : 'unknown',
-            header: srcHeader
-        });
         onDone();
     };
 
     el.src = dataUrl;
     el.play().then(() => {
-        logAudioDebug('queue-play-success', { via: 'sharedEl', header: srcHeader });
     }).catch(err => {
         console.warn("Error al reproducir audio via sharedEl:", err);
-        logAudioDebug('queue-play-failed', {
-            via: 'sharedEl',
-            name: err ? err.name : 'unknown',
-            message: err ? err.message : String(err),
-            header: srcHeader
-        });
         onDone();
     });
 }
@@ -174,21 +140,15 @@ async function playAudioItem(dataUrl, srcHeader, onDone) {
                 source.onended = () => {
                     if (!ended) {
                         ended = true;
-                        logAudioDebug('queue-play-ended', { via: 'AudioContext', header: srcHeader });
                         onDone();
                     }
                 };
 
                 source.start(0);
-                logAudioDebug('queue-play-success', { via: 'AudioContext', header: srcHeader });
                 return;
             }
         } catch (err) {
-            logAudioDebug('queue-webaudio-fallback', {
-                name: err ? err.name : 'unknown',
-                message: err ? err.message : String(err),
-                header: srcHeader
-            });
+            console.warn("AudioContext falló, usando fallback <audio>:", err);
         }
     }
 
@@ -205,12 +165,6 @@ function processAudioQueue() {
     const srcHeader = (dataUrl || '').slice(0, 45);
 
     console.log("Reproduciendo audio de cola...");
-    logAudioDebug('queue-play-attempt', {
-        header: srcHeader,
-        len: (dataUrl || '').length,
-        autoPlayAudio: autoPlayAudio,
-        ctxState: (typeof SoundFX !== 'undefined' && SoundFX.ctx) ? SoundFX.ctx.state : 'none'
-    });
 
     playAudioItem(dataUrl, srcHeader, finishQueueItem);
 }
@@ -892,13 +846,6 @@ function setupAudioRecording(btnElement, getClave) {
                     // Usar el mimeType real del grabador (evita etiquetar MP4 como audio/webm en iOS)
                     const actualMimeType = mediaRecorder.mimeType || preferredMimeType || 'audio/mp4';
                     const audioBlob = new Blob(audioChunks, { type: actualMimeType });
-                    logAudioDebug('record-stop', {
-                        preferredMimeType: preferredMimeType || 'default',
-                        recorderMimeType: mediaRecorder.mimeType || 'empty',
-                        blobType: audioBlob.type,
-                        blobSize: audioBlob.size,
-                        chunks: audioChunks.length
-                    });
                     const reader = new FileReader();
                     reader.readAsDataURL(audioBlob);
                     reader.onloadend = () => {
@@ -906,11 +853,6 @@ function setupAudioRecording(btnElement, getClave) {
                         const clave = getClave();
 
                         if (clave && clave !== '---') {
-                            logAudioDebug('record-emit', {
-                                clave: clave,
-                                len: base64Audio ? base64Audio.length : 0,
-                                header: base64Audio ? base64Audio.slice(0, 45) : 'VACIO'
-                            });
                             socket.emit('sendAudio', {
                                 audioData: base64Audio,
                                 clave: clave,
