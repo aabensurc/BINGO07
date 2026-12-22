@@ -610,6 +610,7 @@ socket.on('juegoTerminado', datos => {
         btnNuevaRondaHost.style.display = soyAnfitrion ? 'block' : 'none';
     }
 
+    if (typeof cerrarModalesSecundarios === 'function') cerrarModalesSecundarios();
     modalFinJuego.classList.add('visible');
     if (btnCantarBingo) btnCantarBingo.disabled = true;
     if (btnCantarBingoHost) btnCantarBingoHost.disabled = true;

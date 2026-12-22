@@ -109,7 +109,15 @@ function liberarWakeLock() {
     }
 }
 
+function cerrarModalesSecundarios() {
+    ['modalChatArcade', 'modalAjustesArcade', 'modalTablero75', 'modalGestionJugadores', 'modalGestorCartones'].forEach(id => {
+        const m = document.getElementById(id);
+        if (m) m.classList.remove('visible');
+    });
+}
+
 function cambiarPantalla(idSiguientePantalla) {
+    cerrarModalesSecundarios();
     document.querySelectorAll('.pantalla').forEach(p => {
         p.classList.remove('activa');
     });
