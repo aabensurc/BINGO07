@@ -195,8 +195,50 @@ socket.on('cartonCambiado', nuevaCartilla => {
     if (mensajeCambioCarton) setTimeout(() => { mensajeCambioCarton.style.opacity = 0; }, 3000);
 });
 
+function dispararAnimacionBolilla(stageId, actualEl, prevEl) {
+    const stage = document.getElementById(stageId);
+    if (stage) {
+        stage.classList.remove('is-drawing');
+        void stage.offsetWidth;
+        stage.classList.add('is-drawing');
+    }
+    if (actualEl) {
+        actualEl.classList.remove('anim-bola-drop', 'anim-bola-pop');
+        void actualEl.offsetWidth;
+        actualEl.classList.add('anim-bola-drop');
+    }
+    if (prevEl) {
+        prevEl.classList.remove('anim-bola-prev-slide');
+        void prevEl.offsetWidth;
+        prevEl.classList.add('anim-bola-prev-slide');
+    }
+}
+
+function actualizarBolasJugador(ficha, animar = true) {
+    const elAct = document.getElementById('jugadorFichaActual');
+    const elPrev = document.getElementById('jugadorFichaAnterior');
+    if (!elAct) return;
+    if (elPrev && elAct.dataset.ficha) {
+        elPrev.innerHTML = elAct.innerHTML;
+        elPrev.dataset.ficha = elAct.dataset.ficha;
+    }
+    elAct.innerHTML = `<span class="letra-mini">${ficha.letra}</span><span class="num-grande">${ficha.numero}</span>`;
+    elAct.dataset.ficha = `${ficha.letra}${ficha.numero}`;
+    if (animar) {
+        dispararAnimacionBolilla('spotlightStageJugador', elAct, elPrev);
+    }
+}
+
+function resetBolasJugador() {
+    const elAct = document.getElementById('jugadorFichaActual');
+    const elPrev = document.getElementById('jugadorFichaAnterior');
+    if (elAct) { elAct.textContent = '--'; delete elAct.dataset.ficha; elAct.classList.remove('anim-bola-drop'); }
+    if (elPrev) { elPrev.textContent = '--'; delete elPrev.dataset.ficha; elPrev.classList.remove('anim-bola-prev-slide'); }
+}
+
 socket.on('partidaIniciada', datos => {
     limpiarJuegoLocal();
+    resetBolasJugador();
     if (modalFinJuego) modalFinJuego.classList.remove('visible');
     miCartilla = datos.cartilla;
 
@@ -245,11 +287,7 @@ socket.on('fichaAnunciada', datos => {
             if (!isNaN(numPrevio)) fichaPreviaObj = { numero: numPrevio, letra: getLetraDeNumero(numPrevio) };
         }
         if (typeof HostUI !== 'undefined') HostUI.marcarFicha(ficha, fichaPreviaObj);
-        if (fichaActual) {
-            fichaActual.classList.remove('anim-bola-pop');
-            void fichaActual.offsetWidth;
-            fichaActual.classList.add('anim-bola-pop');
-        }
+        dispararAnimacionBolilla('spotlightStageHost', fichaActual, fichaAnterior);
         btnSortearFicha.disabled = false;
         const letra = ficha.letra.split('').join(' ');
         hablar(`${letra} ${ficha.numero}`);
@@ -261,6 +299,7 @@ socket.on('fichaAnunciada', datos => {
         }
     } else {
         if (typeof HostUI !== 'undefined') HostUI.marcarFicha(ficha, null);
+        actualizarBolasJugador(ficha, true);
         const letra = ficha.letra.split('').join(' ');
         hablar(`${letra} ${ficha.numero}`);
         const miCelda = cartillaJugador.querySelector(`.celda-3d[data-numero="${String(ficha.numero)}"]`);
@@ -374,6 +413,8 @@ socket.on('reconexionExitosa', datos => {
             HostUI.renderizarTableroVacio();
             datos.fichasHistorial.forEach(ficha => HostUI.marcarFicha(ficha));
         }
+        resetBolasJugador();
+        datos.fichasHistorial.forEach(ficha => actualizarBolasJugador(ficha, false));
         jugadorPatron.textContent = datos.patronTexto;
         if (displayClaveJugador) displayClaveJugador.textContent = datos.clave;
         if (typeof dibujarCartillaModerna === 'function') dibujarCartillaModerna(miCartilla, cartillaJugador);

@@ -271,12 +271,23 @@
             </div>
 
             <div class="area-sorteo-anfitrion">
-                <div class="contenedor-bolas-grandes">
-                    <div class="bola-wrapper"><span class="label-bola">ANTERIOR</span>
-                        <div id="fichaAnterior" class="bolilla-mediana">--</div>
+                <div id="spotlightStageHost" class="spotlight-stage">
+                    <div class="spotlight-beam-drop"></div>
+                    <div class="sparkles-ring">
+                        <span class="sparkle-star s1"></span>
+                        <span class="sparkle-star s2"></span>
+                        <span class="sparkle-star s3"></span>
+                        <span class="sparkle-star s4"></span>
+                        <span class="sparkle-star s5"></span>
+                        <span class="sparkle-star s6"></span>
                     </div>
-                    <div class="bola-wrapper"><span class="label-bola">ACTUAL</span>
-                        <div id="fichaActual" class="bolilla-gigante">--</div>
+                    <div class="contenedor-bolas-grandes">
+                        <div class="bola-wrapper"><span class="label-bola">ANTERIOR</span>
+                            <div id="fichaAnterior" class="bolilla-mediana">--</div>
+                        </div>
+                        <div class="bola-wrapper"><span class="label-bola">ACTUAL</span>
+                            <div id="fichaActual" class="bolilla-gigante">--</div>
+                        </div>
                     </div>
                 </div>
                 <button id="btnSortearFicha" class="btn-sortear">SACAR BOLILLA</button>
@@ -337,6 +348,21 @@
                             </svg>
                         </button>
                     </div>
+                </div>
+            </div>
+            <div id="spotlightStageJugador" class="spotlight-stage spotlight-jugador">
+                <div class="spotlight-beam-drop"></div>
+                <div class="sparkles-ring">
+                    <span class="sparkle-star s1"></span>
+                    <span class="sparkle-star s2"></span>
+                    <span class="sparkle-star s3"></span>
+                    <span class="sparkle-star s4"></span>
+                    <span class="sparkle-star s5"></span>
+                    <span class="sparkle-star s6"></span>
+                </div>
+                <div class="jugador-bolas-row">
+                    <div id="jugadorFichaAnterior" class="bolilla-mediana jugador-bola-prev">--</div>
+                    <div id="jugadorFichaActual" class="bolilla-gigante jugador-bola-act">--</div>
                 </div>
             </div>
             <div id="historialContenedor" class="historial-bolillas"><span style="color: white;">Esperando
