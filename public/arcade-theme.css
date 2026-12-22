@@ -950,15 +950,15 @@
     100% { opacity: 0.35; transform: translate(-50%, -50%) scale(1); }
 }
 
-/* Rayo de luz: se enciende SOLO al sortear, pasa SOBRE la cabecera y luego se desvanece */
+/* Rayo de luz: se enciende SOLO al sortear, pasa SOBRE la cabecera, enfocado a ACTUAL */
 .spotlight-beam-drop {
     position: absolute;
     top: -110px;
     left: 50%;
     transform: translateX(-50%);
-    width: 260px;
+    width: 148px;
     height: 270px;
-    background: linear-gradient(180deg, rgba(255, 250, 195, 0.82) 0%, rgba(255, 224, 102, 0.46) 50%, rgba(255, 224, 102, 0) 100%);
+    background: linear-gradient(180deg, rgba(255, 250, 195, 0.78) 0%, rgba(255, 224, 102, 0.42) 52%, rgba(255, 224, 102, 0) 100%);
     clip-path: polygon(30% 0%, 70% 0%, 100% 100%, 0% 100%);
     pointer-events: none;
     z-index: 25;
@@ -1163,16 +1163,56 @@
     }
 }
 
-/* --- BOLILLA 3D CON ARO GRUESO DEGRADADO POR LETRA (sin borde blanco) --- */
+/* --- BOLILLA 3D CON ARO GRUESO DEGRADADO POR LETRA (borde exterior suave) --- */
 .bolilla-gigante,
 .bolilla-mediana {
     position: relative;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
     border-radius: 50% !important;
-    border: 1px solid #8a5607 !important;
+    border: 0.75px solid rgba(138, 86, 7, 0.45) !important;
     background: linear-gradient(180deg, #ffda55 0%, #f39c12 52%, #b94a0c 100%) !important;
     color: #5c3300 !important;
-    box-shadow: 0 0 24px rgba(255, 224, 102, 0.72), 0 4px 10px rgba(0, 0, 0, 0.25), inset 0 4px 8px rgba(255, 255, 255, 0.42), inset 0 -6px 10px rgba(0, 0, 0, 0.26) !important;
+    box-shadow: 0 0 24px rgba(255, 224, 102, 0.72), 0 4px 10px rgba(0, 0, 0, 0.22), inset 0 4px 8px rgba(255, 255, 255, 0.42), inset 0 -6px 10px rgba(0, 0, 0, 0.24) !important;
     z-index: 2;
+}
+
+/* Tipografía compacta y centrada dentro del disco crema */
+.bolilla-gigante .letra-mini {
+    font-size: 14px !important;
+    font-weight: 900 !important;
+    line-height: 1 !important;
+    margin: 0 0 -1px 0 !important;
+    color: #6b4214 !important;
+    opacity: 0.9 !important;
+}
+
+.bolilla-gigante .numero-grande,
+.bolilla-gigante .num-grande {
+    font-size: 38px !important;
+    font-weight: 900 !important;
+    line-height: 0.98 !important;
+    letter-spacing: -1px !important;
+    margin: 0 !important;
+}
+
+.bolilla-mediana .letra-mini {
+    font-size: 9px !important;
+    font-weight: 900 !important;
+    line-height: 1 !important;
+    margin: 0 !important;
+    color: #6b4214 !important;
+    opacity: 0.85 !important;
+}
+
+.bolilla-mediana .numero-grande,
+.bolilla-mediana .num-grande {
+    font-size: 19px !important;
+    font-weight: 900 !important;
+    line-height: 1 !important;
+    margin: 0 !important;
 }
 
 /* Disco crema interior limpio (deja el aro de color más grueso) */
@@ -1189,31 +1229,31 @@
 .bolilla-gigante::before { inset: 17px; }
 .bolilla-mediana::before { inset: 10px; }
 
-/* Brillo especular tipo vidrio en la parte superior izquierda del aro */
+/* Brillo especular alargado tipo vidrio en la curva superior izquierda */
 .bolilla-gigante::after,
 .bolilla-mediana::after {
     content: '';
     position: absolute;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0) 70%);
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.85) 45%, rgba(255, 255, 255, 0.95) 60%, rgba(255, 255, 255, 0) 100%);
     pointer-events: none;
     z-index: 2;
 }
 
 .bolilla-gigante::after {
-    width: 24px;
-    height: 14px;
-    top: 8px;
-    left: 20px;
-    transform: rotate(-32deg);
+    width: 34px;
+    height: 11px;
+    top: 10px;
+    left: 14px;
+    transform: rotate(-34deg);
 }
 
 .bolilla-mediana::after {
-    width: 14px;
-    height: 8px;
-    top: 4px;
-    left: 11px;
-    transform: rotate(-32deg);
+    width: 20px;
+    height: 7px;
+    top: 5px;
+    left: 8px;
+    transform: rotate(-34deg);
 }
 
 .bolilla-gigante > *,
@@ -1222,26 +1262,26 @@
     z-index: 1;
 }
 
-/* Colores degradados ricos por letra B-I-N-G-O + borde fino del tono oscuro */
+/* Colores degradados ricos por letra B-I-N-G-O + borde muy sutil */
 .bolilla-gigante[data-letra="B"], .bolilla-mediana[data-letra="B"] {
     background: linear-gradient(180deg, #ff7675 0%, #e74c3c 52%, #8e1c14 100%) !important;
-    border-color: #7a1610 !important;
+    border-color: rgba(122, 22, 16, 0.45) !important;
 }
 .bolilla-gigante[data-letra="I"], .bolilla-mediana[data-letra="I"] {
     background: linear-gradient(180deg, #ffb85c 0%, #e67e22 52%, #9a3d00 100%) !important;
-    border-color: #823200 !important;
+    border-color: rgba(130, 50, 0, 0.45) !important;
 }
 .bolilla-gigante[data-letra="N"], .bolilla-mediana[data-letra="N"] {
     background: linear-gradient(180deg, #ffe45e 0%, #f1c40f 52%, #a67c00 100%) !important;
-    border-color: #8c6800 !important;
+    border-color: rgba(140, 104, 0, 0.42) !important;
 }
 .bolilla-gigante[data-letra="G"], .bolilla-mediana[data-letra="G"] {
     background: linear-gradient(180deg, #5ce69a 0%, #27ae60 52%, #145a32 100%) !important;
-    border-color: #0e4425 !important;
+    border-color: rgba(14, 68, 37, 0.45) !important;
 }
 .bolilla-gigante[data-letra="O"], .bolilla-mediana[data-letra="O"] {
     background: linear-gradient(180deg, #5dade2 0%, #2980b9 52%, #154360 100%) !important;
-    border-color: #0f3247 !important;
+    border-color: rgba(15, 50, 71, 0.45) !important;
 }
 
 .bolilla-gigante.anim-bola-drop {
