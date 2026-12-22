@@ -880,3 +880,117 @@
     color: #4a2c0a !important;
     box-shadow: 0 5px 0 #9c6419, 0 10px 24px rgba(0, 0, 0, 0.35) !important;
 }
+
+/* --- SPOTLIGHT JUGADOR (estilo Mesa de Juego) --- */
+.jugador-spotlight-area {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    margin: -4px auto 6px;
+    padding: 4px 0 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow: hidden;
+}
+
+.spotlight-beam {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 240px;
+    height: 170px;
+    background: linear-gradient(180deg, rgba(255, 244, 178, 0.42) 0%, rgba(255, 224, 102, 0.14) 55%, rgba(255, 224, 102, 0) 100%);
+    clip-path: polygon(32% 0%, 68% 0%, 100% 100%, 0% 100%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.mini-logo-juego {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1;
+    margin-bottom: 6px;
+}
+
+.mini-crown {
+    font-size: 13px;
+    margin-bottom: -2px;
+}
+
+.mini-logo-text {
+    font-family: 'Arial Black', Arial, sans-serif;
+    font-size: 14px;
+    font-weight: 900;
+    color: #fffaf0;
+    text-shadow: 0 2px 0 #8a5607, 0 3px 6px rgba(0, 0, 0, 0.35);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.mini-logo-text small {
+    font-size: 8px;
+    letter-spacing: 2px;
+    color: #ffd86f;
+}
+
+.jugador-bolas-row {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+}
+
+.jugador-bola-prev {
+    width: 56px;
+    height: 56px;
+    font-size: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.05;
+}
+
+.jugador-bola-act {
+    width: 92px;
+    height: 92px;
+    font-size: 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.02;
+}
+
+.jugador-bola-act .letra-mini,
+.jugador-bola-prev .letra-mini {
+    font-size: 12px;
+    font-weight: 900;
+    opacity: 0.78;
+}
+
+.jugador-bola-act .num-grande,
+.jugador-bola-prev .num-grande {
+    font-weight: 900;
+}
+
+#pantalla-juego-jugador .historial-bolillas {
+    max-width: 440px;
+    margin: 0 auto 6px;
+    background: rgba(12, 46, 44, 0.35);
+    border: 1.5px solid rgba(255, 255, 255, 0.22);
+    border-radius: 14px;
+    padding: 5px 8px;
+}
+
+#pantalla-juego-jugador .historial-bolillas > :first-child {
+    animation: bolaPopIn 0.45s ease;
+}
