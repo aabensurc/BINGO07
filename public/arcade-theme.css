@@ -881,116 +881,120 @@
     box-shadow: 0 5px 0 #9c6419, 0 10px 24px rgba(0, 0, 0, 0.35) !important;
 }
 
-/* --- SPOTLIGHT JUGADOR (estilo Mesa de Juego) --- */
-.jugador-spotlight-area {
+/* --- CABECERA JUGADOR (estilo exacto del mockup) --- */
+.header-jugador.header-jugador-arcade {
     position: relative;
-    width: 100%;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    background: linear-gradient(180deg, rgba(130, 198, 188, 0.72) 0%, rgba(76, 152, 144, 0.72) 100%) !important;
+    border: 2px solid rgba(255, 255, 255, 0.45) !important;
+    border-radius: 26px !important;
+    padding: 6px 10px 6px 6px !important;
+    margin: 10px auto 12px !important;
     max-width: 440px;
-    margin: -4px auto 6px;
-    padding: 4px 0 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+}
+
+.hj-izq {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.header-jugador-arcade .hj-avatar {
+    width: 56px !important;
+    height: 56px !important;
+    min-width: 56px;
+    border-radius: 50% !important;
+    border: 3.5px solid #f4c65d !important;
+    box-shadow: 0 0 0 2px #9c6419, 0 4px 8px rgba(0, 0, 0, 0.3) !important;
+    background-color: #ffeaa7;
+    background-size: cover;
+    background-position: center;
+    margin: -6px 0 -6px -4px;
+}
+
+.hj-datos {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    overflow: hidden;
+    align-items: flex-start;
+    gap: 4px;
+    min-width: 0;
 }
 
-.spotlight-beam {
-    position: absolute;
-    top: -12px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 240px;
-    height: 170px;
-    background: linear-gradient(180deg, rgba(255, 244, 178, 0.42) 0%, rgba(255, 224, 102, 0.14) 55%, rgba(255, 224, 102, 0) 100%);
-    clip-path: polygon(32% 0%, 68% 0%, 100% 100%, 0% 100%);
-    pointer-events: none;
-    z-index: 0;
-}
-
-.mini-logo-juego {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    line-height: 1;
-    margin-bottom: 6px;
-}
-
-.mini-crown {
+.hj-nombre-pill {
+    background: linear-gradient(180deg, #fffdf6 0%, #f5e6c8 100%);
+    color: #4a2c0a;
+    font-weight: 900;
     font-size: 13px;
-    margin-bottom: -2px;
+    padding: 2px 12px;
+    border-radius: 12px;
+    border: 1.5px solid #d4943a;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+    max-width: 130px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-.mini-logo-text {
-    font-family: 'Arial Black', Arial, sans-serif;
-    font-size: 14px;
+.hj-saldo-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: linear-gradient(180deg, #fffdf6 0%, #f5e6c8 100%);
+    color: #4a2c0a;
     font-weight: 900;
-    color: #fffaf0;
-    text-shadow: 0 2px 0 #8a5607, 0 3px 6px rgba(0, 0, 0, 0.35);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-.mini-logo-text small {
-    font-size: 8px;
-    letter-spacing: 2px;
-    color: #ffd86f;
-}
-
-.jugador-bolas-row {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 18px;
-}
-
-.jugador-bola-prev {
-    width: 56px;
-    height: 56px;
-    font-size: 18px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    line-height: 1.05;
-}
-
-.jugador-bola-act {
-    width: 92px;
-    height: 92px;
-    font-size: 32px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    line-height: 1.02;
-}
-
-.jugador-bola-act .letra-mini,
-.jugador-bola-prev .letra-mini {
     font-size: 12px;
-    font-weight: 900;
-    opacity: 0.78;
-}
-
-.jugador-bola-act .num-grande,
-.jugador-bola-prev .num-grande {
-    font-weight: 900;
-}
-
-#pantalla-juego-jugador .historial-bolillas {
-    max-width: 440px;
-    margin: 0 auto 6px;
-    background: rgba(12, 46, 44, 0.35);
-    border: 1.5px solid rgba(255, 255, 255, 0.22);
+    padding: 1px 10px 1px 2px;
     border-radius: 14px;
-    padding: 5px 8px;
+    border: 1.5px solid #d4943a;
 }
 
-#pantalla-juego-jugador .historial-bolillas > :first-child {
-    animation: bolaPopIn 0.45s ease;
+.hj-moneda {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(180deg, #ffe066 0%, #f39c12 100%);
+    border: 1.5px solid #b9770e;
+    color: #5c3300;
+    font-size: 9px;
+    font-weight: 900;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+}
+
+.hj-der {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.hj-codigo-pill {
+    background: linear-gradient(180deg, #fffdf6 0%, #f5e6c8 100%);
+    color: #4a2c0a;
+    font-weight: 900;
+    font-size: 13px;
+    padding: 5px 12px;
+    border-radius: 16px;
+    border: 2px solid #d4943a;
+    box-shadow: 0 2px 0 #a37024;
+    white-space: nowrap;
+}
+
+.header-jugador-arcade .hj-btn-gear {
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px;
+    padding: 0 !important;
+    border-radius: 12px !important;
+    background: linear-gradient(180deg, #ffd460 0%, #f39c12 100%) !important;
+    border: 2px solid #b9770e !important;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5), 0 3px 0 #8a5607 !important;
+    font-size: 20px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
 }

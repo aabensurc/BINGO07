@@ -195,36 +195,13 @@ socket.on('cartonCambiado', nuevaCartilla => {
     if (mensajeCambioCarton) setTimeout(() => { mensajeCambioCarton.style.opacity = 0; }, 3000);
 });
 
-function actualizarBolasJugador(ficha) {
-    const elAct = document.getElementById('jugadorFichaActual');
-    const elPrev = document.getElementById('jugadorFichaAnterior');
-    if (!elAct) return;
-    if (elPrev && elAct.dataset.ficha) {
-        elPrev.innerHTML = elAct.innerHTML;
-        elPrev.dataset.ficha = elAct.dataset.ficha;
-    }
-    elAct.innerHTML = `<span class="letra-mini">${ficha.letra}</span><span class="num-grande">${ficha.numero}</span>`;
-    elAct.dataset.ficha = `${ficha.letra}${ficha.numero}`;
-    elAct.classList.remove('anim-bola-pop');
-    void elAct.offsetWidth;
-    elAct.classList.add('anim-bola-pop');
-}
-
-function resetBolasJugador() {
-    const elAct = document.getElementById('jugadorFichaActual');
-    const elPrev = document.getElementById('jugadorFichaAnterior');
-    if (elAct) { elAct.textContent = '--'; delete elAct.dataset.ficha; }
-    if (elPrev) { elPrev.textContent = '--'; delete elPrev.dataset.ficha; }
-}
-
 socket.on('partidaIniciada', datos => {
     limpiarJuegoLocal();
-    resetBolasJugador();
     if (modalFinJuego) modalFinJuego.classList.remove('visible');
     miCartilla = datos.cartilla;
 
     const saldoTexto = `S/. ${parseFloat(datos.saldoActual || 0).toFixed(2)}`;
-    if (displaySaldoJugador) displaySaldoJugador.textContent = saldoTexto;
+    if (displaySaldoJugador) displaySaldoJugador.textContent = parseFloat(datos.saldoActual || 0).toFixed(2);
     if (displaySaldoAnfitrion) displaySaldoAnfitrion.textContent = saldoTexto;
 
     if (soyAnfitrion) {
@@ -282,7 +259,6 @@ socket.on('fichaAnunciada', datos => {
             setTimeout(() => miCelda.classList.remove('llamada'), 3000);
         }
     } else {
-        actualizarBolasJugador(ficha);
         const letra = ficha.letra.split('').join(' ');
         hablar(`${letra} ${ficha.numero}`);
         const miCelda = cartillaJugador.querySelector(`.celda-3d[data-numero="${String(ficha.numero)}"]`);
@@ -343,7 +319,7 @@ socket.on('reconexionExitosa', datos => {
     soyAnfitrion = datos.esAnfitrion;
 
     const saldoTexto = `S/. ${parseFloat(datos.saldo || 0).toFixed(2)}`;
-    if (displaySaldoJugador) displaySaldoJugador.textContent = saldoTexto;
+    if (displaySaldoJugador) displaySaldoJugador.textContent = parseFloat(datos.saldo || 0).toFixed(2);
     if (displaySaldoAnfitrion) displaySaldoAnfitrion.textContent = saldoTexto;
 
     limpiarJuegoLocal(false);
@@ -369,10 +345,6 @@ socket.on('reconexionExitosa', datos => {
     datos.fichasHistorial.forEach(ficha => {
         if (typeof agregarBolillaHistorial === 'function') agregarBolillaHistorial(ficha, historialContenedor);
     });
-    if (!soyAnfitrion) {
-        resetBolasJugador();
-        datos.fichasHistorial.forEach(ficha => actualizarBolasJugador(ficha));
-    }
 
     const playerId = localStorage.getItem(PLAYER_ID_KEY);
     const savedMarks = JSON.parse(localStorage.getItem(`bingoMarks-${playerId}`) || '[]');

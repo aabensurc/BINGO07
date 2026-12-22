@@ -374,23 +374,23 @@
 
         <!-- PANTALLA 4: JUGADOR -->
         <section id="pantalla-juego-jugador" class="pantalla" style="padding:0;">
-            <div class="header-jugador">
-                <div class="perfil-usuario">
-                    <div class="avatar-img"></div>
-                    <div class="datos-usuario">
-                        <span class="nombre-usuario" id="nombreJugadorDisplay">Jugador</span>
-                        <span class="puntos-usuario">Jugador</span>
-                    </div>
-                    <div class="contenedor-saldo-badge">
-                        <span id="displaySaldoJugador" class="badge-saldo">S/. 0.00</span>
+            <div class="header-jugador header-jugador-arcade">
+                <div class="hj-izq">
+                    <div class="avatar-img hj-avatar"></div>
+                    <div class="hj-datos">
+                        <span class="hj-nombre-pill" id="nombreJugadorDisplay">Jugador</span>
+                        <span class="hj-saldo-pill">
+                            <span class="hj-moneda">S/.</span>
+                            <span id="displaySaldoJugador">0.00</span>
+                        </span>
                     </div>
                 </div>
-                <div class="header-derecha">
-                    <div class="codigo-sala-badge" title="Código de Sala">
+                <div class="header-derecha hj-der">
+                    <div class="hj-codigo-pill" title="Código de Sala">
                         🔑 <span id="displayClaveJugador">---</span>
                     </div>
                     <div class="contenedor-ajustes-wrapper">
-                        <button id="btnAjustes" class="btn-ajustes">⚙️</button>
+                        <button id="btnAjustes" class="btn-ajustes hj-btn-gear" title="Ajustes">⚙️</button>
                         <div id="menuAjustes" class="ajustes-menu">
                             <div class="ajuste-item">🎨 Color Mesa <input type="color" id="inputColorTema"
                                     value="#2ecc71"></div>
@@ -435,18 +435,6 @@
                             </div>
                         </div>
                     </div>
-                </div>
-            </div>
-            <!-- Spotlight radial desde arriba + Logo mini + Bolillas 3D -->
-            <div class="jugador-spotlight-area">
-                <div class="spotlight-beam"></div>
-                <div class="mini-logo-juego">
-                    <span class="mini-crown">👑</span>
-                    <span class="mini-logo-text">BINGO <small>FAMILIAR</small></span>
-                </div>
-                <div class="jugador-bolas-row">
-                    <div id="jugadorFichaAnterior" class="bolilla-mediana jugador-bola-prev">--</div>
-                    <div id="jugadorFichaActual" class="bolilla-gigante jugador-bola-act">--</div>
                 </div>
             </div>
             <div id="historialContenedor" class="historial-bolillas"><span style="color: white;">Esperando
