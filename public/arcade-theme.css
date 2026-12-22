@@ -910,28 +910,45 @@
     justify-content: center;
     width: 100%;
     max-width: 430px;
-    margin: 0 auto 8px;
-    padding: 12px 0 8px;
+    min-height: 132px;
+    margin: 0 auto 10px;
+    padding: 14px 0 8px;
     overflow: visible;
 }
 
 .spotlight-stage.spotlight-jugador {
-    margin: -4px auto 4px;
-    padding: 8px 0 6px;
+    min-height: 118px;
+    margin: -4px auto 6px;
+    padding: 10px 0 6px;
+}
+
+/* Halo radial dorado intenso detrás de la bolilla central */
+.spotlight-stage::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 56%;
+    transform: translate(-50%, -50%);
+    width: 190px;
+    height: 190px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 246, 178, 0.82) 0%, rgba(255, 215, 90, 0.42) 38%, rgba(255, 210, 80, 0) 72%);
+    pointer-events: none;
+    z-index: 1;
 }
 
 .spotlight-beam-drop {
     position: absolute;
-    top: -16px;
+    top: -18px;
     left: 50%;
     transform: translateX(-50%);
-    width: 220px;
-    height: 155px;
-    background: linear-gradient(180deg, rgba(255, 244, 178, 0.36) 0%, rgba(255, 224, 102, 0.14) 55%, rgba(255, 224, 102, 0) 100%);
-    clip-path: polygon(30% 0%, 70% 0%, 100% 100%, 0% 100%);
+    width: 240px;
+    height: 175px;
+    background: linear-gradient(180deg, rgba(255, 250, 200, 0.62) 0%, rgba(255, 224, 102, 0.28) 52%, rgba(255, 224, 102, 0) 100%);
+    clip-path: polygon(28% 0%, 72% 0%, 100% 100%, 0% 100%);
     pointer-events: none;
-    z-index: 0;
-    opacity: 0.72;
+    z-index: 1;
+    opacity: 0.92;
 }
 
 .spotlight-stage.is-drawing .spotlight-beam-drop {
@@ -939,34 +956,35 @@
 }
 
 @keyframes beamFlash {
-    0% { opacity: 0.35; filter: brightness(1); }
-    30% { opacity: 1; filter: brightness(1.45); }
-    100% { opacity: 0.72; filter: brightness(1); }
+    0% { opacity: 0.55; filter: brightness(1); }
+    30% { opacity: 1; filter: brightness(1.55); }
+    100% { opacity: 0.92; filter: brightness(1); }
 }
 
 .sparkles-ring {
     position: absolute;
     inset: 0;
     pointer-events: none;
-    z-index: 3;
+    z-index: 4;
 }
 
 .sparkle-star {
     position: absolute;
     width: 16px;
     height: 16px;
-    background: linear-gradient(135deg, #fffdf0 0%, #ffd86f 100%);
+    background: linear-gradient(135deg, #ffffff 0%, #ffe066 100%);
     clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
     opacity: 0;
-    filter: drop-shadow(0 0 6px rgba(255, 232, 125, 0.95));
+    filter: drop-shadow(0 0 8px rgba(255, 240, 140, 1));
 }
 
-.sparkle-star.s1 { top: 8px; left: 26%; width: 15px; height: 15px; }
-.sparkle-star.s2 { top: 14px; right: 20%; width: 18px; height: 18px; }
-.sparkle-star.s3 { top: 44%; right: 14%; width: 13px; height: 13px; }
-.sparkle-star.s4 { bottom: 12px; right: 24%; width: 16px; height: 16px; }
-.sparkle-star.s5 { bottom: 14px; left: 28%; width: 12px; height: 12px; }
-.sparkle-star.s6 { top: 38%; left: 19%; width: 14px; height: 14px; }
+/* Diamantes simétricos alrededor de la bolilla ACTUAL centrada */
+.sparkle-star.s1 { top: 14px; left: calc(50% - 62px); width: 15px; height: 15px; }
+.sparkle-star.s2 { top: 12px; left: calc(50% + 48px); width: 18px; height: 18px; }
+.sparkle-star.s3 { top: 52%; left: calc(50% + 56px); width: 14px; height: 14px; }
+.sparkle-star.s4 { bottom: 6px; left: calc(50% + 36px); width: 16px; height: 16px; }
+.sparkle-star.s5 { bottom: 8px; left: calc(50% - 52px); width: 13px; height: 13px; }
+.sparkle-star.s6 { top: 48%; left: calc(50% - 70px); width: 13px; height: 13px; }
 
 .spotlight-stage.is-drawing .sparkle-star {
     animation: sparkleTwinkle 1.3s ease-out both;
@@ -989,13 +1007,13 @@
     0% {
         transform: translateY(-68px) scale(0.5) rotate(-20deg);
         opacity: 0.2;
-        box-shadow: 0 0 0 0 rgba(255, 224, 102, 0.9), 0 0 28px rgba(255, 215, 0, 0.9);
+        box-shadow: 0 0 0 0 rgba(255, 224, 102, 0.95), 0 0 36px rgba(255, 215, 0, 1);
         filter: brightness(1.35);
     }
     52% {
         transform: translateY(8px) scale(1.16) rotate(5deg);
         opacity: 1;
-        box-shadow: 0 0 0 18px rgba(255, 224, 102, 0), 0 0 38px rgba(255, 215, 0, 0.95);
+        box-shadow: 0 0 0 22px rgba(255, 224, 102, 0), 0 0 46px rgba(255, 215, 0, 1);
         filter: brightness(1.18);
     }
     74% {
@@ -1005,7 +1023,7 @@
     100% {
         transform: translateY(0) scale(1) rotate(0deg);
         opacity: 1;
-        box-shadow: 0 0 26px rgba(255, 224, 102, 0.65), inset -6px -8px 14px rgba(0, 0, 0, 0.18);
+        box-shadow: 0 0 34px rgba(255, 232, 120, 0.85), inset -6px -8px 14px rgba(0, 0, 0, 0.18);
         filter: brightness(1);
     }
 }
@@ -1029,16 +1047,45 @@
     animation: bolaSlidePrev 0.45s cubic-bezier(0.22, 1, 0.36, 1) both !important;
 }
 
+/* Centrado exacto de ACTUAL + ANTERIOR a su izquierda (Host y Jugador) */
+.contenedor-bolas-grandes {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 0 !important;
+}
+
+.contenedor-bolas-grandes .bola-wrapper:first-child {
+    position: absolute;
+    left: calc(50% - 138px);
+    top: 50%;
+    transform: translateY(-48%);
+    z-index: 2;
+}
+
+.contenedor-bolas-grandes .bola-wrapper:last-child {
+    position: relative;
+    z-index: 3;
+    margin: 0 auto;
+}
+
 .jugador-bolas-row {
     position: relative;
     z-index: 2;
+    width: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 20px;
 }
 
 .jugador-bola-prev {
+    position: absolute;
+    left: calc(50% - 122px);
+    top: 50%;
+    transform: translateY(-50%);
     width: 56px;
     height: 56px;
     font-size: 18px;
@@ -1047,12 +1094,15 @@
     align-items: center;
     justify-content: center;
     line-height: 1.05;
+    z-index: 2;
 }
 
 .jugador-bola-act {
-    width: 86px;
-    height: 86px;
-    font-size: 30px;
+    position: relative;
+    z-index: 3;
+    width: 96px;
+    height: 96px;
+    font-size: 34px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1072,9 +1122,9 @@
     font-weight: 900;
 }
 
-.contenedor-bolas-grandes {
-    position: relative;
-    z-index: 2;
+/* Ocultar el scroll de historial en Jugador (ahora todos usan el modal 1–75) */
+#pantalla-juego-jugador #historialContenedor {
+    display: none !important;
 }
 
 @keyframes bolaPopIn {
