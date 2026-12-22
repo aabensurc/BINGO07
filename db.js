@@ -28,12 +28,27 @@ db.exec(`
 `);
 
 const LOGROS_CATALOGO = {
-    primera_victoria: { id: 'primera_victoria', icono: '🏆', nombre: 'Primera Victoria', desc: 'Gana tu primera partida' },
-    racha_3: { id: 'racha_3', icono: '🔥', nombre: 'Imparable', desc: 'Gana 3 partidas en total' },
-    veterano: { id: 'veterano', icono: '🎖️', nombre: 'Veterano', desc: 'Juega 10 partidas' },
-    apagon: { id: 'apagon', icono: '👑', nombre: 'Rey del Apagón', desc: 'Gana con Cartón Lleno' },
-    millonario: { id: 'millonario', icono: '💰', nombre: 'Pozo Grande', desc: 'Acumula S/. 20.00+ de saldo' },
-    con_foto: { id: 'con_foto', icono: '📸', nombre: 'Con Estilo', desc: 'Sube tu foto de perfil' }
+    primera_victoria: { id: 'primera_victoria', icono: '🏆', nombre: 'Primera Victoria', desc: 'Gana tu primera partida', xp: 40 },
+    apagon: { id: 'apagon', icono: '👑', nombre: 'Rey del Apagón', desc: 'Gana con Cartón Lleno', xp: 80 },
+    con_foto: { id: 'con_foto', icono: '📸', nombre: 'Con Estilo', desc: 'Sube tu foto de perfil', xp: 25 },
+
+    // Cadena: Victorias
+    racha_3: { id: 'racha_3', chain: 'victorias', meta: 3, icono: '🔥', nombre: 'Imparable I', desc: 'Gana 3 partidas en total', xp: 60 },
+    racha_10: { id: 'racha_10', chain: 'victorias', meta: 10, icono: '🔥', nombre: 'Imparable II', desc: 'Gana 10 partidas en total', xp: 150 },
+    racha_25: { id: 'racha_25', chain: 'victorias', meta: 25, icono: '🔥', nombre: 'Imparable III', desc: 'Gana 25 partidas en total', xp: 300 },
+    racha_50: { id: 'racha_50', chain: 'victorias', meta: 50, icono: '🔥', nombre: 'Leyenda', desc: 'Gana 50 partidas en total', xp: 500 },
+
+    // Cadena: Partidas jugadas
+    veterano: { id: 'veterano', chain: 'partidas', meta: 10, icono: '🎖️', nombre: 'Veterano I', desc: 'Juega 10 partidas', xp: 50 },
+    veterano_2: { id: 'veterano_2', chain: 'partidas', meta: 25, icono: '🎖️', nombre: 'Veterano II', desc: 'Juega 25 partidas', xp: 100 },
+    veterano_3: { id: 'veterano_3', chain: 'partidas', meta: 50, icono: '🎖️', nombre: 'Veterano III', desc: 'Juega 50 partidas', xp: 200 },
+    veterano_4: { id: 'veterano_4', chain: 'partidas', meta: 100, icono: '🎖️', nombre: 'Maestro', desc: 'Juega 100 partidas', xp: 400 },
+
+    // Cadena: Saldo acumulado
+    millonario: { id: 'millonario', chain: 'saldo', meta: 20, icono: '💰', nombre: 'Pozo Grande I', desc: 'Acumula S/. 20.00+ de saldo', xp: 60 },
+    millonario_2: { id: 'millonario_2', chain: 'saldo', meta: 50, icono: '💰', nombre: 'Pozo Grande II', desc: 'Acumula S/. 50.00+ de saldo', xp: 120 },
+    millonario_3: { id: 'millonario_3', chain: 'saldo', meta: 100, icono: '💰', nombre: 'Pozo Grande III', desc: 'Acumula S/. 100.00+ de saldo', xp: 250 },
+    millonario_4: { id: 'millonario_4', chain: 'saldo', meta: 250, icono: '💰', nombre: 'Magnate', desc: 'Acumula S/. 250.00+ de saldo', xp: 500 }
 };
 
 function calcularNivel(xp) {
@@ -146,11 +161,13 @@ function registerUser({ usuario, contrasena, nombre, avatar }) {
     const playerId = 'u_' + crypto.randomUUID().slice(0, 12);
     const cleanAvatar = sanitizeAvatar(avatar);
     const logros = cleanAvatar ? ['con_foto'] : [];
+    const initXp = cleanAvatar ? (LOGROS_CATALOGO.con_foto.xp || 0) : 0;
+    const initNivel = calcularNivel(initXp);
 
     db.prepare(`
-        INSERT INTO users (usuario, contrasena, nombre, player_id, avatar, logros)
-        VALUES (?, ?, ?, ?, ?, ?)
-    `).run(cleanUser, hashPassword(contrasena), cleanName, playerId, cleanAvatar, JSON.stringify(logros));
+        INSERT INTO users (usuario, contrasena, nombre, player_id, avatar, logros, xp, nivel)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(cleanUser, hashPassword(contrasena), cleanName, playerId, cleanAvatar, JSON.stringify(logros), initXp, initNivel);
 
     const created = db.prepare('SELECT * FROM users WHERE player_id = ?').get(playerId);
     return { user: formatUserProfile(created) };
@@ -165,10 +182,16 @@ function updateUserAvatar(playerId, avatar) {
     if (!row) return { error: 'Solo los usuarios registrados pueden guardar foto de perfil.' };
 
     const logros = parseLogros(row.logros);
-    if (!logros.includes('con_foto')) logros.push('con_foto');
+    let xpGain = 0;
+    if (!logros.includes('con_foto')) {
+        logros.push('con_foto');
+        xpGain += LOGROS_CATALOGO.con_foto.xp || 0;
+    }
 
-    db.prepare('UPDATE users SET avatar = ?, logros = ? WHERE player_id = ?')
-        .run(cleanAvatar, JSON.stringify(logros), playerId);
+    const newXp = (row.xp || 0) + xpGain;
+    const newNivel = calcularNivel(newXp);
+    db.prepare('UPDATE users SET avatar = ?, logros = ?, xp = ?, nivel = ? WHERE player_id = ?')
+        .run(cleanAvatar, JSON.stringify(logros), newXp, newNivel, playerId);
 
     return { user: formatUserProfile(db.prepare('SELECT * FROM users WHERE player_id = ?').get(playerId)) };
 }
@@ -214,8 +237,6 @@ function recordGameResult({ playerId, won, patron, saldoDelta }) {
         xpGain += XP_VICTORIA_POR_PATRON[patron] || 35;
     }
 
-    const newXp = (row.xp || 0) + xpGain;
-    const newNivel = calcularNivel(newXp);
     const newVictorias = (row.victorias || 0) + (won ? 1 : 0);
     const newPartidas = (row.partidas_jugadas || 0) + 1;
     const newSaldo = Number((Number(row.saldo || 0) + Number(saldoDelta || 0)).toFixed(2));
@@ -223,17 +244,33 @@ function recordGameResult({ playerId, won, patron, saldoDelta }) {
     const logros = parseLogros(row.logros);
     const nuevosLogros = [];
     const grant = (id) => {
-        if (!logros.includes(id)) {
+        if (LOGROS_CATALOGO[id] && !logros.includes(id)) {
             logros.push(id);
             nuevosLogros.push(LOGROS_CATALOGO[id]);
+            xpGain += LOGROS_CATALOGO[id].xp || 0;
         }
     };
 
     if (newVictorias >= 1) grant('primera_victoria');
-    if (newVictorias >= 3) grant('racha_3');
-    if (newPartidas >= 10) grant('veterano');
     if (won && patron === 'carton_lleno') grant('apagon');
+
+    if (newVictorias >= 3) grant('racha_3');
+    if (newVictorias >= 10) grant('racha_10');
+    if (newVictorias >= 25) grant('racha_25');
+    if (newVictorias >= 50) grant('racha_50');
+
+    if (newPartidas >= 10) grant('veterano');
+    if (newPartidas >= 25) grant('veterano_2');
+    if (newPartidas >= 50) grant('veterano_3');
+    if (newPartidas >= 100) grant('veterano_4');
+
     if (newSaldo >= 20) grant('millonario');
+    if (newSaldo >= 50) grant('millonario_2');
+    if (newSaldo >= 100) grant('millonario_3');
+    if (newSaldo >= 250) grant('millonario_4');
+
+    const newXp = (row.xp || 0) + xpGain;
+    const newNivel = calcularNivel(newXp);
 
     db.prepare(`
         UPDATE users

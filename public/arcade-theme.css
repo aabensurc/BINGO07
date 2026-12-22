@@ -2569,3 +2569,77 @@ body.fondo-juego {
     box-shadow: 0 2px 0 #8a5607 !important;
     cursor: pointer;
 }
+
+/* --- BOTÓN CÁMARA EN ESQUINA DEL AVATAR (MI PERFIL) --- */
+.arcade-avatar-wrap-cam {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.btn-avatar-cam-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 24px !important;
+    height: 24px !important;
+    min-width: 24px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    background: linear-gradient(180deg, #ffd86f 0%, #d4943a 100%) !important;
+    border: 2px solid #fffdf6 !important;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.32) !important;
+    font-size: 11px !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 4;
+}
+
+/* --- LOGROS ESCALABLES CON XP Y PROGRESO --- */
+.logro-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    margin-bottom: 2px;
+}
+
+.logro-xp-badge {
+    background: #f39c12;
+    color: #fff;
+    font-size: 9.5px;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.logro-prog-wrap {
+    position: relative;
+    height: 12px;
+    background: rgba(138, 86, 7, 0.16);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.logro-prog-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, #58e058 0%, #27ae60 100%);
+    border-radius: 999px;
+}
+
+.logro-prog-wrap span {
+    position: relative;
+    z-index: 1;
+    font-size: 9px;
+    font-weight: 800;
+    color: #4a2c0a;
+}

@@ -117,9 +117,14 @@
                     <button type="button" id="btnLogout" class="btn-arcade-close oculto"
                         title="Cerrar Sesión">✕</button>
                     <div class="arcade-perfil-row">
-                        <div class="arcade-avatar-ring">
-                            <img id="perfilAvatarImg" class="perfil-avatar-img oculto" alt="Avatar">
-                            <span id="perfilAvatarFallback" class="perfil-avatar-fallback">👤</span>
+                        <div class="arcade-avatar-wrap-cam">
+                            <div class="arcade-avatar-ring">
+                                <img id="perfilAvatarImg" class="perfil-avatar-img oculto" alt="Avatar">
+                                <span id="perfilAvatarFallback" class="perfil-avatar-fallback">👤</span>
+                            </div>
+                            <button type="button" id="btnCambiarAvatar" class="btn-avatar-cam-badge oculto"
+                                title="Cambiar foto de perfil">📷</button>
+                            <input type="file" id="inputCambiarAvatar" accept="image/*" style="display:none;">
                         </div>
                         <div style="flex:1; min-width:0;">
                             <div id="bienvenidaNombre" class="arcade-nombre-perfil">Invitado</div>
@@ -133,14 +138,7 @@
                             <span id="perfilXpTexto" class="arcade-xp-label">Invitado</span>
                         </div>
                     </div>
-                    <div id="perfilAccionesLogin" class="perfil-acciones-login oculto"
-                        style="margin-top: 10px; margin-bottom: 0;">
-                        <button type="button" id="btnCambiarAvatar" class="btn-mini-perfil"
-                            style="background:#d4943a; border-color:#9c6419;">📷 Foto</button>
-                        <button type="button" id="btnVerPerfilLogros" class="btn-mini-perfil"
-                            style="background:#27ae60; border-color:#1e8449;">🏅 Logros</button>
-                        <input type="file" id="inputCambiarAvatar" accept="image/*" style="display:none;">
-                    </div>
+                    <div id="perfilAccionesLogin" class="oculto" style="display:none;"></div>
                 </div>
 
                 <!-- 3 Botones Arcade -->

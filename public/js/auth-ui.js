@@ -81,9 +81,11 @@ function actualizarTarjetaHome() {
     const nombreVisible = usuarioLogueadoNombre || miNombre || (inputNombre ? inputNombre.value.trim() : '');
     if (nombreEl) nombreEl.textContent = nombreVisible || 'Invitado';
 
+    const btnCambiarCam = document.getElementById('btnCambiarAvatar');
     if (usuarioLogueadoNombre && miPerfilUsuario) {
         if (subEl) subEl.textContent = `@${miPerfilUsuario.usuario} · Cuenta verificada`;
         if (acciones) acciones.classList.remove('oculto');
+        if (btnCambiarCam) btnCambiarCam.classList.remove('oculto');
         if (btnLogout) btnLogout.classList.remove('oculto');
         const xp = miPerfilUsuario.xp || 0;
         const nivel = miPerfilUsuario.nivel || 1;
@@ -114,6 +116,7 @@ function actualizarTarjetaHome() {
     } else {
         if (subEl) subEl.textContent = nombreVisible ? 'Jugando como Invitado' : 'Toca "Cuenta" para elegir tu nombre';
         if (acciones) acciones.classList.add('oculto');
+        if (btnCambiarCam) btnCambiarCam.classList.add('oculto');
         if (btnLogout) btnLogout.classList.add('oculto');
         if (lvl) lvl.textContent = 'Nv. 1';
         if (xpLabel) xpLabel.textContent = 'Invitado';
@@ -186,15 +189,49 @@ function abrirModalPerfilLogros() {
     if (mLogros) {
         const desbloqueados = p.logros || [];
         const todos = Object.values(catalogoLogros);
-        mLogros.innerHTML = todos.length === 0
-            ? '<div style="grid-column:1/-1; color:#888;">Inicia sesión y juega una partida para ver tus logros.</div>'
-            : todos.map(l => {
+        if (todos.length === 0) {
+            mLogros.innerHTML = '<div style="grid-column:1/-1; color:#888;">Inicia sesión y juega una partida para ver tus logros.</div>';
+        } else {
+            const visibles = [];
+            const chains = {};
+            todos.forEach(l => {
+                if (!l.chain) {
+                    visibles.push(l);
+                } else {
+                    if (!chains[l.chain]) chains[l.chain] = [];
+                    chains[l.chain].push(l);
+                }
+            });
+            Object.values(chains).forEach(lista => {
+                lista.sort((a, b) => (a.meta || 0) - (b.meta || 0));
+                const pendiente = lista.find(item => !desbloqueados.includes(item.id));
+                visibles.push(pendiente || lista[lista.length - 1]);
+            });
+
+            const valorActual = (chain) => {
+                if (chain === 'victorias') return p.victorias || 0;
+                if (chain === 'partidas') return p.partidasJugadas || 0;
+                if (chain === 'saldo') return Math.max(0, Number(p.saldo || 0));
+                return 0;
+            };
+
+            mLogros.innerHTML = visibles.map(l => {
                 const ok = desbloqueados.includes(l.id);
+                const xpBadge = l.xp ? `<small class="logro-xp-badge">+${l.xp} XP</small>` : '';
+                let progHtml = '';
+                if (l.chain && l.meta) {
+                    const actual = valorActual(l.chain);
+                    const pct = Math.min(100, Math.round((actual / l.meta) * 100));
+                    const txt = l.chain === 'saldo' ? `S/. ${actual.toFixed(0)}/${l.meta}` : `${Math.min(actual, l.meta)}/${l.meta}`;
+                    progHtml = `<div class="logro-prog-wrap"><div class="logro-prog-fill" style="width:${pct}%"></div><span>${txt}</span></div>`;
+                }
                 return `<div class="logro-item ${ok ? 'desbloqueado' : ''}">
-                    <strong>${l.icono} ${l.nombre}</strong><br>
+                    <div class="logro-top-row"><strong>${l.icono} ${l.nombre}</strong>${xpBadge}</div>
                     <span>${l.desc}</span>
+                    ${progHtml}
                 </div>`;
             }).join('');
+        }
     }
     modalPerfilLogros.classList.add('visible');
 }
