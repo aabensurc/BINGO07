@@ -2272,24 +2272,25 @@ body.fondo-juego {
     font-size: 16px !important;
 }
 
-/* --- BURBUJAS FLOTANTES DEL CHAT (2 apiladas a la derecha de la bolilla actual) --- */
+/* --- BURBUJAS FLOTANTES DEL CHAT (2 apiladas pegadas al borde derecho) --- */
 .floating-chat-bubbles {
     position: absolute;
-    right: 6px;
+    right: 4px;
     top: 50%;
     transform: translateY(-50%);
     width: calc(50% - 62px);
-    max-width: 145px;
+    max-width: 155px;
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    gap: 5px;
+    align-items: flex-end;
+    gap: 6px;
     pointer-events: none;
     z-index: 8;
 }
 
 .chat-bubble-float {
     display: flex;
+    flex-direction: row-reverse;
     align-items: center;
     gap: 5px;
     max-width: 100%;
@@ -2304,7 +2305,7 @@ body.fondo-juego {
 .chat-bubble-float.bubble-prev {
     opacity: 0.62;
     transform: scale(0.88);
-    transform-origin: left center;
+    transform-origin: right center;
 }
 
 .cbf-avatar {
@@ -2346,14 +2347,14 @@ body.fondo-juego {
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
     border: 1px solid rgba(255, 224, 102, 0.55);
-    border-radius: 12px 12px 12px 4px;
+    border-radius: 12px 12px 4px 12px;
     padding: 4px 8px;
     color: #fffaf0;
     font-family: 'Fredoka', 'Arial Rounded MT Bold', Arial, sans-serif;
     font-size: 11px;
     font-weight: 600;
     line-height: 1.15;
-    max-width: 112px;
+    max-width: 118px;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.24);
     overflow: hidden;
     text-overflow: ellipsis;
