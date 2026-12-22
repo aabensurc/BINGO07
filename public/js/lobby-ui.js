@@ -38,7 +38,9 @@ if (btnSalirPartidaHost) {
         if (menu) menu.classList.remove('visible');
         if (confirm("⚠️ ¿Estás seguro de cerrar la sala?\n\nEsto terminará la partida para TODOS los jugadores.")) {
             socket.emit('abandonarPartida');
-            localStorage.removeItem(PLAYER_ID_KEY);
+            if (!usuarioLogueadoNombre) {
+                localStorage.removeItem(PLAYER_ID_KEY);
+            }
             location.reload();
         }
     });

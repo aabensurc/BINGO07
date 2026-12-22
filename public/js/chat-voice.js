@@ -349,3 +349,15 @@ socket.on('systemLog', data => {
         mostrarMensajeChat(chatLogJugador, data);
     }
 });
+
+// Toggle expandir/contraer chat (Fase 2)
+document.querySelectorAll('.btn-toggle-chat').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const cont = btn.closest('.chat-expandible');
+        if (!cont) return;
+        const abierto = cont.classList.toggle('abierto');
+        btn.textContent = abierto ? '▼' : '▲';
+        const log = cont.querySelector('.chat-log');
+        if (log) log.scrollTop = log.scrollHeight;
+    });
+});

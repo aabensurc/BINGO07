@@ -213,7 +213,10 @@ function mostrarErrorFlotante(elementoError, mensaje, limpiar = false) {
 function salirDelJuegoTotalmente() {
     if (confirm("¿Seguro que quieres salir?")) {
         socket.emit('abandonarPartida');
-        localStorage.removeItem(PLAYER_ID_KEY);
+        // Si es invitado, limpiar su ID temporal; si está logueado, conservar su sesión y perfil
+        if (!usuarioLogueadoNombre) {
+            localStorage.removeItem(PLAYER_ID_KEY);
+        }
         location.reload();
     }
 }
