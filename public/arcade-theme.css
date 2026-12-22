@@ -1440,13 +1440,13 @@
 
 /* --- CARTILLA BINGO ESTILO PERGAMINO Y MOSTAZA (borde grueso + halo blanco 3D exterior) --- */
 .contenedor-cartilla-3d {
-    background: linear-gradient(180deg, #fff6e3 0%, #f5e2bc 100%) !important;
+    background: linear-gradient(180deg, #f3e0b8 0%, #ead09c 100%) !important;
     border: 8px solid #d99b38 !important;
     border-radius: 20px !important;
     padding: 9px !important;
     box-shadow:
         inset 0 0 0 1.5px #9c6419,
-        inset 0 0 12px 2px rgba(255, 255, 255, 0.78),
+        inset 0 0 12px 2px rgba(255, 255, 255, 0.72),
         0 0 0 1.5px #7d4c0e,
         0 0 14px 3px rgba(255, 255, 255, 0.28),
         0 6px 0 #8a5607,
@@ -1461,50 +1461,61 @@
     gap: 7px !important;
 }
 
-/* Cabeceras B-I-N-G-O glossy 3D con brillo en esquina superior izquierda */
+/* Cabeceras B-I-N-G-O glossy 3D con brillo chiquito y contorno de letra */
 .contenedor-cartilla-3d .header-letra {
     position: relative;
     overflow: hidden;
     height: 44px !important;
     border-radius: 11px !important;
     color: #fff !important;
-    font-size: 24px !important;
+    font-size: 25px !important;
     font-weight: 700 !important;
-    text-shadow: 0 2px 2px rgba(0, 0, 0, 0.32);
-    border: 1.5px solid rgba(0, 0, 0, 0.18) !important;
+    paint-order: stroke fill;
+    text-shadow: 0 2px 0 rgba(0, 0, 0, 0.16);
+    border: 1.5px solid rgba(0, 0, 0, 0.22) !important;
 }
 
 .contenedor-cartilla-3d .header-letra::before {
     content: '';
     position: absolute;
-    width: 14px;
-    height: 7px;
-    top: 5px;
-    left: 6px;
+    width: 9px;
+    height: 5px;
+    top: 4px;
+    left: 5px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.62);
-    transform: rotate(-22deg);
+    background: rgba(255, 255, 255, 0.72);
+    transform: rotate(-28deg);
     pointer-events: none;
 }
 
 .contenedor-cartilla-3d .header-letra.bg-b {
     background: linear-gradient(180deg, #ff8f85 0%, #e75a4d 100%) !important;
+    border-color: #8e2218 !important;
+    -webkit-text-stroke: 2px #8e2218;
     box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.55), 0 4px 0 #a93226 !important;
 }
 .contenedor-cartilla-3d .header-letra.bg-i {
     background: linear-gradient(180deg, #ffc08a 0%, #ee8744 100%) !important;
+    border-color: #9c4310 !important;
+    -webkit-text-stroke: 2px #9c4310;
     box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.55), 0 4px 0 #b5541a !important;
 }
 .contenedor-cartilla-3d .header-letra.bg-n {
     background: linear-gradient(180deg, #ffe680 0%, #f1b62e 100%) !important;
+    border-color: #9c6a06 !important;
+    -webkit-text-stroke: 2px #9c6a06;
     box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.55), 0 4px 0 #b47d0d !important;
 }
 .contenedor-cartilla-3d .header-letra.bg-g {
     background: linear-gradient(180deg, #7ef0b2 0%, #2fc076 100%) !important;
+    border-color: #14663b !important;
+    -webkit-text-stroke: 2px #14663b;
     box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.55), 0 4px 0 #1b824d !important;
 }
 .contenedor-cartilla-3d .header-letra.bg-o {
     background: linear-gradient(180deg, #7fc8ff 0%, #3a96de 100%) !important;
+    border-color: #164b78 !important;
+    -webkit-text-stroke: 2px #164b78;
     box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.55), 0 4px 0 #1e6299 !important;
 }
 
@@ -1524,6 +1535,21 @@
     color: #4a2c0a !important;
     border: 2px solid #b9770e !important;
     box-shadow: 0 3px 0 #8a5607, inset 0 2px 2px rgba(255, 255, 255, 0.55) !important;
+}
+
+/* Casilla central GRATIS: fondo crema claro con solo la estrellita dorada */
+.contenedor-cartilla-3d .celda-3d[data-numero="GRATIS"],
+.contenedor-cartilla-3d .celda-3d[data-numero="GRATIS"].marcada {
+    background: linear-gradient(180deg, #fffdf8 0%, #f6ecda 100%) !important;
+    border: 1.5px solid #e0cba6 !important;
+    box-shadow: 0 3px 0 #cbb186, inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+}
+
+.contenedor-cartilla-3d .celda-3d[data-numero="GRATIS"] .icono-estrella {
+    fill: #f5b82e !important;
+    stroke: #9c6419;
+    stroke-width: 18;
+    filter: drop-shadow(0 2px 2px rgba(138, 86, 7, 0.35));
 }
 
 .celda-3d.llamada {
