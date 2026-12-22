@@ -142,7 +142,8 @@ socket.on('actualizarLobby', datos => {
             ? `<img src="${j.avatar}" class="avatar-mini-lobby" alt="">`
             : `<span class="avatar-fallback-mini">👤</span>`;
         const nivelBadge = `<span class="badge-nivel-mini">Nv.${j.nivel || 1}</span>`;
-        const rankHtml = index === 0 ? `<span class="rank-star-1">★1</span>` : `${index + 1}`;
+        const rankClass = index === 0 ? 'rank-star-1' : (index === 1 ? 'rank-star-2' : (index === 2 ? 'rank-star-3' : 'rank-star-n'));
+        const rankHtml = `<span class="rank-star-badge ${rankClass}">★${index + 1}</span>`;
         const claseNombre = j.esAnfitrion ? 'color:#b9770e; font-weight:900;' : 'color:#4a2c0a;';
         const claseEstado = j.estado === 'ausente' ? 'status-rojo' : 'status-verde';
 
