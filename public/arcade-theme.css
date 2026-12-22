@@ -1445,7 +1445,9 @@
     border-radius: 18px !important;
     padding: 10px !important;
     box-shadow: 0 6px 0 #9c6419, 0 14px 26px rgba(0, 0, 0, 0.34), inset 0 2px 0 rgba(255, 255, 255, 0.65) !important;
+    width: calc(100% - 16px) !important;
     max-width: 430px !important;
+    box-sizing: border-box !important;
     margin: 0 auto 12px !important;
 }
 
