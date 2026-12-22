@@ -185,8 +185,12 @@ if (btnGestionarJugadoresHost && modalGestionJugadores) {
         modalGestionJugadores.classList.add('visible');
     });
 }
+const btnCerrarGestionJugadoresX = document.getElementById('btnCerrarGestionJugadoresX');
 if (btnCerrarGestionJugadores && modalGestionJugadores) {
     btnCerrarGestionJugadores.addEventListener('click', () => modalGestionJugadores.classList.remove('visible'));
+}
+if (btnCerrarGestionJugadoresX && modalGestionJugadores) {
+    btnCerrarGestionJugadoresX.addEventListener('click', () => modalGestionJugadores.classList.remove('visible'));
 }
 
 window.actualizarModalGestion = function (jugadores) {
@@ -194,22 +198,34 @@ window.actualizarModalGestion = function (jugadores) {
     listaGestionJugadores.innerHTML = '';
     jugadores.forEach((j, index) => {
         const div = document.createElement('div');
-        div.className = 'fila-ranking-modal';
-        const icono = j.esAnfitrion ? '👑' : '🧑';
-        const claseNombre = j.esAnfitrion ? 'color:#f1c40f;' : '';
+        div.className = 'fila-gestion-card';
+
+        const rankClass = index === 1 ? 'r2' : (index === 2 ? 'r3' : '');
+        const avatarInner = j.avatar
+            ? `<img src="${j.avatar}" class="avatar-mini-lobby" alt="">`
+            : `<span class="avatar-fallback-mini">👤</span>`;
         const claseEstado = j.estado === 'ausente' ? 'status-rojo' : 'status-verde';
+        const hostBadge = j.esAnfitrion ? `<span class="gestion-host-badge">Anfitrión</span>` : '';
+
         let botonExpulsar = '';
         if (soyAnfitrion && !j.esAnfitrion) {
-            botonExpulsar = `<button class="btn-expulsar" onclick="window.expulsarJugador('${j.playerId}')" title="Expulsar jugador">❌</button>`;
+            botonExpulsar = `<button type="button" class="btn-kick-circle" onclick="window.expulsarJugador('${j.playerId}')" title="Expulsar jugador">✕</button>`;
         }
+
         div.innerHTML = `
-            <div class="rank-num">${index + 1}</div>
-            <div class="rank-nombre" style="${claseNombre}; color: #2d3436; text-shadow: none;">
-                <div class="status-circle ${claseEstado}"></div>
-                ${icono} ${j.nombre}
+            <div class="gestion-rank ${rankClass}">#${index + 1}</div>
+            <div class="gestion-player-info">
+                <div class="avatar-status-wrap">
+                    ${avatarInner}
+                    <div class="status-circle ${claseEstado}"></div>
+                </div>
+                <div class="gestion-name-stack">
+                    <span class="gestion-name-text">${j.nombre}</span>
+                    ${hostBadge}
+                </div>
             </div>
-            <div class="rank-saldo">S/. ${(j.saldo || 0).toFixed(2)}</div>
-            <div class="rank-kick">${botonExpulsar}</div>
+            <div class="gestion-saldo">S/. ${(j.saldo || 0).toFixed(2)}</div>
+            <div style="text-align:center;">${botonExpulsar}</div>
         `;
         listaGestionJugadores.appendChild(div);
     });

@@ -542,24 +542,18 @@
         </div>
     </div>
 
-    <!-- NUEVO MODAL: GESTIÓN DE JUGADORES -->
+    <!-- MODAL: GESTIÓN DE JUGADORES (ESTILO ARCADE LIST VIEW) -->
     <div id="modalGestionJugadores" class="modal-overlay">
-        <div class="modal-contenido" style="max-width: 600px; width: 95%;">
-            <h2 style="color: #2d3436;">👥 Gestión de Jugadores</h2>
-            <p style="font-size: 14px; color: #666; margin-bottom: 10px;">Lista actual de jugadores en sala.</p>
+        <div class="modal-contenido arcade-modal-card" style="max-width: 400px !important;">
+            <div class="arcade-ribbon">👥 JUGADORES</div>
+            <button type="button" id="btnCerrarGestionJugadoresX" class="btn-arcade-close">✕</button>
+            <p style="font-size: 13px; color: #7a5228; font-weight: 700; margin: 2px 0 12px;">Administrar participantes de la sala</p>
 
-            <div class="ranking-header-modal">
-                <div style="text-align: center;">#</div>
-                <div style="text-align: left;">Jugador</div>
-                <div style="text-align: right;">S/.</div>
-                <div style="text-align: center;"></div>
-            </div>
-
-            <div id="listaGestionJugadores" style="max-height: 300px; overflow-y: auto; text-align: left; margin-top: 10px; color: #333;">
+            <div id="listaGestionJugadores" class="gestion-list-view">
                 <!-- Se llena dinámicamente -->
             </div>
 
-            <button id="btnCerrarGestionJugadores" class="btn-modal" style="margin-top: 20px; background: #95a5a6;">Cerrar</button>
+            <button type="button" id="btnCerrarGestionJugadores" class="btn-arcade btn-arcade-azul" style="margin-top: 14px; margin-bottom: 0;">CERRAR</button>
         </div>
     </div>
 
