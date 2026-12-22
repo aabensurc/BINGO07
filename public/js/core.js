@@ -110,7 +110,7 @@ function liberarWakeLock() {
 }
 
 function cerrarModalesSecundarios() {
-    ['modalChatArcade', 'modalAjustesArcade', 'modalTablero75', 'modalGestionJugadores', 'modalGestorCartones'].forEach(id => {
+    ['modalChatArcade', 'modalAjustesArcade', 'modalTablero75', 'modalGestionJugadores', 'modalGestorCartones', 'modalPatronArcade', 'modalApuestaArcade'].forEach(id => {
         const m = document.getElementById(id);
         if (m) m.classList.remove('visible');
     });

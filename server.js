@@ -121,7 +121,7 @@ function generarNumeroColumna(columna, numerosUsados) {
     const { min, max } = rangos[columna];
     let numero;
     do {
-        numero = Math.floor(Math.random() * (max - min + 1)) + min;
+        numero = crypto.randomInt(min, max + 1);
     } while (numerosUsados.has(numero));
     numerosUsados.add(numero);
     return numero;
@@ -162,7 +162,7 @@ function generarBombo() {
     });
 
     for (let i = bombo.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
+        const j = crypto.randomInt(0, i + 1);
         [bombo[i], bombo[j]] = [bombo[j], bombo[i]];
     }
     return bombo;

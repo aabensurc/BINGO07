@@ -204,36 +204,17 @@
                     <div id="lobby-vista-anfitrion"
                         style="width: 100%; display: flex; flex-direction: column; align-items: center;">
                         <div class="lobby-controles-fila" style="width:100%;">
-                            <div class="custom-select-wrapper" style="flex:1; min-width:160px; max-width:210px;">
-                                <div class="custom-select" id="dropdownPatrones">
-                                    <div class="select-trigger"
-                                        style="background:#fff; color:#4a2c0a; border:2px solid #d4943a; padding:7px 10px; font-size:12px;">
-                                        <span id="textoPatronSeleccionado">Línea Simple</span>
-                                        <span class="arrow">▼</span>
-                                    </div>
-                                    <div class="custom-options">
-                                        <span class="option selected" data-value="linea">Línea Simple
-                                            (Cualquiera)</span>
-                                        <span class="option" data-value="carton_lleno">Cartón Lleno (Apagón)</span>
-                                        <span class="option" data-value="cuadrado">Cuadrado (Marco)</span>
-                                        <span class="option" data-value="letra_l">Letra L</span>
-                                        <span class="option" data-value="l_invertida">L Invertida</span>
-                                        <span class="option" data-value="letra_x">Letra X (Aspa)</span>
-                                        <span class="option" data-value="cruz_mas">Cruz (+)</span>
-                                        <span class="option" data-value="diagonal_backslash">Diagonal (\)</span>
-                                        <span class="option" data-value="diagonal_slash">Diagonal Invertida (/)</span>
-                                        <span class="option" data-value="columna_b">Columna B</span>
-                                        <span class="option" data-value="columna_i">Columna I</span>
-                                        <span class="option" data-value="columna_n">Columna N</span>
-                                        <span class="option" data-value="columna_g">Columna G</span>
-                                        <span class="option" data-value="columna_o">Columna O</span>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="lobby-apuesta-pill">
+                            <button type="button" id="btnAbrirModalPatron" class="lobby-patron-btn"
+                                title="Elegir modalidad de juego">
+                                <span id="textoPatronSeleccionado">Línea Simple</span>
+                                <span class="arrow">▼</span>
+                            </button>
+                            <button type="button" id="btnAbrirModalApuesta" class="lobby-apuesta-pill lobby-apuesta-btn"
+                                title="Cambiar monto de apuesta">
                                 <span>S/.</span>
-                                <input type="number" id="inputMontoApuesta" value="1.00" step="0.50" min="0">
-                            </div>
+                                <span id="textoMontoApuesta">1.00</span>
+                            </button>
+                            <input type="hidden" id="inputMontoApuesta" value="1.00">
                         </div>
 
                         <div class="lobby-carton-btns" style="width:100%;">
@@ -480,6 +461,47 @@
     <script src="js/auth-ui.js" defer></script>
     <script src="js/lobby-ui.js" defer></script>
     <script src="js/game-loop.js" defer></script>
+
+    <!-- MODAL MODALIDAD / PATRÓN DE JUEGO (LOBBY HOST) -->
+    <div id="modalPatronArcade" class="modal-overlay">
+        <div class="modal-contenido arcade-modal-card" style="max-width: 400px !important;">
+            <div class="arcade-ribbon">🎯 MODALIDAD</div>
+            <button type="button" id="btnCerrarPatronModalX" class="btn-arcade-close">✕</button>
+            <div id="gridPatronesArcade" class="patron-grid-arcade">
+                <button type="button" class="btn-patron-opcion activo" data-value="linea" data-label="Línea Simple">Línea Simple</button>
+                <button type="button" class="btn-patron-opcion" data-value="carton_lleno" data-label="Cartón Lleno">Cartón Lleno</button>
+                <button type="button" class="btn-patron-opcion" data-value="cuadrado" data-label="Cuadrado (Marco)">Cuadrado (Marco)</button>
+                <button type="button" class="btn-patron-opcion" data-value="letra_l" data-label="Letra L">Letra L</button>
+                <button type="button" class="btn-patron-opcion" data-value="l_invertida" data-label="L Invertida">L Invertida</button>
+                <button type="button" class="btn-patron-opcion" data-value="letra_x" data-label="Letra X (Aspa)">Letra X (Aspa)</button>
+                <button type="button" class="btn-patron-opcion" data-value="cruz_mas" data-label="Cruz (+)">Cruz (+)</button>
+                <button type="button" class="btn-patron-opcion" data-value="diagonal_backslash" data-label="Diagonal (\)">Diagonal (\)</button>
+                <button type="button" class="btn-patron-opcion" data-value="diagonal_slash" data-label="Diagonal (/)">Diagonal (/)</button>
+                <button type="button" class="btn-patron-opcion" data-value="columna_b" data-label="Columna B">Columna B</button>
+                <button type="button" class="btn-patron-opcion" data-value="columna_i" data-label="Columna I">Columna I</button>
+                <button type="button" class="btn-patron-opcion" data-value="columna_n" data-label="Columna N">Columna N</button>
+                <button type="button" class="btn-patron-opcion" data-value="columna_g" data-label="Columna G">Columna G</button>
+                <button type="button" class="btn-patron-opcion" data-value="columna_o" data-label="Columna O">Columna O</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL MONTO DE APUESTA (LOBBY HOST) -->
+    <div id="modalApuestaArcade" class="modal-overlay">
+        <div class="modal-contenido arcade-modal-card" style="max-width: 340px !important;">
+            <div class="arcade-ribbon">💰 APUESTA</div>
+            <button type="button" id="btnCerrarApuestaModalX" class="btn-arcade-close">✕</button>
+            <p style="font-size:13px; color:#6b451a; font-weight:700; margin:4px 0 10px;">Ingresa el monto por jugador (S/.)</p>
+            <input type="number" id="inputMontoApuestaModal" class="arcade-input apuesta-input-grande" step="0.50" min="0" value="1.00" inputmode="decimal">
+            <div class="apuesta-presets-row">
+                <button type="button" class="btn-preset-apuesta" data-val="0.50">S/. 0.50</button>
+                <button type="button" class="btn-preset-apuesta" data-val="1.00">S/. 1.00</button>
+                <button type="button" class="btn-preset-apuesta" data-val="2.00">S/. 2.00</button>
+                <button type="button" class="btn-preset-apuesta" data-val="5.00">S/. 5.00</button>
+            </div>
+            <button type="button" id="btnGuardarApuestaModal" class="btn-arcade btn-arcade-verde" style="margin-top:12px; margin-bottom:0;">✓ ACEPTAR</button>
+        </div>
+    </div>
 
     <!-- MODAL CHAT COMPLETO (ESTILO ARCADE) -->
     <div id="modalChatArcade" class="modal-overlay">

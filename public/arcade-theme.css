@@ -2451,3 +2451,106 @@ body.fondo-juego {
     line-height: 1 !important;
     padding: 3px 8px !important;
 }
+
+/* --- BOTONES Y MODALES DE MODALIDAD Y APUESTA (LOBBY HOST) --- */
+.lobby-patron-btn {
+    flex: 1;
+    min-width: 140px;
+    width: auto !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px !important;
+    background: linear-gradient(180deg, #fffdf6 0%, #f5e6c8 100%) !important;
+    color: #4a2c0a !important;
+    border: 2px solid #d4943a !important;
+    border-radius: 12px !important;
+    box-shadow: 0 3px 0 #a37024 !important;
+    font-family: 'Fredoka', 'Arial Rounded MT Bold', Arial, sans-serif !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    cursor: pointer;
+}
+
+.lobby-patron-btn .arrow {
+    font-size: 10px;
+    opacity: 0.75;
+}
+
+.lobby-apuesta-btn {
+    width: auto !important;
+    min-width: 88px;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 8px 12px !important;
+    color: #4a2c0a !important;
+    background: linear-gradient(180deg, #fffdf6 0%, #f5e6c8 100%) !important;
+    border: 2px solid #d4943a !important;
+    border-radius: 12px !important;
+    box-shadow: 0 3px 0 #a37024 !important;
+    font-family: 'Fredoka', 'Arial Rounded MT Bold', Arial, sans-serif !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    cursor: pointer;
+}
+
+.patron-grid-arcade {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    max-height: 58dvh;
+    overflow-y: auto;
+    padding: 4px 2px;
+}
+
+.btn-patron-opcion {
+    width: 100% !important;
+    padding: 10px 8px !important;
+    background: linear-gradient(180deg, #fffdf6 0%, #f3e0b8 100%) !important;
+    color: #4a2c0a !important;
+    border: 2px solid #c99642 !important;
+    border-radius: 12px !important;
+    box-shadow: 0 3px 0 #9c6b1c !important;
+    font-family: 'Fredoka', 'Arial Rounded MT Bold', Arial, sans-serif !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    cursor: pointer;
+}
+
+.btn-patron-opcion.activo {
+    background: linear-gradient(180deg, #58e058 0%, #27ae60 100%) !important;
+    color: #fff !important;
+    border-color: #1e8449 !important;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), 0 3px 0 #186a3b !important;
+}
+
+.apuesta-input-grande {
+    font-size: 30px !important;
+    font-weight: 800 !important;
+    text-align: center !important;
+    letter-spacing: 1px;
+    padding: 10px !important;
+    margin-bottom: 10px !important;
+}
+
+.apuesta-presets-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+}
+
+.btn-preset-apuesta {
+    width: 100% !important;
+    padding: 7px 2px !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    background: linear-gradient(180deg, #ffe08a 0%, #f3b13c 100%) !important;
+    color: #4a2c0a !important;
+    border: 1.5px solid #9c6419 !important;
+    border-radius: 10px !important;
+    box-shadow: 0 2px 0 #8a5607 !important;
+    cursor: pointer;
+}

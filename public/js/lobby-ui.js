@@ -41,25 +41,88 @@ if (btnSalirPartidaJugador) {
     });
 }
 
-// Selector Patrones
-const dropdown = document.getElementById('dropdownPatrones');
-if (dropdown) {
-    const trigger = dropdown.querySelector('.select-trigger');
-    const textoTrigger = document.getElementById('textoPatronSeleccionado');
-    const opciones = dropdown.querySelectorAll('.option');
+// Selector Patrones (Modal Arcade)
+const btnAbrirModalPatron = document.getElementById('btnAbrirModalPatron');
+const modalPatronArcade = document.getElementById('modalPatronArcade');
+const btnCerrarPatronModalX = document.getElementById('btnCerrarPatronModalX');
+const textoPatronSeleccionado = document.getElementById('textoPatronSeleccionado');
 
-    trigger.addEventListener('click', e => { e.stopPropagation(); dropdown.classList.toggle('open'); });
-    opciones.forEach(opcion => {
-        opcion.addEventListener('click', () => {
-            opciones.forEach(op => op.classList.remove('selected'));
-            opcion.classList.add('selected');
-            patronSeleccionado = opcion.dataset.value;
-            if (textoTrigger) textoTrigger.textContent = opcion.textContent;
-            dropdown.classList.remove('open');
+if (btnAbrirModalPatron && modalPatronArcade) {
+    btnAbrirModalPatron.addEventListener('click', () => modalPatronArcade.classList.add('visible'));
+}
+if (btnCerrarPatronModalX && modalPatronArcade) {
+    btnCerrarPatronModalX.addEventListener('click', () => modalPatronArcade.classList.remove('visible'));
+}
+if (modalPatronArcade) {
+    modalPatronArcade.addEventListener('click', e => {
+        if (e.target === modalPatronArcade) modalPatronArcade.classList.remove('visible');
+    });
+    modalPatronArcade.querySelectorAll('.btn-patron-opcion').forEach(btn => {
+        btn.addEventListener('click', () => {
+            modalPatronArcade.querySelectorAll('.btn-patron-opcion').forEach(b => b.classList.remove('activo'));
+            btn.classList.add('activo');
+            patronSeleccionado = btn.dataset.value;
+            if (textoPatronSeleccionado) textoPatronSeleccionado.textContent = btn.dataset.label || btn.textContent;
+            modalPatronArcade.classList.remove('visible');
         });
     });
-    document.addEventListener('click', e => {
-        if (!dropdown.contains(e.target)) dropdown.classList.remove('open');
+}
+
+// Selector Monto de Apuesta (Modal Arcade)
+const btnAbrirModalApuesta = document.getElementById('btnAbrirModalApuesta');
+const modalApuestaArcade = document.getElementById('modalApuestaArcade');
+const btnCerrarApuestaModalX = document.getElementById('btnCerrarApuestaModalX');
+const inputMontoApuestaModal = document.getElementById('inputMontoApuestaModal');
+const btnGuardarApuestaModal = document.getElementById('btnGuardarApuestaModal');
+const textoMontoApuesta = document.getElementById('textoMontoApuesta');
+
+function aplicarMontoApuesta(valorRaw) {
+    const num = Math.max(0, parseFloat(String(valorRaw).replace(',', '.')) || 0);
+    const formatted = num.toFixed(2);
+    if (inputMontoApuesta) inputMontoApuesta.value = formatted;
+    if (textoMontoApuesta) textoMontoApuesta.textContent = formatted;
+    if (inputMontoApuestaModal) inputMontoApuestaModal.value = formatted;
+}
+
+if (btnAbrirModalApuesta && modalApuestaArcade) {
+    btnAbrirModalApuesta.addEventListener('click', () => {
+        if (inputMontoApuestaModal && inputMontoApuesta) {
+            inputMontoApuestaModal.value = inputMontoApuesta.value || '1.00';
+        }
+        modalApuestaArcade.classList.add('visible');
+        setTimeout(() => {
+            if (inputMontoApuestaModal) {
+                inputMontoApuestaModal.focus();
+                inputMontoApuestaModal.select();
+            }
+        }, 80);
+    });
+}
+if (btnCerrarApuestaModalX && modalApuestaArcade) {
+    btnCerrarApuestaModalX.addEventListener('click', () => modalApuestaArcade.classList.remove('visible'));
+}
+if (modalApuestaArcade) {
+    modalApuestaArcade.addEventListener('click', e => {
+        if (e.target === modalApuestaArcade) modalApuestaArcade.classList.remove('visible');
+    });
+    modalApuestaArcade.querySelectorAll('.btn-preset-apuesta').forEach(btn => {
+        btn.addEventListener('click', () => {
+            if (inputMontoApuestaModal) inputMontoApuestaModal.value = btn.dataset.val;
+        });
+    });
+}
+if (btnGuardarApuestaModal && modalApuestaArcade) {
+    btnGuardarApuestaModal.addEventListener('click', () => {
+        aplicarMontoApuesta(inputMontoApuestaModal ? inputMontoApuestaModal.value : 0);
+        modalApuestaArcade.classList.remove('visible');
+    });
+}
+if (inputMontoApuestaModal && modalApuestaArcade) {
+    inputMontoApuestaModal.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+            aplicarMontoApuesta(inputMontoApuestaModal.value);
+            modalApuestaArcade.classList.remove('visible');
+        }
     });
 }
 
