@@ -1163,7 +1163,20 @@
     }
 }
 
-/* --- BOLILLA 3D CON ARO GRUESO DEGRADADO POR LETRA (borde exterior suave) --- */
+/* Tipografía redondeada estilo juego casual (Fredoka) */
+.bolilla-gigante,
+.bolilla-mediana,
+.celda-3d,
+.header-letra,
+.btn-arcade,
+.arcade-ribbon,
+#btnSortearFicha,
+#btnCantarBingo,
+#btnCantarBingoHost {
+    font-family: 'Fredoka', 'Arial Rounded MT Bold', Arial, sans-serif !important;
+}
+
+/* --- BOLILLA 3D CON ARO GRUESO DEGRADADO POR LETRA (resplandor dorado perenne) --- */
 .bolilla-gigante,
 .bolilla-mediana {
     position: relative;
@@ -1175,43 +1188,61 @@
     border: 0.75px solid rgba(138, 86, 7, 0.45) !important;
     background: linear-gradient(180deg, #ffda55 0%, #f39c12 52%, #b94a0c 100%) !important;
     color: #5c3300 !important;
-    box-shadow: 0 0 24px rgba(255, 224, 102, 0.72), 0 4px 10px rgba(0, 0, 0, 0.22), inset 0 4px 8px rgba(255, 255, 255, 0.42), inset 0 -6px 10px rgba(0, 0, 0, 0.24) !important;
     z-index: 2;
+}
+
+/* Resplandor dorado perenne: más fuerte en ACTUAL, suave en ANTERIOR */
+.bolilla-gigante {
+    box-shadow:
+        0 0 18px 2px rgba(255, 224, 102, 0.85),
+        0 0 36px 4px rgba(255, 200, 60, 0.42),
+        0 4px 10px rgba(0, 0, 0, 0.22),
+        inset 0 4px 8px rgba(255, 255, 255, 0.42),
+        inset 0 -6px 10px rgba(0, 0, 0, 0.24) !important;
+}
+
+.bolilla-mediana {
+    box-shadow:
+        0 0 12px 1px rgba(255, 224, 102, 0.52),
+        0 0 22px 2px rgba(255, 200, 60, 0.22),
+        0 3px 8px rgba(0, 0, 0, 0.2),
+        inset 0 3px 6px rgba(255, 255, 255, 0.38),
+        inset 0 -5px 8px rgba(0, 0, 0, 0.22) !important;
 }
 
 /* Tipografía compacta y centrada dentro del disco crema */
 .bolilla-gigante .letra-mini {
-    font-size: 14px !important;
-    font-weight: 900 !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
     line-height: 1 !important;
     margin: 0 0 -1px 0 !important;
     color: #6b4214 !important;
-    opacity: 0.9 !important;
+    opacity: 0.92 !important;
 }
 
 .bolilla-gigante .numero-grande,
 .bolilla-gigante .num-grande {
-    font-size: 38px !important;
-    font-weight: 900 !important;
-    line-height: 0.98 !important;
-    letter-spacing: -1px !important;
+    font-size: 40px !important;
+    font-weight: 700 !important;
+    line-height: 0.96 !important;
+    letter-spacing: -0.5px !important;
     margin: 0 !important;
 }
 
 .bolilla-mediana .letra-mini {
-    font-size: 9px !important;
-    font-weight: 900 !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
     line-height: 1 !important;
     margin: 0 !important;
     color: #6b4214 !important;
-    opacity: 0.85 !important;
+    opacity: 0.88 !important;
 }
 
 .bolilla-mediana .numero-grande,
 .bolilla-mediana .num-grande {
-    font-size: 19px !important;
-    font-weight: 900 !important;
-    line-height: 1 !important;
+    font-size: 20px !important;
+    font-weight: 700 !important;
+    line-height: 0.98 !important;
     margin: 0 !important;
 }
 
