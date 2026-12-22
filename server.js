@@ -2,75 +2,39 @@ const express = require('express');
 const http = require('http');
 const socketIo = require('socket.io');
 const crypto = require('crypto');
-const fs = require('fs'); // <--- AÑADIDO: Módulo para leer archivos
+const db = require('./db');
 
 const app = express();
 const server = http.createServer(app);
-const io = socketIo(server);
+const io = socketIo(server, {
+    maxHttpBufferSize: 2 * 1024 * 1024 // 2 MB para audios y avatares comprimidos
+});
 
 const PORT = process.env.PORT || 3000;
 
 app.use(express.static('public'));
 
-
-// --- NUEVO: CARGA DE USUARIOS DESDE JSON (Simulando Google Drive) ---
-let USUARIOS_AUTORIZADOS = [];
-const RUTA_USUARIOS = './users.json'; // Ruta al archivo que acabas de crear
-const RUTA_STATS = './stats.json';
-let STATS_USUARIOS = {};
-
-function verifyPassword(password, stored) {
-    if (!stored || typeof password !== 'string') return false;
-    if (stored.startsWith('scrypt:')) {
-        const parts = stored.split(':');
-        if (parts.length !== 3) return false;
-        const [, salt, keyHex] = parts;
-        const keyBuf = Buffer.from(keyHex, 'hex');
-        const derivedBuf = crypto.scryptSync(password, salt, 64);
-        if (keyBuf.length !== derivedBuf.length) return false;
-        return crypto.timingSafeEqual(keyBuf, derivedBuf);
+function construirDatosPerfilJugador(playerId) {
+    const perfil = db.getUserProfile(playerId);
+    if (!perfil) {
+        return {
+            avatar: null,
+            nivel: 1,
+            xp: 0,
+            victorias: 0,
+            saldo: 0.00,
+            logros: []
+        };
     }
-    return stored === password;
+    return {
+        avatar: perfil.avatar,
+        nivel: perfil.nivel,
+        xp: perfil.xp,
+        victorias: perfil.victorias,
+        saldo: perfil.saldo,
+        logros: perfil.logros
+    };
 }
-
-function cargarStats() {
-    try {
-        if (fs.existsSync(RUTA_STATS)) {
-            STATS_USUARIOS = JSON.parse(fs.readFileSync(RUTA_STATS, 'utf8'));
-        }
-    } catch (e) {
-        console.warn('[STATS] No se pudo cargar stats.json:', e.message);
-        STATS_USUARIOS = {};
-    }
-}
-
-function guardarStats() {
-    try {
-        fs.writeFileSync(RUTA_STATS, JSON.stringify(STATS_USUARIOS, null, 2));
-    } catch (e) {
-        console.warn('[STATS] No se pudo guardar stats.json:', e.message);
-    }
-}
-
-function esUsuarioRegistrado(playerId) {
-    return USUARIOS_AUTORIZADOS.some(u => u.playerId === playerId);
-}
-
-function cargarUsuarios() {
-    try {
-        const data = fs.readFileSync(RUTA_USUARIOS, 'utf8');
-        USUARIOS_AUTORIZADOS = JSON.parse(data);
-        console.log(`[AUTH] Usuarios cargados exitosamente desde ${RUTA_USUARIOS}. Total: ${USUARIOS_AUTORIZADOS.length}`);
-    } catch (error) {
-        // Esto es CRÍTICO para que el servidor no se caiga si no encuentra el archivo
-        console.error(`[ERROR] No se pudo cargar el archivo de usuarios: ${RUTA_USUARIOS}`);
-        console.error(`[ERROR] Detalle: ${error.message}`);
-        USUARIOS_AUTORIZADOS = [];
-        console.log('[AUTH] Inicializando lista de usuarios vacía. No habrá logins de usuario.');
-    }
-}
-cargarUsuarios(); // Ejecutar la carga al iniciar el servidor
-cargarStats();
 
 // --- LÓGICA DEL JUEGO ---
 
@@ -126,7 +90,10 @@ function actualizarLobby(clave, eventoInfo = null) {
             victorias: j.victorias || 0, // Evita undefined
             saldo: j.saldo || 0.00,       // Evita undefined
             estado: j.estado,
-            playerId: j.playerId
+            playerId: j.playerId,
+            avatar: j.avatar || null,
+            nivel: j.nivel || 1,
+            logros: j.logros || []
         }));
 
         io.to(clave).emit('actualizarLobby', { jugadores: listaData, eventoInfo: eventoInfo });
@@ -363,18 +330,38 @@ function terminarJuego(clave) {
             listaNoGanadores.push({
                 nombre: jugador.nombre,
                 cartilla: jugador.cartilla, // ENVIAMOS LA CARTILLA PARA QUE SE PUEDA VER
-                esAnfitrion: jugador.esAnfitrion
+                esAnfitrion: jugador.esAnfitrion,
+                avatar: jugador.avatar || null,
+                nivel: jugador.nivel || 1
             });
         }
 
-        if (esUsuarioRegistrado(jugador.playerId)) {
-            STATS_USUARIOS[jugador.playerId] = {
-                victorias: jugador.victorias,
-                saldo: jugador.saldo
-            };
+        const resDb = db.recordGameResult({
+            playerId: jugador.playerId,
+            won: esGanador,
+            patron: partida.patronJuego,
+            saldoDelta: esGanador ? gananciaNetaGanador : -perdidaPerdedor
+        });
+        if (resDb && resDb.profile) {
+            jugador.nivel = resDb.profile.nivel;
+            jugador.xp = resDb.profile.xp;
+            jugador.logros = resDb.profile.logros;
+            jugador.victorias = resDb.profile.victorias;
+            jugador.saldo = resDb.profile.saldo;
+            const s = io.sockets.sockets.get(jugador.id);
+            if (s) {
+                s.emit('perfilActualizado', {
+                    profile: resDb.profile,
+                    nuevosLogros: resDb.nuevosLogros,
+                    catalogo: db.LOGROS_CATALOGO
+                });
+            }
+            if (resDb.nuevosLogros && resDb.nuevosLogros.length > 0) {
+                const nombres = resDb.nuevosLogros.map(l => `${l.icono} ${l.nombre}`).join(', ');
+                enviarMensajeSistema(clave, `🏅 ${jugador.nombre} desbloqueó: ${nombres}`, 'evento');
+            }
         }
     });
-    guardarStats();
 
     // 4. PREPARAR DATOS PARA EL CLIENTE
     const numerosSorteados = Array.from(partida.fichasSorteadasSet);
@@ -409,26 +396,69 @@ io.on('connection', (socket) => {
 
     // -- Evento: Login de Usuario --
     socket.on('loginUsuario', (datos) => {
-        const { usuario, contrasena } = datos;
+        const { usuario, contrasena } = datos || {};
+        const perfil = db.authenticateUser(usuario, contrasena);
 
-        // 1. Buscar el usuario en la lista cargada en memoria
-        const usuarioEncontrado = USUARIOS_AUTORIZADOS.find(
-            u => u.usuario === usuario && verifyPassword(contrasena, u.contrasena)
-        );
-
-        // 2. Respuesta al cliente
-        if (usuarioEncontrado) {
-            // Éxito: Enviar el nombre y playerId persistente
+        if (perfil) {
             socket.emit('loginExitoso', {
-                nombre: usuarioEncontrado.nombre,
-                playerId: usuarioEncontrado.playerId
+                ...perfil,
+                catalogo: db.LOGROS_CATALOGO
             });
-            console.log(`[AUTH] Login exitoso para ${usuarioEncontrado.nombre}`);
-
+            console.log(`[AUTH] Login exitoso para ${perfil.nombre} (${perfil.usuario})`);
         } else {
-            // Falla: Enviar un mensaje de error
             socket.emit('loginError', 'Credenciales incorrectas. Inténtalo de nuevo.');
             console.log(`[AUTH] Intento de login fallido para usuario: ${usuario}`);
+        }
+    });
+
+    // -- Evento: Registro de Nuevo Usuario --
+    socket.on('registrarUsuario', (datos) => {
+        const res = db.registerUser(datos || {});
+        if (res.error) {
+            socket.emit('registroError', res.error);
+            return;
+        }
+        socket.emit('loginExitoso', {
+            ...res.user,
+            catalogo: db.LOGROS_CATALOGO
+        });
+        console.log(`[AUTH] Nuevo usuario registrado: ${res.user.nombre} (${res.user.usuario})`);
+    });
+
+    // -- Evento: Obtener Perfil / Refrescar Stats --
+    socket.on('obtenerPerfil', (datos) => {
+        const { playerId } = datos || {};
+        const perfil = db.getUserProfile(playerId);
+        if (perfil) {
+            socket.emit('perfilActualizado', {
+                profile: perfil,
+                nuevosLogros: [],
+                catalogo: db.LOGROS_CATALOGO
+            });
+        }
+    });
+
+    // -- Evento: Actualizar Foto de Perfil (Avatar) --
+    socket.on('actualizarAvatar', (datos) => {
+        const { playerId, avatar } = datos || {};
+        const res = db.updateUserAvatar(playerId, avatar);
+        if (res.error) {
+            socket.emit('avatarError', res.error);
+            return;
+        }
+        socket.emit('perfilActualizado', {
+            profile: res.user,
+            nuevosLogros: [],
+            catalogo: db.LOGROS_CATALOGO
+        });
+        // Actualizar avatar en cualquier partida activa donde esté este jugador
+        for (const k in partidas) {
+            const j = partidas[k].jugadores.find(p => p.playerId === playerId);
+            if (j) {
+                j.avatar = res.user.avatar;
+                j.logros = res.user.logros;
+                actualizarLobby(k);
+            }
         }
     });
 
@@ -442,7 +472,7 @@ io.on('connection', (socket) => {
 
         const clave = generarClave();
         const playerId = datos.playerId || generarPlayerId();
-        const statsPrevias = esUsuarioRegistrado(playerId) ? (STATS_USUARIOS[playerId] || {}) : {};
+        const statsPrevias = construirDatosPerfilJugador(playerId);
 
         partidas[clave] = {
             clave: clave,
@@ -466,8 +496,12 @@ io.on('connection', (socket) => {
             // USAMOS LA CARTILLA QUE LLEGÓ (FAVORITA) O LA GENERADA
             cartilla: cartillaInicial,
 
-            victorias: statsPrevias.victorias || 0,
-            saldo: statsPrevias.saldo || 0.00,
+            victorias: statsPrevias.victorias,
+            saldo: statsPrevias.saldo,
+            avatar: statsPrevias.avatar,
+            nivel: statsPrevias.nivel,
+            xp: statsPrevias.xp,
+            logros: statsPrevias.logros,
             estado: 'presente',
             ultimoBingoFalsoAt: 0
         };
@@ -517,7 +551,7 @@ io.on('connection', (socket) => {
             return;
         }
 
-        const statsPrevias = esUsuarioRegistrado(playerId) ? (STATS_USUARIOS[playerId] || {}) : {};
+        const statsPrevias = construirDatosPerfilJugador(playerId);
         const nuevoJugador = {
             id: socket.id,
             playerId: playerId,
@@ -526,8 +560,12 @@ io.on('connection', (socket) => {
             cartilla: generarCartilla(),
 
             // ¡IMPORTANTE: INICIALIZAR ESTADÍSTICAS!
-            victorias: statsPrevias.victorias || 0,
-            saldo: statsPrevias.saldo || 0.00,
+            victorias: statsPrevias.victorias,
+            saldo: statsPrevias.saldo,
+            avatar: statsPrevias.avatar,
+            nivel: statsPrevias.nivel,
+            xp: statsPrevias.xp,
+            logros: statsPrevias.logros,
             estado: 'presente',
             ultimoBingoFalsoAt: 0
         };

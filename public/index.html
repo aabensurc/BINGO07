@@ -55,10 +55,28 @@
                 <div id="tabsContainer" class="tabs-container">
                     <button id="tabInvitado" class="tab-btn activo">Invitado</button>
                     <button id="tabUsuario" class="tab-btn">Usuario</button>
+                    <button id="tabRegistro" class="tab-btn">Registro</button>
                 </div>
 
                 <div id="mensajeBienvenida" class="mensaje-bienvenida oculto">
-                    <h3 id="bienvenidaNombre"></h3>
+                    <div class="perfil-card-login">
+                        <div class="perfil-avatar-wrap">
+                            <img id="perfilAvatarImg" class="perfil-avatar-img oculto" alt="Avatar">
+                            <span id="perfilAvatarFallback" class="perfil-avatar-fallback">👤</span>
+                        </div>
+                        <div class="perfil-info-login">
+                            <h3 id="bienvenidaNombre"></h3>
+                            <div class="perfil-meta-login">
+                                <span id="perfilNivelBadge" class="badge-nivel">Nv. 1</span>
+                                <span id="perfilXpTexto" class="texto-xp">0 XP</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="perfil-acciones-login">
+                        <button type="button" id="btnCambiarAvatar" class="btn-mini-perfil">📷 Foto</button>
+                        <button type="button" id="btnVerPerfilLogros" class="btn-mini-perfil">🏅 Logros</button>
+                        <input type="file" id="inputCambiarAvatar" accept="image/*" style="display:none;">
+                    </div>
                 </div>
 
                 <div id="formInvitado" class="login-form">
@@ -74,6 +92,21 @@
                     <p id="errorFlotanteUsuario" class="error-flotante"></p>
 
                     <button id="btnLoginUsuario" class="btn-inicio btn-blanco">Iniciar Sesión</button>
+                </div>
+
+                <div id="formRegistro" class="login-form oculto">
+                    <div class="reg-avatar-picker">
+                        <label for="regAvatarInput" class="reg-avatar-label" title="Subir foto de perfil (opcional)">
+                            <img id="regAvatarPreview" class="perfil-avatar-img oculto" alt="Preview">
+                            <span id="regAvatarPlaceholder">📷 Foto (opcional)</span>
+                        </label>
+                        <input type="file" id="regAvatarInput" accept="image/*" style="display:none;">
+                    </div>
+                    <input type="text" id="regNombre" placeholder="Tu Nombre visible" maxlength="20" autocomplete="off">
+                    <input type="text" id="regUsuario" placeholder="Usuario (ej: alex12)" maxlength="20" autocomplete="off">
+                    <input type="password" id="regContrasena" placeholder="Contraseña (mín. 4)">
+                    <p id="errorFlotanteRegistro" class="error-flotante"></p>
+                    <button id="btnRegistrarUsuario" class="btn-inicio btn-blanco">Crear Cuenta</button>
                 </div>
             </div>
 
@@ -522,6 +555,26 @@
         </div>
     </div>
 
+
+    <!-- MODAL PERFIL Y LOGROS -->
+    <div id="modalPerfilLogros" class="modal-overlay">
+        <div class="modal-contenido" style="max-width: 440px; width: 92%; color: #2d3436;">
+            <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+                <div class="perfil-avatar-wrap" style="width:56px; height:56px; background:#dfe6e9;">
+                    <img id="modalPerfilAvatar" class="perfil-avatar-img oculto" alt="Avatar">
+                    <span id="modalPerfilAvatarFallback" class="perfil-avatar-fallback" style="font-size:28px;">👤</span>
+                </div>
+                <div style="text-align:left;">
+                    <h2 id="modalPerfilNombre" style="margin:0; font-size:20px; color:#2d3436;">Jugador</h2>
+                    <div id="modalPerfilNivel" style="font-size:13px; color:#636e72; font-weight:bold;">Nivel 1 · 0 XP</div>
+                </div>
+            </div>
+            <div id="modalPerfilStats" style="display:flex; justify-content:space-around; background:#f5f6fa; padding:10px; border-radius:10px; margin-bottom:12px; font-size:13px;"></div>
+            <h3 style="margin:8px 0; font-size:15px; text-align:left;">🏅 Logros</h3>
+            <div id="modalListaLogros" class="lista-logros-grid"></div>
+            <button id="btnCerrarPerfilLogros" class="btn-modal" style="margin-top:16px; background:#95a5a6;">Cerrar</button>
+        </div>
+    </div>
 
     <div id="avisoCuentaRegresiva">¡ÚLTIMA OPORTUNIDAD! <span id="segundosRestantes">10</span>s</div>
 

@@ -4,3 +4,4 @@ android-app/
 .DS_Store
 Thumbs.db
 stats.json
+bingo.db*

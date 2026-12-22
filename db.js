@@ -1,0 +1,232 @@
+const Database = require('better-sqlite3');
+const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
+
+const DB_PATH = path.join(__dirname, 'bingo.db');
+const USERS_SEED_PATH = path.join(__dirname, 'users.json');
+
+const db = new Database(DB_PATH);
+db.pragma('journal_mode = WAL');
+
+db.exec(`
+    CREATE TABLE IF NOT EXISTS users (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        usuario TEXT UNIQUE NOT NULL,
+        contrasena TEXT NOT NULL,
+        nombre TEXT NOT NULL,
+        player_id TEXT UNIQUE NOT NULL,
+        avatar TEXT DEFAULT NULL,
+        xp INTEGER DEFAULT 0,
+        nivel INTEGER DEFAULT 1,
+        victorias INTEGER DEFAULT 0,
+        partidas_jugadas INTEGER DEFAULT 0,
+        saldo REAL DEFAULT 0.0,
+        logros TEXT DEFAULT '[]',
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+`);
+
+const LOGROS_CATALOGO = {
+    primera_victoria: { id: 'primera_victoria', icono: '🏆', nombre: 'Primera Victoria', desc: 'Gana tu primera partida' },
+    racha_3: { id: 'racha_3', icono: '🔥', nombre: 'Imparable', desc: 'Gana 3 partidas en total' },
+    veterano: { id: 'veterano', icono: '🎖️', nombre: 'Veterano', desc: 'Juega 10 partidas' },
+    apagon: { id: 'apagon', icono: '👑', nombre: 'Rey del Apagón', desc: 'Gana con Cartón Lleno' },
+    millonario: { id: 'millonario', icono: '💰', nombre: 'Pozo Grande', desc: 'Acumula S/. 20.00+ de saldo' },
+    con_foto: { id: 'con_foto', icono: '📸', nombre: 'Con Estilo', desc: 'Sube tu foto de perfil' }
+};
+
+function calcularNivel(xp) {
+    return Math.floor(Math.sqrt((xp || 0) / 50)) + 1;
+}
+
+function hashPassword(password) {
+    const salt = crypto.randomBytes(16).toString('hex');
+    const hash = crypto.scryptSync(password, salt, 64).toString('hex');
+    return `scrypt:${salt}:${hash}`;
+}
+
+function verifyPassword(password, stored) {
+    if (!stored || typeof password !== 'string') return false;
+    if (stored.startsWith('scrypt:')) {
+        const parts = stored.split(':');
+        if (parts.length !== 3) return false;
+        const [, salt, keyHex] = parts;
+        const keyBuf = Buffer.from(keyHex, 'hex');
+        const derivedBuf = crypto.scryptSync(password, salt, 64);
+        if (keyBuf.length !== derivedBuf.length) return false;
+        return crypto.timingSafeEqual(keyBuf, derivedBuf);
+    }
+    return stored === password;
+}
+
+function sanitizeAvatar(avatar) {
+    if (!avatar || typeof avatar !== 'string') return null;
+    if (!avatar.startsWith('data:image/')) return null;
+    if (avatar.length > 120000) return null; // ~90KB max
+    return avatar;
+}
+
+function parseLogros(raw) {
+    try {
+        const arr = JSON.parse(raw || '[]');
+        return Array.isArray(arr) ? arr : [];
+    } catch {
+        return [];
+    }
+}
+
+function formatUserProfile(row) {
+    if (!row) return null;
+    return {
+        usuario: row.usuario,
+        nombre: row.nombre,
+        playerId: row.player_id,
+        avatar: row.avatar || null,
+        xp: row.xp || 0,
+        nivel: row.nivel || 1,
+        victorias: row.victorias || 0,
+        partidasJugadas: row.partidas_jugadas || 0,
+        saldo: Number(row.saldo || 0),
+        logros: parseLogros(row.logros)
+    };
+}
+
+// Seed initial users from users.json if present
+function seedUsersFromJson() {
+    try {
+        if (!fs.existsSync(USERS_SEED_PATH)) return;
+        const list = JSON.parse(fs.readFileSync(USERS_SEED_PATH, 'utf8'));
+        const insert = db.prepare(`
+            INSERT OR IGNORE INTO users (usuario, contrasena, nombre, player_id)
+            VALUES (?, ?, ?, ?)
+        `);
+        for (const u of list) {
+            if (u.usuario && u.contrasena && u.nombre && u.playerId) {
+                const pass = u.contrasena.startsWith('scrypt:') ? u.contrasena : hashPassword(u.contrasena);
+                insert.run(u.usuario.trim().toLowerCase(), pass, u.nombre.trim(), u.playerId);
+            }
+        }
+        console.log(`[DB] SQLite listo (${DB_PATH}). Usuarios en tabla: ${db.prepare('SELECT COUNT(*) AS c FROM users').get().c}`);
+    } catch (e) {
+        console.warn('[DB] Error cargando users.json:', e.message);
+    }
+}
+seedUsersFromJson();
+
+function authenticateUser(usuario, contrasena) {
+    if (!usuario || !contrasena) return null;
+    const row = db.prepare('SELECT * FROM users WHERE usuario = ?').get(usuario.trim().toLowerCase());
+    if (!row) return null;
+    if (!verifyPassword(contrasena, row.contrasena)) return null;
+    return formatUserProfile(row);
+}
+
+function registerUser({ usuario, contrasena, nombre, avatar }) {
+    const cleanUser = (usuario || '').trim().toLowerCase();
+    const cleanName = (nombre || '').trim();
+    if (cleanUser.length < 3 || cleanUser.length > 20) {
+        return { error: 'El usuario debe tener entre 3 y 20 caracteres.' };
+    }
+    if (!/^[a-z0-9_.-]+$/.test(cleanUser)) {
+        return { error: 'El usuario solo puede usar letras, números, punto o guion.' };
+    }
+    if (!contrasena || contrasena.length < 4) {
+        return { error: 'La contraseña debe tener al menos 4 caracteres.' };
+    }
+    if (cleanName.length < 2 || cleanName.length > 20) {
+        return { error: 'El nombre visible debe tener entre 2 y 20 caracteres.' };
+    }
+
+    const exists = db.prepare('SELECT id FROM users WHERE usuario = ?').get(cleanUser);
+    if (exists) {
+        return { error: 'Ese usuario ya existe. Elige otro.' };
+    }
+
+    const playerId = 'u_' + crypto.randomUUID().slice(0, 12);
+    const cleanAvatar = sanitizeAvatar(avatar);
+    const logros = cleanAvatar ? ['con_foto'] : [];
+
+    db.prepare(`
+        INSERT INTO users (usuario, contrasena, nombre, player_id, avatar, logros)
+        VALUES (?, ?, ?, ?, ?, ?)
+    `).run(cleanUser, hashPassword(contrasena), cleanName, playerId, cleanAvatar, JSON.stringify(logros));
+
+    const created = db.prepare('SELECT * FROM users WHERE player_id = ?').get(playerId);
+    return { user: formatUserProfile(created) };
+}
+
+function updateUserAvatar(playerId, avatar) {
+    if (!playerId) return { error: 'Sesión inválida.' };
+    const cleanAvatar = sanitizeAvatar(avatar);
+    if (!cleanAvatar) return { error: 'Imagen inválida o demasiado pesada.' };
+
+    const row = db.prepare('SELECT * FROM users WHERE player_id = ?').get(playerId);
+    if (!row) return { error: 'Solo los usuarios registrados pueden guardar foto de perfil.' };
+
+    const logros = parseLogros(row.logros);
+    if (!logros.includes('con_foto')) logros.push('con_foto');
+
+    db.prepare('UPDATE users SET avatar = ?, logros = ? WHERE player_id = ?')
+        .run(cleanAvatar, JSON.stringify(logros), playerId);
+
+    return { user: formatUserProfile(db.prepare('SELECT * FROM users WHERE player_id = ?').get(playerId)) };
+}
+
+function getUserProfile(playerId) {
+    if (!playerId) return null;
+    const row = db.prepare('SELECT * FROM users WHERE player_id = ?').get(playerId);
+    return formatUserProfile(row);
+}
+
+function recordGameResult({ playerId, won, patron, saldoDelta }) {
+    if (!playerId) return null;
+    const row = db.prepare('SELECT * FROM users WHERE player_id = ?').get(playerId);
+    if (!row) return null;
+
+    let xpGain = 15;
+    if (won) {
+        xpGain += (patron === 'carton_lleno') ? 100 : 50;
+    }
+
+    const newXp = (row.xp || 0) + xpGain;
+    const newNivel = calcularNivel(newXp);
+    const newVictorias = (row.victorias || 0) + (won ? 1 : 0);
+    const newPartidas = (row.partidas_jugadas || 0) + 1;
+    const newSaldo = Number((Number(row.saldo || 0) + Number(saldoDelta || 0)).toFixed(2));
+
+    const logros = parseLogros(row.logros);
+    const nuevosLogros = [];
+    const grant = (id) => {
+        if (!logros.includes(id)) {
+            logros.push(id);
+            nuevosLogros.push(LOGROS_CATALOGO[id]);
+        }
+    };
+
+    if (newVictorias >= 1) grant('primera_victoria');
+    if (newVictorias >= 3) grant('racha_3');
+    if (newPartidas >= 10) grant('veterano');
+    if (won && patron === 'carton_lleno') grant('apagon');
+    if (newSaldo >= 20) grant('millonario');
+
+    db.prepare(`
+        UPDATE users
+        SET xp = ?, nivel = ?, victorias = ?, partidas_jugadas = ?, saldo = ?, logros = ?
+        WHERE player_id = ?
+    `).run(newXp, newNivel, newVictorias, newPartidas, newSaldo, JSON.stringify(logros), playerId);
+
+    return {
+        profile: formatUserProfile(db.prepare('SELECT * FROM users WHERE player_id = ?').get(playerId)),
+        nuevosLogros
+    };
+}
+
+module.exports = {
+    LOGROS_CATALOGO,
+    authenticateUser,
+    registerUser,
+    updateUserAvatar,
+    getUserProfile,
+    recordGameResult
+};

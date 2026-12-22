@@ -188,16 +188,30 @@ let usuarioLogueadoNombre = "";
 // NUEVOS ELEMENTOS DE LOGIN
 const tabInvitado = document.getElementById('tabInvitado');
 const tabUsuario = document.getElementById('tabUsuario');
+const tabRegistro = document.getElementById('tabRegistro');
 const formInvitado = document.getElementById('formInvitado');
 const formUsuario = document.getElementById('formUsuario');
+const formRegistro = document.getElementById('formRegistro');
 const btnLoginUsuario = document.getElementById('btnLoginUsuario');
 const inputUsuario = document.getElementById('inputUsuario');
 const inputContrasena = document.getElementById('inputContrasena');
+const btnRegistrarUsuario = document.getElementById('btnRegistrarUsuario');
+const regNombre = document.getElementById('regNombre');
+const regUsuario = document.getElementById('regUsuario');
+const regContrasena = document.getElementById('regContrasena');
+const regAvatarInput = document.getElementById('regAvatarInput');
+const regAvatarPreview = document.getElementById('regAvatarPreview');
+const regAvatarPlaceholder = document.getElementById('regAvatarPlaceholder');
 const errorFlotanteUsuario = document.getElementById('errorFlotanteUsuario');
 const errorFlotanteInvitado = document.getElementById('errorFlotanteInvitado');
+const errorFlotanteRegistro = document.getElementById('errorFlotanteRegistro');
 const mensajeBienvenida = document.getElementById('mensajeBienvenida');
 const bienvenidaNombre = document.getElementById('bienvenidaNombre');
 const tabsContainer = document.getElementById('tabsContainer');
+
+let miPerfilUsuario = null;
+let catalogoLogros = {};
+let registroAvatarBase64 = null;
 
 const btnLogout = document.getElementById('btnLogout');
 
@@ -466,11 +480,39 @@ if (btnSalirPartidaHost) {
     });
 }
 
+// --- SCREEN WAKE LOCK (Evitar que se apague la pantalla en móvil) ---
+let wakeLockSentinel = null;
+
+async function solicitarWakeLock() {
+    if (!('wakeLock' in navigator)) return;
+    try {
+        if (!wakeLockSentinel) {
+            wakeLockSentinel = await navigator.wakeLock.request('screen');
+            wakeLockSentinel.addEventListener('release', () => {
+                wakeLockSentinel = null;
+            });
+        }
+    } catch (e) {}
+}
+
+function liberarWakeLock() {
+    if (wakeLockSentinel) {
+        wakeLockSentinel.release().catch(() => {});
+        wakeLockSentinel = null;
+    }
+}
+
 function cambiarPantalla(idSiguientePantalla) {
     document.querySelectorAll('.pantalla').forEach(p => {
         p.classList.remove('activa');
     });
     document.getElementById(idSiguientePantalla).classList.add('activa');
+
+    if (idSiguientePantalla === 'pantalla-bienvenida') {
+        liberarWakeLock();
+    } else {
+        solicitarWakeLock();
+    }
 }
 
 function cargarVoz() {
@@ -1079,25 +1121,29 @@ function cambiarModoLogin(modo) {
     const inputClaveEl = document.getElementById('inputClave');
     const btnUnirseEl = document.getElementById('btnUnirsePartida');
 
-    if (modo === 'invitado') {
-        formInvitado.classList.remove('oculto');
-        formUsuario.classList.add('oculto');
-        tabInvitado.classList.add('activo');
-        tabUsuario.classList.remove('activo');
-        if (errorFlotanteUsuario) mostrarErrorFlotante(errorFlotanteUsuario, '', true);
+    if (formInvitado) formInvitado.classList.add('oculto');
+    if (formUsuario) formUsuario.classList.add('oculto');
+    if (formRegistro) formRegistro.classList.add('oculto');
+    if (tabInvitado) tabInvitado.classList.remove('activo');
+    if (tabUsuario) tabUsuario.classList.remove('activo');
+    if (tabRegistro) tabRegistro.classList.remove('activo');
+    if (errorFlotanteUsuario) mostrarErrorFlotante(errorFlotanteUsuario, '', true);
+    if (errorFlotanteInvitado) mostrarErrorFlotante(errorFlotanteInvitado, '', true);
+    if (errorFlotanteRegistro) mostrarErrorFlotante(errorFlotanteRegistro, '', true);
 
-        // MOSTRAR CAMPOS DE JUEGO
+    if (modo === 'invitado') {
+        if (formInvitado) formInvitado.classList.remove('oculto');
+        if (tabInvitado) tabInvitado.classList.add('activo');
         if (inputClaveEl) inputClaveEl.classList.remove('oculto');
         if (btnUnirseEl) btnUnirseEl.classList.remove('oculto');
-
+    } else if (modo === 'registro') {
+        if (formRegistro) formRegistro.classList.remove('oculto');
+        if (tabRegistro) tabRegistro.classList.add('activo');
+        if (inputClaveEl) inputClaveEl.classList.add('oculto');
+        if (btnUnirseEl) btnUnirseEl.classList.add('oculto');
     } else {
-        formInvitado.classList.add('oculto');
-        formUsuario.classList.remove('oculto');
-        tabInvitado.classList.remove('activo');
-        tabUsuario.classList.add('activo');
-        if (errorFlotanteInvitado) mostrarErrorFlotante(errorFlotanteInvitado, '', true);
-
-        // OCULTAR CAMPOS DE JUEGO (Mientras se loguea)
+        if (formUsuario) formUsuario.classList.remove('oculto');
+        if (tabUsuario) tabUsuario.classList.add('activo');
         if (inputClaveEl) inputClaveEl.classList.add('oculto');
         if (btnUnirseEl) btnUnirseEl.classList.add('oculto');
     }
@@ -1118,11 +1164,12 @@ function transformarAPostLogin(nombre) {
     if (tabsContainer) tabsContainer.classList.add('oculto');
     if (formInvitado) formInvitado.classList.add('oculto');
     if (formUsuario) formUsuario.classList.add('oculto');
+    if (formRegistro) formRegistro.classList.add('oculto');
 
     // 2. MOSTRAR EL MENSAJE DE BIENVENIDA
     if (mensajeBienvenida) {
         mensajeBienvenida.classList.remove('oculto');
-        bienvenidaNombre.textContent = `¡Bienvenido de vuelta, ${nombre}! 👋`;
+        bienvenidaNombre.textContent = `¡Hola, ${nombre}! 👋`;
     }
 
     // 3. MOSTRAR INPUT DE SALA Y BOTÓN DE UNIRSE
@@ -1166,10 +1213,70 @@ if (btnConexionFavorito) {
 /**
  * Configura los Event Listeners para el Login (Tabs y Botones)
  */
+// Compresor de imagen en cliente (máx 128x128) para avatares ligeros
+function comprimirImagenAvatar(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+                const size = 128;
+                const canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+                const minDim = Math.min(img.width, img.height);
+                const sx = (img.width - minDim) / 2;
+                const sy = (img.height - minDim) / 2;
+                ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, size, size);
+                const out = canvas.toDataURL('image/jpeg', 0.78);
+                resolve(out);
+            };
+            img.onerror = reject;
+            img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+    });
+}
+
+function aplicarPerfilEnUI(perfil) {
+    if (!perfil) return;
+    miPerfilUsuario = perfil;
+
+    const img = document.getElementById('perfilAvatarImg');
+    const fb = document.getElementById('perfilAvatarFallback');
+    const lvl = document.getElementById('perfilNivelBadge');
+    const xp = document.getElementById('perfilXpTexto');
+
+    if (img && fb) {
+        if (perfil.avatar) {
+            img.src = perfil.avatar;
+            img.classList.remove('oculto');
+            fb.classList.add('oculto');
+        } else {
+            img.classList.add('oculto');
+            fb.classList.remove('oculto');
+        }
+    }
+    if (lvl) lvl.textContent = `Nv. ${perfil.nivel || 1}`;
+    if (xp) xp.textContent = `${perfil.xp || 0} XP`;
+
+    // Actualizar avatar en cabeceras de juego
+    document.querySelectorAll('.avatar-img').forEach(el => {
+        if (perfil.avatar) {
+            el.style.backgroundImage = `url("${perfil.avatar}")`;
+            el.style.backgroundSize = 'cover';
+            el.style.backgroundPosition = 'center';
+        }
+    });
+}
+
 function setupLoginListeners() {
     // 1. Manejo de Pestañas
     if (tabInvitado) tabInvitado.addEventListener('click', () => cambiarModoLogin('invitado'));
     if (tabUsuario) tabUsuario.addEventListener('click', () => cambiarModoLogin('usuario'));
+    if (tabRegistro) tabRegistro.addEventListener('click', () => cambiarModoLogin('registro'));
 
     // 2. Botón de Iniciar Sesión (Usuario)
     if (btnLoginUsuario) {
@@ -1191,6 +1298,115 @@ function setupLoginListeners() {
             btnLoginUsuario.disabled = true;
             btnLoginUsuario.textContent = 'Iniciando...';
         });
+    }
+
+    // 3. Avatar en registro
+    if (regAvatarInput) {
+        regAvatarInput.addEventListener('change', async (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            try {
+                registroAvatarBase64 = await comprimirImagenAvatar(file);
+                if (regAvatarPreview) {
+                    regAvatarPreview.src = registroAvatarBase64;
+                    regAvatarPreview.classList.remove('oculto');
+                }
+                if (regAvatarPlaceholder) regAvatarPlaceholder.textContent = '✅ Foto lista';
+            } catch {
+                registroAvatarBase64 = null;
+            }
+        });
+    }
+
+    // 4. Botón de Registro
+    if (btnRegistrarUsuario) {
+        btnRegistrarUsuario.addEventListener('click', () => {
+            const nombre = regNombre ? regNombre.value.trim() : '';
+            const usuario = regUsuario ? regUsuario.value.trim() : '';
+            const contrasena = regContrasena ? regContrasena.value.trim() : '';
+            if (errorFlotanteRegistro) mostrarErrorFlotante(errorFlotanteRegistro, '', true);
+
+            if (nombre.length < 2 || usuario.length < 3 || contrasena.length < 4) {
+                if (errorFlotanteRegistro) {
+                    mostrarErrorFlotante(errorFlotanteRegistro, 'Completa nombre (2+), usuario (3+) y contraseña (4+).');
+                }
+                return;
+            }
+            btnRegistrarUsuario.disabled = true;
+            btnRegistrarUsuario.textContent = 'Creando...';
+            socket.emit('registrarUsuario', { nombre, usuario, contrasena, avatar: registroAvatarBase64 });
+        });
+    }
+
+    // 5. Cambiar foto desde perfil logueado
+    const btnCambiarAvatar = document.getElementById('btnCambiarAvatar');
+    const inputCambiarAvatar = document.getElementById('inputCambiarAvatar');
+    if (btnCambiarAvatar && inputCambiarAvatar) {
+        btnCambiarAvatar.addEventListener('click', () => inputCambiarAvatar.click());
+        inputCambiarAvatar.addEventListener('change', async (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const playerId = localStorage.getItem(PLAYER_ID_KEY);
+            if (!playerId) return;
+            try {
+                const avatar = await comprimirImagenAvatar(file);
+                socket.emit('actualizarAvatar', { playerId, avatar });
+            } catch {
+                alert('No se pudo procesar la imagen.');
+            }
+        });
+    }
+
+    // 6. Modal Perfil y Logros
+    const btnVerPerfilLogros = document.getElementById('btnVerPerfilLogros');
+    const modalPerfilLogros = document.getElementById('modalPerfilLogros');
+    const btnCerrarPerfilLogros = document.getElementById('btnCerrarPerfilLogros');
+    if (btnVerPerfilLogros && modalPerfilLogros) {
+        btnVerPerfilLogros.addEventListener('click', () => {
+            const p = miPerfilUsuario || { nombre: miNombre, nivel: 1, xp: 0, victorias: 0, partidasJugadas: 0, saldo: 0, logros: [] };
+            const mAvatar = document.getElementById('modalPerfilAvatar');
+            const mFb = document.getElementById('modalPerfilAvatarFallback');
+            if (mAvatar && mFb) {
+                if (p.avatar) {
+                    mAvatar.src = p.avatar;
+                    mAvatar.classList.remove('oculto');
+                    mFb.classList.add('oculto');
+                } else {
+                    mAvatar.classList.add('oculto');
+                    mFb.classList.remove('oculto');
+                }
+            }
+            const mNombre = document.getElementById('modalPerfilNombre');
+            const mNivel = document.getElementById('modalPerfilNivel');
+            const mStats = document.getElementById('modalPerfilStats');
+            const mLogros = document.getElementById('modalListaLogros');
+            if (mNombre) mNombre.textContent = p.nombre || miNombre || 'Jugador';
+            if (mNivel) mNivel.textContent = `Nivel ${p.nivel || 1} · ${p.xp || 0} XP`;
+            if (mStats) {
+                mStats.innerHTML = `
+                    <div><strong>${p.partidasJugadas || 0}</strong><br>Partidas</div>
+                    <div><strong>${p.victorias || 0}</strong><br>Victorias</div>
+                    <div><strong>S/. ${Number(p.saldo || 0).toFixed(2)}</strong><br>Saldo</div>
+                `;
+            }
+            if (mLogros) {
+                const desbloqueados = p.logros || [];
+                const todos = Object.values(catalogoLogros);
+                mLogros.innerHTML = todos.length === 0
+                    ? '<div style="grid-column:1/-1; color:#888;">Juega una partida para ver tus logros.</div>'
+                    : todos.map(l => {
+                        const ok = desbloqueados.includes(l.id);
+                        return `<div class="logro-item ${ok ? 'desbloqueado' : ''}">
+                            <strong>${l.icono} ${l.nombre}</strong><br>
+                            <span>${l.desc}</span>
+                        </div>`;
+                    }).join('');
+            }
+            modalPerfilLogros.classList.add('visible');
+        });
+    }
+    if (btnCerrarPerfilLogros && modalPerfilLogros) {
+        btnCerrarPerfilLogros.addEventListener('click', () => modalPerfilLogros.classList.remove('visible'));
     }
 }
 
@@ -1269,26 +1485,43 @@ socket.on('reiniciarLobby', () => {
 });
 
 
-// NUEVO: Manejo de Login Exitoso
+// NUEVO: Manejo de Login / Registro Exitoso
 socket.on('loginExitoso', (datos) => {
-    // A. Restaurar botón
-    btnLoginUsuario.disabled = false;
-    btnLoginUsuario.textContent = 'Iniciar Sesión';
+    if (btnLoginUsuario) {
+        btnLoginUsuario.disabled = false;
+        btnLoginUsuario.textContent = 'Iniciar Sesión';
+    }
+    if (btnRegistrarUsuario) {
+        btnRegistrarUsuario.disabled = false;
+        btnRegistrarUsuario.textContent = 'Crear Cuenta';
+    }
 
-    // B. Almacenar el nombre y el playerId
     miNombre = datos.nombre;
-    usuarioLogueadoNombre = datos.nombre; // Guardamos el nombre autenticado
+    usuarioLogueadoNombre = datos.nombre;
+    if (datos.catalogo) catalogoLogros = datos.catalogo;
 
-    // --- NUEVO: GUARDAR PERSISTENCIA DE SESIÓN ---
     localStorage.setItem('bingoUsuarioNombre', datos.nombre);
     localStorage.setItem(PLAYER_ID_KEY, datos.playerId);
 
-    // C. Transformar la UI
     transformarAPostLogin(datos.nombre);
+    aplicarPerfilEnUI(datos);
+});
 
-    // D. Mostrar éxito temporal
-    mostrarErrorFlotante(errorFlotanteUsuario, `¡Login exitoso! Bienvenido, ${datos.nombre}.`);
+socket.on('registroError', (mensaje) => {
+    if (btnRegistrarUsuario) {
+        btnRegistrarUsuario.disabled = false;
+        btnRegistrarUsuario.textContent = 'Crear Cuenta';
+    }
+    if (errorFlotanteRegistro) mostrarErrorFlotante(errorFlotanteRegistro, mensaje);
+});
 
+socket.on('perfilActualizado', (datos) => {
+    if (datos && datos.catalogo) catalogoLogros = datos.catalogo;
+    if (datos && datos.profile) aplicarPerfilEnUI(datos.profile);
+});
+
+socket.on('avatarError', (msg) => {
+    alert(msg);
 });
 
 // NUEVO: Manejo de Error de Login
@@ -1384,6 +1617,9 @@ socket.on('connect', () => {
     const playerId = localStorage.getItem(PLAYER_ID_KEY);
 
     if (playerId) {
+        if (nombreGuardado) {
+            socket.emit('obtenerPerfil', { playerId: playerId });
+        }
         console.log(`[Silent Refrech] Verificando sesión previa para ID: ${playerId}...`);
         isReconnecting = true; // Flag global para evitar "race condition"
         socket.emit('quieroReconectar', { playerId: playerId });
@@ -1492,8 +1728,10 @@ socket.on('actualizarLobby', (datos) => {
         const div = document.createElement('div');
         div.className = 'fila-ranking';
 
-        // Icono (Corona o nada) + Nombre
-        const icono = j.esAnfitrion ? '👑' : '🧑';
+        // Icono (Avatar o Corona/Emoji) + Nombre + Nivel
+        const avatarHtml = j.avatar ? `<img src="${j.avatar}" class="avatar-mini-lobby" alt="">` : '';
+        const icono = j.esAnfitrion ? '👑' : (j.avatar ? '' : '🧑');
+        const nivelBadge = `<span class="badge-nivel-mini">Nv.${j.nivel || 1}</span>`;
         const claseNombre = j.esAnfitrion ? 'color:#f1c40f;' : '';
         const claseEstado = j.estado === 'ausente' ? 'status-rojo' : 'status-verde';
         
@@ -1507,7 +1745,7 @@ socket.on('actualizarLobby', (datos) => {
             <div class="rank-num">${index + 1}</div>
             <div class="rank-nombre" style="${claseNombre}">
                 <div class="status-circle ${claseEstado}"></div>
-                ${icono} ${j.nombre}
+                ${avatarHtml}${icono} ${j.nombre}${nivelBadge}
             </div>
             <div class="rank-wins">${j.victorias || 0}</div>
             <div class="rank-saldo">S/. ${(j.saldo || 0).toFixed(2)}</div>
@@ -2089,6 +2327,9 @@ document.addEventListener('visibilitychange', () => {
         socket.emit('estadoAusente');
     } else {
         socket.emit('estadoPresente');
+        if (!pantallaBienvenida.classList.contains('activa')) {
+            solicitarWakeLock();
+        }
     }
 });
 
