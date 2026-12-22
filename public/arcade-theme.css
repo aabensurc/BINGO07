@@ -1530,13 +1530,13 @@
     font-weight: 700 !important;
 }
 
-/* Casilla marcada: verde claro fresco (unificado con la línea ganadora) */
+/* Casilla marcada: verde brillante igual al botón SACAR BOLILLA / COMENZAR JUEGO */
 .contenedor-cartilla-3d .celda-3d.marcada {
-    background: linear-gradient(180deg, #86f2ad 0%, #34c76f 100%) !important;
+    background: linear-gradient(180deg, #58e058 0%, #27ae60 100%) !important;
     color: #fff !important;
     text-shadow: 0 1px 2px rgba(14, 72, 36, 0.55);
     border: 2px solid #1e8449 !important;
-    box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.55), inset 0 -3px 0 #196f3d, 0 2px 0 rgba(20, 90, 50, 0.3) !important;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), inset 0 -3px 0 #186a3b, 0 2px 0 rgba(20, 90, 50, 0.3) !important;
 }
 
 /* Casilla central GRATIS: fondo crema claro con solo la estrellita dorada */
@@ -1745,17 +1745,24 @@
 }
 
 .cartilla-ganadora-arcade .celda-3d.celda-trazo-win {
-    background: linear-gradient(180deg, #86f2ad 0%, #34c76f 100%) !important;
+    background: linear-gradient(180deg, #58e058 0%, #27ae60 100%) !important;
     color: #fff !important;
     border: 1.5px solid #1e8449 !important;
     text-shadow: 0 1px 1px rgba(14, 72, 36, 0.6);
-    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.5), 0 2px 0 #196f3d !important;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), inset 0 -2px 0 #186a3b, 0 2px 0 rgba(20, 90, 50, 0.3) !important;
 }
 
 .cartilla-ganadora-arcade .celda-3d.celda-ganadora {
     background: linear-gradient(180deg, #ffe280 0%, #f2b636 100%) !important;
     color: #4a2c0a !important;
     border: 1px solid #b9770e !important;
+}
+
+#modalFinJuego #btnVolverAlLobby,
+#modalFinJuego #btnNuevaRondaHost {
+    width: 100% !important;
+    box-sizing: border-box !important;
+    padding: 12px 18px !important;
 }
 
 /* --- CABECERA JUGADOR (estilo exacto del mockup: avatar y moneda por encima) --- */
@@ -1925,13 +1932,111 @@
     white-space: nowrap;
 }
 
+/* --- MODAL TABLERO 1–75 (mismo estilo pergamino y mostaza que la cartilla) --- */
 #modalTablero75 .contenedor-tablero-control {
+    background:
+        linear-gradient(180deg, #f6e5c0 0%, #eed4a2 100%) padding-box,
+        linear-gradient(180deg, #f5cf7a 0%, #dfa03c 45%, #b87320 100%) border-box !important;
+    border: 6px solid transparent !important;
+    border-radius: 16px !important;
+    padding: 8px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    box-shadow:
+        inset 0 0 0 1.5px #a86b1c,
+        inset 0 0 0 3px #fff8e6,
+        0 0 0 1.5px #7d4c0e,
+        0 4px 0 #8a5607,
+        0 8px 18px rgba(0, 0, 0, 0.28) !important;
+    box-sizing: border-box !important;
+}
+
+#modalTablero75 .header-tablero-control {
     background: transparent !important;
-    padding: 0 !important;
-    border: none !important;
+    gap: 5px !important;
+    margin-bottom: 6px !important;
+}
+
+#modalTablero75 .col-header {
+    position: relative;
+    overflow: hidden;
+    padding: 6px 0 !important;
+    border-radius: 9px !important;
+    color: #fff !important;
+    font-size: 18px !important;
+    font-weight: 800 !important;
+    paint-order: stroke fill;
+    text-shadow: 0 2px 0 rgba(0, 0, 0, 0.16);
+    border: 1.5px solid rgba(0, 0, 0, 0.22) !important;
+}
+
+#modalTablero75 .col-header::before {
+    content: '';
+    position: absolute;
+    width: 8px;
+    height: 4px;
+    top: 3px;
+    left: 4px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.72);
+    transform: rotate(-28deg);
+    pointer-events: none;
+}
+
+#modalTablero75 .col-header.bg-b {
+    background: linear-gradient(180deg, #ff8f85 0%, #e75a4d 100%) !important;
+    border-color: #8e2218 !important;
+    -webkit-text-stroke: 1.5px #8e2218;
+    box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.55), 0 3px 0 #a93226 !important;
+}
+#modalTablero75 .col-header.bg-i {
+    background: linear-gradient(180deg, #ffc08a 0%, #ee8744 100%) !important;
+    border-color: #9c4310 !important;
+    -webkit-text-stroke: 1.5px #9c4310;
+    box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.55), 0 3px 0 #b5541a !important;
+}
+#modalTablero75 .col-header.bg-n {
+    background: linear-gradient(180deg, #ffe680 0%, #f1b62e 100%) !important;
+    border-color: #9c6a06 !important;
+    -webkit-text-stroke: 1.5px #9c6a06;
+    box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.55), 0 3px 0 #b47d0d !important;
+}
+#modalTablero75 .col-header.bg-g {
+    background: linear-gradient(180deg, #7ef0b2 0%, #2fc076 100%) !important;
+    border-color: #14663b !important;
+    -webkit-text-stroke: 1.5px #14663b;
+    box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.55), 0 3px 0 #1b824d !important;
+}
+#modalTablero75 .col-header.bg-o {
+    background: linear-gradient(180deg, #7fc8ff 0%, #3a96de 100%) !important;
+    border-color: #164b78 !important;
+    -webkit-text-stroke: 1.5px #164b78;
+    box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.55), 0 3px 0 #1e6299 !important;
 }
 
 #modalTablero75 .grid-75 {
     max-height: 55vh;
     overflow-y: auto;
+    padding: 2px !important;
+    gap: 5px !important;
+}
+
+#modalTablero75 .celda-control {
+    aspect-ratio: 1.6 / 1 !important;
+    background: linear-gradient(180deg, #fffef9 0%, #f7eedb 100%) !important;
+    color: #4a2c0a !important;
+    border: 1.5px solid #a88a63 !important;
+    border-radius: 7px !important;
+    box-shadow: inset 0 1px 0 #ffffff, inset 0 -2px 0 #d9c29e, 0 1px 0 rgba(120, 86, 40, 0.22) !important;
+    font-weight: 800 !important;
+    font-size: 13px !important;
+}
+
+#modalTablero75 .celda-control.marcada {
+    background: linear-gradient(180deg, #58e058 0%, #27ae60 100%) !important;
+    color: #fff !important;
+    border: 1.5px solid #1e8449 !important;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), inset 0 -2px 0 #186a3b, 0 1px 0 rgba(20, 90, 50, 0.3) !important;
+    text-shadow: 0 1px 2px rgba(14, 72, 36, 0.55) !important;
+    transform: none !important;
 }
