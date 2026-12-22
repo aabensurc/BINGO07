@@ -271,7 +271,7 @@
 
                 <!-- Chat Expandible -->
                 <div class="chat-contenedor chat-expandible">
-                    <button type="button" class="btn-toggle-chat" title="Expandir / Contraer chat">▲</button>
+                    <button type="button" class="btn-toggle-chat btn-abrir-chat-modal" title="Ver chat completo">💬</button>
                     <div id="chatLogLobby" class="chat-log"></div>
                     <div class="chat-grabando-indicator oculto"></div>
                     <div class="chat-input-area">
@@ -371,7 +371,7 @@
                 <span class="bingo-sparkle br3"></span>
             </div>
             <div class="chat-contenedor chat-expandible">
-                <button type="button" class="btn-toggle-chat" title="Expandir / Contraer chat">▲</button>
+                <button type="button" class="btn-toggle-chat btn-abrir-chat-modal" title="Ver chat completo">💬</button>
                 <div id="chatLogHost" class="chat-log"></div>
                 <div class="chat-grabando-indicator oculto"></div>
                 <div class="chat-input-area">
@@ -450,7 +450,7 @@
                 <span class="bingo-sparkle br3"></span>
             </div>
             <div class="chat-contenedor chat-expandible">
-                <button type="button" class="btn-toggle-chat" title="Expandir / Contraer chat">▲</button>
+                <button type="button" class="btn-toggle-chat btn-abrir-chat-modal" title="Ver chat completo">💬</button>
                 <div id="chatLogJugador" class="chat-log"></div>
                 <div class="chat-grabando-indicator oculto"></div>
                 <div class="chat-input-area">
@@ -480,6 +480,27 @@
     <script src="js/auth-ui.js" defer></script>
     <script src="js/lobby-ui.js" defer></script>
     <script src="js/game-loop.js" defer></script>
+
+    <!-- MODAL CHAT COMPLETO (ESTILO ARCADE) -->
+    <div id="modalChatArcade" class="modal-overlay">
+        <div class="modal-contenido arcade-modal-card modal-chat-arcade">
+            <div class="arcade-ribbon">💬 CHAT DE SALA</div>
+            <button type="button" id="btnCerrarChatModalX" class="btn-arcade-close">✕</button>
+            <div id="chatLogModal" class="chat-log-modal"></div>
+            <div class="chat-grabando-indicator oculto"></div>
+            <div class="chat-input-area chat-modal-input-area">
+                <button id="btnMicModal" class="btn-mic" title="Audio">
+                    <svg viewBox="0 0 24 24" fill="white" width="18px" height="18px">
+                        <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z" />
+                        <path
+                            d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z" />
+                    </svg>
+                </button>
+                <input type="text" id="chatInputModal" placeholder="Escribe aquí...">
+                <button id="btnEnviarModal" class="btn-chat-enviar">Enviar</button>
+            </div>
+        </div>
+    </div>
 
     <!-- MODAL TABLERO 1-75 (Disponible para Anfitrión y Jugador) -->
     <div id="modalTablero75" class="modal-overlay">

@@ -22,6 +22,13 @@ const chatInputHost = document.getElementById('chatInputHost');
 const btnEnviarHost = document.getElementById('btnEnviarHost');
 const btnMicHost = document.getElementById('btnMicHost');
 
+const modalChatArcade = document.getElementById('modalChatArcade');
+const chatLogModal = document.getElementById('chatLogModal');
+const chatInputModal = document.getElementById('chatInputModal');
+const btnEnviarModal = document.getElementById('btnEnviarModal');
+const btnMicModal = document.getElementById('btnMicModal');
+const btnCerrarChatModalX = document.getElementById('btnCerrarChatModalX');
+
 function getSharedAudioEl() {
     if (!sharedAudioEl) {
         sharedAudioEl = new Audio();
@@ -160,7 +167,7 @@ function processAudioQueue() {
     playAudioItem(dataUrl, playBtn, () => finishQueueItem(playBtn));
 }
 
-function mostrarMensajeChat(logElement, data) {
+function mostrarMensajeChat(logElement, data, skipAutoPlay = false) {
     if (!logElement) return;
     const div = document.createElement('div');
     const now = new Date();
@@ -195,7 +202,7 @@ function mostrarMensajeChat(logElement, data) {
                 });
             });
         }
-        if (autoPlayAudio && data.nombre !== miNombre) {
+        if (!skipAutoPlay && autoPlayAudio && data.nombre !== miNombre) {
             audioQueue.push({ audioData: data.audioData, playBtn });
             processAudioQueue();
         }
@@ -220,6 +227,8 @@ if (btnEnviarJugador) btnEnviarJugador.addEventListener('click', () => enviarMen
 if (chatInputJugador) chatInputJugador.addEventListener('keydown', e => { if (e.key === 'Enter') enviarMensaje(chatInputJugador); });
 if (btnEnviarHost) btnEnviarHost.addEventListener('click', () => enviarMensaje(chatInputHost));
 if (chatInputHost) chatInputHost.addEventListener('keydown', e => { if (e.key === 'Enter') enviarMensaje(chatInputHost); });
+if (btnEnviarModal) btnEnviarModal.addEventListener('click', () => enviarMensaje(chatInputModal));
+if (chatInputModal) chatInputModal.addEventListener('keydown', e => { if (e.key === 'Enter') enviarMensaje(chatInputModal); });
 
 function setupAudioRecording(btnElement, getClave) {
     if (!btnElement) return;
@@ -315,6 +324,7 @@ function setupAudioRecording(btnElement, getClave) {
 setupAudioRecording(btnMicLobby, () => lobbyClave.textContent);
 setupAudioRecording(btnMicHost, () => lobbyClave.textContent);
 setupAudioRecording(btnMicJugador, () => lobbyClave.textContent);
+setupAudioRecording(btnMicModal, () => lobbyClave.textContent);
 
 let grabandoTimer = null;
 socket.on('estadoGrabacion', datos => {
@@ -396,6 +406,30 @@ function renderFloatingBubbles() {
     containers.forEach(c => { c.innerHTML = html; });
 }
 
+function abrirModalChat() {
+    if (!modalChatArcade) return;
+    modalChatArcade.classList.add('visible');
+    if (chatLogModal) chatLogModal.scrollTop = chatLogModal.scrollHeight;
+}
+
+if (btnCerrarChatModalX && modalChatArcade) {
+    btnCerrarChatModalX.addEventListener('click', () => modalChatArcade.classList.remove('visible'));
+}
+if (modalChatArcade) {
+    modalChatArcade.addEventListener('click', e => {
+        if (e.target === modalChatArcade) modalChatArcade.classList.remove('visible');
+    });
+}
+
+function calcularDuracionBurbuja(item, hayCola) {
+    if (item.type === 'audio') return hayCola ? 2200 : 3200;
+    const len = (item.msg || '').length;
+    if (hayCola) {
+        return Math.min(2600, Math.max(1800, 1500 + len * 20));
+    }
+    return Math.min(5000, Math.max(2500, 2200 + len * 35));
+}
+
 function mostrarSiguienteBurbuja() {
     if (floatingTimer) { clearTimeout(floatingTimer); floatingTimer = null; }
     if (!burbujasChatActivas || floatingChatQueue.length === 0) {
@@ -407,8 +441,7 @@ function mostrarSiguienteBurbuja() {
     floatingCurrent = floatingChatQueue.shift();
     renderFloatingBubbles();
 
-    // Si hay más en cola, rota más rápido (3.2s); si es el único, dura 6s
-    const duracionMs = floatingChatQueue.length > 0 ? 3200 : 6000;
+    const duracionMs = calcularDuracionBurbuja(floatingCurrent, floatingChatQueue.length > 0);
     floatingTimer = setTimeout(mostrarSiguienteBurbuja, duracionMs);
 }
 
@@ -424,8 +457,8 @@ function pushFloatingBubble(data) {
         avatar: data.avatar || null
     });
 
-    // Evitar atraso excesivo si escriben muchos a la vez
-    if (floatingChatQueue.length > 8) {
+    // Tope de 5 pendientes para no mostrar mensajes muy viejos si escriben 8-9 personas
+    if (floatingChatQueue.length > 5) {
         floatingChatQueue.shift();
     }
 
@@ -436,6 +469,7 @@ function pushFloatingBubble(data) {
 
 socket.on('systemLog', data => {
     if (data.type === 'evento' && typeof SoundFX !== 'undefined') SoundFX.playChime();
+    mostrarMensajeChat(chatLogModal, data, true);
     if (pantallaLobby.classList.contains('activa')) {
         mostrarMensajeChat(chatLogLobby, data);
         return;
@@ -449,14 +483,19 @@ socket.on('systemLog', data => {
     }
 });
 
-// Toggle expandir/contraer chat (Fase 2)
+// Abrir modal de chat al tocar el botón 💬 de cualquier caja o la burbuja flotante
 document.querySelectorAll('.btn-toggle-chat').forEach(btn => {
-    btn.addEventListener('click', () => {
-        const cont = btn.closest('.chat-expandible');
-        if (!cont) return;
-        const abierto = cont.classList.toggle('abierto');
-        btn.textContent = abierto ? '▼' : '▲';
-        const log = cont.querySelector('.chat-log');
-        if (log) log.scrollTop = log.scrollHeight;
+    btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        abrirModalChat();
     });
+});
+['chatBubblesHost', 'chatBubblesJugador'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+        el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            abrirModalChat();
+        });
+    }
 });
