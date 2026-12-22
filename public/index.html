@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Bingo Familiar</title>
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#0b5d47">
@@ -118,12 +118,10 @@
                         title="Cerrar Sesión">✕</button>
                     <div class="arcade-perfil-row">
                         <div class="arcade-avatar-wrap-cam">
-                            <div class="arcade-avatar-ring">
+                            <div id="avatarPerfilClick" class="arcade-avatar-ring" title="Toca para cambiar tu foto">
                                 <img id="perfilAvatarImg" class="perfil-avatar-img oculto" alt="Avatar">
                                 <span id="perfilAvatarFallback" class="perfil-avatar-fallback">👤</span>
                             </div>
-                            <button type="button" id="btnCambiarAvatar" class="btn-avatar-cam-badge oculto"
-                                title="Cambiar foto de perfil">📷</button>
                             <input type="file" id="inputCambiarAvatar" accept="image/*" style="display:none;">
                         </div>
                         <div style="flex:1; min-width:0;">

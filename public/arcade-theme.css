@@ -4,6 +4,7 @@ html,
 body.fondo-juego {
     background-color: #0b5d47 !important;
     overscroll-behavior-y: none;
+    touch-action: manipulation;
     min-height: 100dvh;
 }
 

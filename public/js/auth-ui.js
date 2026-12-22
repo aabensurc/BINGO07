@@ -81,11 +81,11 @@ function actualizarTarjetaHome() {
     const nombreVisible = usuarioLogueadoNombre || miNombre || (inputNombre ? inputNombre.value.trim() : '');
     if (nombreEl) nombreEl.textContent = nombreVisible || 'Invitado';
 
-    const btnCambiarCam = document.getElementById('btnCambiarAvatar');
+    const avatarClick = document.getElementById('avatarPerfilClick');
     if (usuarioLogueadoNombre && miPerfilUsuario) {
         if (subEl) subEl.textContent = `@${miPerfilUsuario.usuario} · Cuenta verificada`;
         if (acciones) acciones.classList.remove('oculto');
-        if (btnCambiarCam) btnCambiarCam.classList.remove('oculto');
+        if (avatarClick) avatarClick.style.cursor = 'pointer';
         if (btnLogout) btnLogout.classList.remove('oculto');
         const xp = miPerfilUsuario.xp || 0;
         const nivel = miPerfilUsuario.nivel || 1;
@@ -116,7 +116,7 @@ function actualizarTarjetaHome() {
     } else {
         if (subEl) subEl.textContent = nombreVisible ? 'Jugando como Invitado' : 'Toca "Cuenta" para elegir tu nombre';
         if (acciones) acciones.classList.add('oculto');
-        if (btnCambiarCam) btnCambiarCam.classList.add('oculto');
+        if (avatarClick) avatarClick.style.cursor = 'default';
         if (btnLogout) btnLogout.classList.add('oculto');
         if (lvl) lvl.textContent = 'Nv. 1';
         if (xpLabel) xpLabel.textContent = 'Invitado';
@@ -428,10 +428,13 @@ if (btnRegistrarUsuario) {
     });
 }
 
-const btnCambiarAvatar = document.getElementById('btnCambiarAvatar');
+const avatarPerfilClick = document.getElementById('avatarPerfilClick');
 const inputCambiarAvatar = document.getElementById('inputCambiarAvatar');
-if (btnCambiarAvatar && inputCambiarAvatar) {
-    btnCambiarAvatar.addEventListener('click', () => inputCambiarAvatar.click());
+if (avatarPerfilClick && inputCambiarAvatar) {
+    avatarPerfilClick.addEventListener('click', () => {
+        if (!usuarioLogueadoNombre) return;
+        inputCambiarAvatar.click();
+    });
     inputCambiarAvatar.addEventListener('change', async e => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;

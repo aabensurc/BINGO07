@@ -87,6 +87,14 @@ const checkVozAnfitrion = document.getElementById('checkVozAnfitrion');
 const checkEfectosAnfitrion = document.getElementById('checkEfectosAnfitrion');
 const checkAutoPlayAnfitrion = document.getElementById('checkAutoPlayAnfitrion');
 
+// Evitar zoom accidental por pellizco o doble toque en móviles (Android + iOS)
+document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
+document.addEventListener('gesturechange', e => e.preventDefault(), { passive: false });
+document.addEventListener('gestureend', e => e.preventDefault(), { passive: false });
+document.addEventListener('touchmove', e => {
+    if (e.touches && e.touches.length > 1) e.preventDefault();
+}, { passive: false });
+
 // --- SCREEN WAKE LOCK ---
 let wakeLockSentinel = null;
 
