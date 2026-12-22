@@ -2,6 +2,7 @@
 
 .pantalla-login-moderna {
     background: radial-gradient(circle at 50% 35%, #2ecc71 0%, #16a085 55%, #0e6655 100%) !important;
+    min-height: 100dvh;
     overflow-y: auto;
     padding: 20px 18px !important;
     justify-content: center !important;
@@ -59,7 +60,13 @@
 }
 
 .logo-container {
-    margin-bottom: 14px !important;
+    margin-bottom: 10px !important;
+}
+
+.arcade-home-content .logo-img {
+    max-width: 340px !important;
+    width: 95% !important;
+    height: auto !important;
 }
 
 /* Tarjeta Crema estilo Pergamino + Cinta Dorada */
@@ -358,8 +365,22 @@
 /* --- FASE 2: LOBBY ARCADE Y CHAT EXPANDIBLE --- */
 .pantalla-lobby-moderna {
     background: radial-gradient(circle at 50% 30%, #2ecc71 0%, #16a085 58%, #0e6655 100%) !important;
-    padding: 24px 14px 12px !important;
+    min-height: 100dvh;
+    padding: 26px 14px 18px !important;
     position: relative;
+}
+
+.pantalla-lobby-moderna.activa {
+    display: flex !important;
+    flex-direction: column;
+    justify-content: center !important;
+}
+
+#btnEmpezarPartida.btn-arcade-verde {
+    background: linear-gradient(180deg, #58e058 0%, #27ae60 100%) !important;
+    color: #fff !important;
+    border: 2px solid #1e8449 !important;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), 0 5px 0 #186a3b, 0 8px 16px rgba(0, 0, 0, 0.25) !important;
 }
 
 .lobby-arcade-wrap {
@@ -459,14 +480,74 @@
 }
 
 .lobby-ranking-box .fila-ranking {
-    background: rgba(255, 255, 255, 0.55);
+    background: rgba(255, 255, 255, 0.65);
     color: #4a2c0a;
     border-bottom: 1px solid rgba(185, 119, 14, 0.2);
     padding: 8px 10px;
 }
 
 .lobby-ranking-box .fila-ranking:nth-child(even) {
-    background: rgba(255, 250, 240, 0.85);
+    background: rgba(255, 250, 240, 0.9);
+}
+
+.lobby-ranking-box .rank-saldo {
+    color: #5c3300 !important;
+    font-weight: 900;
+}
+
+.rank-star-1 {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    background: linear-gradient(180deg, #ffe066 0%, #f39c12 100%);
+    border: 1.5px solid #b9770e;
+    border-radius: 50%;
+    color: #5c3300;
+    font-weight: 900;
+    font-size: 11px;
+    box-shadow: 0 2px 0 #8a5607;
+}
+
+.avatar-status-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    margin-right: 6px;
+    flex-shrink: 0;
+}
+
+.avatar-status-wrap .avatar-mini-lobby {
+    width: 28px;
+    height: 28px;
+    margin-right: 0;
+    border: 2px solid #d4943a;
+    background: #ffeaa7;
+}
+
+.avatar-fallback-mini {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #ffeaa7;
+    border: 2px solid #d4943a;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+}
+
+.avatar-status-wrap .status-circle {
+    position: absolute;
+    bottom: -1px;
+    right: -1px;
+    width: 9px;
+    height: 9px;
+    border: 1.5px solid #fff;
 }
 
 /* Chat Expandible (Compacto por defecto, se expande hacia arriba con ▲/▼) */
@@ -475,21 +556,34 @@
     width: 100%;
     max-width: 390px;
     margin: 4px auto 0;
-    background: rgba(18, 34, 38, 0.92);
-    border: 2px solid rgba(255, 255, 255, 0.2);
-    border-radius: 14px;
-    overflow: visible;
+    background: rgba(18, 34, 38, 0.9);
+    border: 2px solid rgba(255, 255, 255, 0.22);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
 }
 
 .chat-expandible .chat-log {
-    height: 44px;
+    height: 36px;
     transition: height 0.25s ease;
-    padding: 8px 38px 8px 10px;
+    padding: 6px 38px 6px 12px;
     background: transparent;
+    font-size: 12px;
 }
 
 .chat-expandible.abierto .chat-log {
     height: 170px;
+}
+
+.chat-expandible .chat-input-area {
+    padding: 6px 8px;
+    background: rgba(0, 0, 0, 0.2);
+}
+
+.chat-expandible .btn-chat-enviar {
+    background: linear-gradient(180deg, #58e058 0%, #27ae60 100%);
+    border: 1.5px solid #1e8449;
+    box-shadow: 0 2px 0 #186a3b;
 }
 
 .btn-toggle-chat {

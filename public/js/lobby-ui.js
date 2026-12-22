@@ -138,10 +138,12 @@ socket.on('actualizarLobby', datos => {
         const div = document.createElement('div');
         div.className = 'fila-ranking';
 
-        const avatarHtml = j.avatar ? `<img src="${j.avatar}" class="avatar-mini-lobby" alt="">` : '';
-        const icono = j.esAnfitrion ? '👑' : (j.avatar ? '' : '🧑');
+        const avatarInner = j.avatar
+            ? `<img src="${j.avatar}" class="avatar-mini-lobby" alt="">`
+            : `<span class="avatar-fallback-mini">👤</span>`;
         const nivelBadge = `<span class="badge-nivel-mini">Nv.${j.nivel || 1}</span>`;
-        const claseNombre = j.esAnfitrion ? 'color:#f1c40f;' : '';
+        const rankHtml = index === 0 ? `<span class="rank-star-1">★1</span>` : `${index + 1}`;
+        const claseNombre = j.esAnfitrion ? 'color:#b9770e; font-weight:900;' : 'color:#4a2c0a;';
         const claseEstado = j.estado === 'ausente' ? 'status-rojo' : 'status-verde';
 
         let botonExpulsar = '';
@@ -149,12 +151,14 @@ socket.on('actualizarLobby', datos => {
             botonExpulsar = `<button class="btn-expulsar" onclick="window.expulsarJugador('${j.playerId}')" title="Expulsar jugador">❌</button>`;
         }
 
-        // Sin columna de victorias (como pidió el usuario)
         div.innerHTML = `
-            <div class="rank-num">${index + 1}</div>
+            <div class="rank-num">${rankHtml}</div>
             <div class="rank-nombre" style="${claseNombre}">
-                <div class="status-circle ${claseEstado}"></div>
-                ${avatarHtml}${icono} ${j.nombre}${nivelBadge}
+                <div class="avatar-status-wrap">
+                    ${avatarInner}
+                    <div class="status-circle ${claseEstado}"></div>
+                </div>
+                <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${j.nombre}</span>${nivelBadge}
             </div>
             <div class="rank-saldo">S/. ${(j.saldo || 0).toFixed(2)}</div>
             <div class="rank-kick">${botonExpulsar}</div>
