@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Bingo Familiar</title>
     <link rel="manifest" href="/manifest.json">
-    <meta name="theme-color" content="#2ecc71">
+    <meta name="theme-color" content="#0b5d47">
     <link rel="apple-touch-icon" href="/icon-192.png">
     <!-- Estilos base -->
     <link rel="stylesheet" href="style.css">
@@ -636,23 +636,24 @@
                 👑 NUEVA RONDA
             </button>
             <button type="button" id="btnVolverAlLobby" class="btn-arcade btn-arcade-azul" style="margin-bottom: 0;">
-                VOLVER AL LOBBY
+                🏠 VOLVER AL LOBBY
             </button>
         </div>
     </div>
 
 
     <div id="modalGestorCartones" class="modal-overlay">
-        <div class="modal-contenido" style="max-width: 600px; width: 95%;">
-            <h2>📂 Mis Cartones</h2>
-            <p style="font-size: 14px; color: #666; margin-bottom: 10px;">Selecciona un cartón para usarlo
-                permanentemente.</p>
+        <div class="modal-contenido arcade-modal-card modal-cartones-arcade">
+            <div class="arcade-ribbon">📂 MIS CARTONES</div>
+            <button type="button" id="btnCerrarGestorX" class="btn-arcade-close"
+                onclick="document.getElementById('modalGestorCartones').classList.remove('visible')">✕</button>
+            <p class="cartones-subtitulo">Elige un cartón para jugar o edita tus guardados</p>
 
-            <div id="gridCartonesGuardados" class="grid-cartones-guardados">
+            <div id="gridCartonesGuardados" class="grid-cartones-guardados grid-cartones-arcade">
             </div>
 
-            <button id="btnCerrarGestor" class="btn-modal"
-                style="margin-top: 20px; background: #95a5a6;">Cerrar</button>
+            <button type="button" id="btnCerrarGestor" class="btn-arcade btn-arcade-azul"
+                style="margin-top: 14px; margin-bottom: 0;">CERRAR</button>
         </div>
     </div>
 

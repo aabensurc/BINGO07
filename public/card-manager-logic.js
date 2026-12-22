@@ -145,38 +145,47 @@ const CardManager = {
 
         coleccion.forEach(carton => {
             const div = document.createElement('div');
-            div.className = `carton-item ${carton.id === idActivo ? 'activo' : ''}`;
+            div.className = `carton-item-arcade ${carton.id === idActivo ? 'activo' : ''}`;
 
-            // Botón Eliminar
-            const btnDel = document.createElement('button');
-            btnDel.className = 'btn-eliminar-carton';
-            btnDel.textContent = '✕';
-            btnDel.onclick = (e) => { e.stopPropagation(); this.eliminarCartonPorId(carton.id); };
+            // Ribbon superior editable con el nombre del cartón
+            const inputNom = document.createElement('input');
+            inputNom.className = 'carton-nombre-ribbon';
+            inputNom.value = carton.nombre;
+            inputNom.maxLength = 18;
+            inputNom.title = 'Toca para editar el nombre';
+            inputNom.onchange = (e) => this.actualizarNombre(carton.id, e.target.value);
 
             // Miniatura Visual (Reutilizamos dibujarCartillaModerna si existe)
             const divMini = document.createElement('div');
-            divMini.className = 'mini-cartilla-visual';
+            divMini.className = 'mini-cartilla-arcade';
             if (typeof dibujarCartillaModerna === 'function') {
                 dibujarCartillaModerna(carton.cartilla, divMini);
             }
 
-            // Input Nombre
-            const inputNom = document.createElement('input');
-            inputNom.className = 'input-nombre-carton';
-            inputNom.value = carton.nombre;
-            inputNom.onchange = (e) => this.actualizarNombre(carton.id, e.target.value);
+            // Fila de acciones: USAR + Papelera roja
+            const acciones = document.createElement('div');
+            acciones.className = 'carton-acciones-arcade';
 
-            // Botón Usar
             const btnUsar = document.createElement('button');
-            btnUsar.className = 'btn-usar-este';
-            btnUsar.textContent = (carton.id === idActivo) ? 'EN USO' : 'USAR ESTE';
+            btnUsar.type = 'button';
+            btnUsar.className = 'btn-arcade btn-arcade-verde btn-usar-arcade';
+            btnUsar.textContent = (carton.id === idActivo) ? 'EN USO' : 'USAR';
             btnUsar.disabled = (carton.id === idActivo);
             btnUsar.onclick = () => this.seleccionarCarton(carton);
 
-            div.appendChild(btnDel);
-            div.appendChild(divMini);
+            const btnDel = document.createElement('button');
+            btnDel.type = 'button';
+            btnDel.className = 'btn-trash-arcade';
+            btnDel.innerHTML = '🗑️';
+            btnDel.title = 'Eliminar cartón';
+            btnDel.onclick = (e) => { e.stopPropagation(); this.eliminarCartonPorId(carton.id); };
+
+            acciones.appendChild(btnUsar);
+            acciones.appendChild(btnDel);
+
             div.appendChild(inputNom);
-            div.appendChild(btnUsar);
+            div.appendChild(divMini);
+            div.appendChild(acciones);
 
             contenedor.appendChild(div);
         });

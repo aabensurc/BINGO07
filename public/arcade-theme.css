@@ -1,5 +1,17 @@
 /* --- FASE 1: TEMA ARCADE CASUAL (Crema, Dorado, Esmeralda y Botones 3D) --- */
 
+html,
+body.fondo-juego {
+    background-color: #0b5d47 !important;
+    overscroll-behavior-y: none;
+    min-height: 100dvh;
+}
+
+.app-container {
+    background: #0b5d47 !important;
+    min-height: 100dvh !important;
+}
+
 .pantalla-login-moderna {
     background:
         repeating-conic-gradient(
@@ -1726,19 +1738,57 @@
 }
 
 .cartilla-ganadora-arcade .cartilla-grid {
-    gap: 4px !important;
+    gap: 5px !important;
 }
 
 .cartilla-ganadora-arcade .header-letra {
-    height: 26px !important;
-    font-size: 13px !important;
-    border-radius: 6px !important;
+    position: relative;
+    overflow: hidden;
+    height: 32px !important;
+    font-size: 16px !important;
+    font-weight: 800 !important;
+    color: #fff !important;
+    border-radius: 7px !important;
+    paint-order: stroke fill;
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.16);
+    border: 1.5px solid rgba(0, 0, 0, 0.22) !important;
+}
+
+.cartilla-ganadora-arcade .header-letra.bg-b {
+    background: linear-gradient(180deg, #ff8f85 0%, #e75a4d 100%) !important;
+    border-color: #8e2218 !important;
+    -webkit-text-stroke: 1.5px #8e2218;
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.55), 0 2px 0 #a93226 !important;
+}
+.cartilla-ganadora-arcade .header-letra.bg-i {
+    background: linear-gradient(180deg, #ffc08a 0%, #ee8744 100%) !important;
+    border-color: #9c4310 !important;
+    -webkit-text-stroke: 1.5px #9c4310;
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.55), 0 2px 0 #b5541a !important;
+}
+.cartilla-ganadora-arcade .header-letra.bg-n {
+    background: linear-gradient(180deg, #ffe680 0%, #f1b62e 100%) !important;
+    border-color: #9c6a06 !important;
+    -webkit-text-stroke: 1.5px #9c6a06;
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.55), 0 2px 0 #b47d0d !important;
+}
+.cartilla-ganadora-arcade .header-letra.bg-g {
+    background: linear-gradient(180deg, #7ef0b2 0%, #2fc076 100%) !important;
+    border-color: #14663b !important;
+    -webkit-text-stroke: 1.5px #14663b;
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.55), 0 2px 0 #1b824d !important;
+}
+.cartilla-ganadora-arcade .header-letra.bg-o {
+    background: linear-gradient(180deg, #7fc8ff 0%, #3a96de 100%) !important;
+    border-color: #164b78 !important;
+    -webkit-text-stroke: 1.5px #164b78;
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.55), 0 2px 0 #1e6299 !important;
 }
 
 .cartilla-ganadora-arcade .celda-3d {
-    height: 32px !important;
-    font-size: 13px !important;
-    border-radius: 6px !important;
+    height: 44px !important;
+    font-size: 16px !important;
+    border-radius: 7px !important;
     background: linear-gradient(180deg, #fffef9 0%, #f7eedb 100%) !important;
     border: 1px solid #a88a63 !important;
     color: #4a2c0a !important;
@@ -2039,4 +2089,159 @@
     box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), inset 0 -2px 0 #186a3b, 0 1px 0 rgba(20, 90, 50, 0.3) !important;
     text-shadow: 0 1px 2px rgba(14, 72, 36, 0.55) !important;
     transform: none !important;
+}
+
+/* --- MODAL MIS CARTONES (ESTILO ARCADE 2 COLUMNAS) --- */
+#modalGestorCartones .modal-cartones-arcade {
+    max-width: 440px !important;
+    width: 94% !important;
+    padding: 26px 12px 16px !important;
+    overflow: visible !important;
+}
+
+.cartones-subtitulo {
+    font-size: 13px;
+    font-weight: 700;
+    color: #6b451a;
+    margin: 2px 0 12px;
+    text-align: center;
+}
+
+.grid-cartones-guardados.grid-cartones-arcade {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 14px 10px !important;
+    margin-top: 8px !important;
+    max-height: 58vh !important;
+    overflow-y: auto !important;
+    padding: 12px 4px 4px !important;
+}
+
+.carton-item-arcade {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background:
+        linear-gradient(180deg, #fffdf6 0%, #f5e6c8 100%) padding-box,
+        linear-gradient(180deg, #f5cf7a 0%, #dfa03c 45%, #b87320 100%) border-box;
+    border: 4px solid transparent;
+    border-radius: 14px;
+    padding: 16px 6px 8px;
+    box-shadow: inset 0 0 0 1px #fff8e6, 0 3px 0 #8a5607, 0 6px 12px rgba(0, 0, 0, 0.18);
+    overflow: visible;
+}
+
+.carton-item-arcade.activo {
+    box-shadow: 0 0 0 2.5px #27ae60, inset 0 0 0 1px #fff8e6, 0 3px 0 #1e8449, 0 6px 14px rgba(39, 174, 96, 0.35);
+}
+
+.carton-nombre-ribbon {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 78%;
+    padding: 2px 6px !important;
+    margin: 0 !important;
+    font-size: 11px !important;
+    font-weight: 900 !important;
+    text-align: center;
+    color: #4a2c0a !important;
+    background: linear-gradient(180deg, #ffe08a 0%, #f3b13c 100%) !important;
+    border: 1.5px solid #9c6419 !important;
+    border-radius: 999px !important;
+    box-shadow: 0 2px 0 #8a5607;
+    z-index: 4;
+}
+
+.carton-nombre-ribbon:focus {
+    outline: none;
+    background: #fffdf6 !important;
+}
+
+.mini-cartilla-arcade {
+    width: 100%;
+    overflow: hidden;
+    pointer-events: none;
+    margin-bottom: 8px;
+}
+
+.mini-cartilla-arcade .contenedor-cartilla-3d {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 3px !important;
+    border-width: 2px !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+}
+
+.mini-cartilla-arcade .cartilla-grid {
+    gap: 2px !important;
+}
+
+.mini-cartilla-arcade .header-letra {
+    height: 18px !important;
+    font-size: 10px !important;
+    border-radius: 4px !important;
+    border-width: 1px !important;
+    -webkit-text-stroke: 0 !important;
+    box-shadow: none !important;
+}
+
+.mini-cartilla-arcade .header-letra::before {
+    display: none !important;
+}
+
+.mini-cartilla-arcade .celda-3d {
+    height: 22px !important;
+    font-size: 10px !important;
+    border-radius: 4px !important;
+    border-width: 1px !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+}
+
+.mini-cartilla-arcade .celda-3d .icono-estrella {
+    width: 13px !important;
+    height: 13px !important;
+}
+
+.carton-acciones-arcade {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+}
+
+.btn-usar-arcade {
+    flex: 1 !important;
+    width: auto !important;
+    margin: 0 !important;
+    padding: 6px 4px !important;
+    font-size: 11px !important;
+    border-radius: 10px !important;
+}
+
+.btn-usar-arcade:disabled {
+    opacity: 0.72;
+    cursor: default;
+}
+
+.btn-trash-arcade {
+    width: 30px !important;
+    min-width: 30px !important;
+    height: 30px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 50% !important;
+    background: linear-gradient(180deg, #ff7675 0%, #c0392b 100%) !important;
+    border: 1.5px solid #922b21 !important;
+    box-shadow: 0 2px 0 #641e16 !important;
+    font-size: 13px !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
 }
