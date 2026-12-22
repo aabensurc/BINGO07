@@ -923,28 +923,28 @@
     padding: 10px 0 6px;
 }
 
-/* Halo radial dorado + rayos tipo sol (sunburst) detrás de la bolilla central */
+/* Halo radial dorado + rayos compactos y brillantes detrás de la bolilla central */
 .spotlight-stage::before {
     content: '';
     position: absolute;
     left: 50%;
     top: 50%;
     transform: translate(-50%, -50%);
-    width: 210px;
-    height: 210px;
+    width: 172px;
+    height: 172px;
     border-radius: 50%;
     background:
-        radial-gradient(circle, rgba(255, 248, 190, 0.92) 0%, rgba(255, 218, 95, 0.48) 34%, rgba(255, 210, 80, 0) 70%),
+        radial-gradient(circle, rgba(255, 252, 205, 0.98) 0%, rgba(255, 224, 102, 0.68) 38%, rgba(255, 210, 80, 0) 68%),
         repeating-conic-gradient(
             from 0deg,
-            rgba(255, 246, 175, 0.34) 0deg 8deg,
-            rgba(255, 246, 175, 0) 8deg 22.5deg
+            rgba(255, 250, 195, 0.58) 0deg 3.5deg,
+            rgba(255, 250, 195, 0) 3.5deg 18deg
         );
-    -webkit-mask-image: radial-gradient(circle, #000 32%, rgba(0, 0, 0, 0.55) 62%, transparent 82%);
-    mask-image: radial-gradient(circle, #000 32%, rgba(0, 0, 0, 0.55) 62%, transparent 82%);
+    -webkit-mask-image: radial-gradient(circle, #000 36%, rgba(0, 0, 0, 0.72) 58%, transparent 80%);
+    mask-image: radial-gradient(circle, #000 36%, rgba(0, 0, 0, 0.72) 58%, transparent 80%);
     pointer-events: none;
     z-index: 1;
-    opacity: 0.45;
+    opacity: 0.62;
 }
 
 .spotlight-stage.is-drawing::before {
@@ -952,10 +952,10 @@
 }
 
 @keyframes auraFlash {
-    0% { opacity: 0.3; transform: translate(-50%, -50%) scale(0.82) rotate(0deg); }
-    22% { opacity: 1; transform: translate(-50%, -50%) scale(1.12) rotate(12deg); }
-    65% { opacity: 0.9; transform: translate(-50%, -50%) scale(1.05) rotate(26deg); }
-    100% { opacity: 0.45; transform: translate(-50%, -50%) scale(1) rotate(36deg); }
+    0% { opacity: 0.42; transform: translate(-50%, -50%) scale(0.84) rotate(0deg); }
+    22% { opacity: 1; transform: translate(-50%, -50%) scale(1.1) rotate(10deg); }
+    65% { opacity: 0.92; transform: translate(-50%, -50%) scale(1.04) rotate(22deg); }
+    100% { opacity: 0.62; transform: translate(-50%, -50%) scale(1) rotate(30deg); }
 }
 
 /* Rayo de luz: se enciende SOLO al sortear, pasa SOBRE la cabecera, enfocado a ACTUAL */
@@ -1001,13 +1001,13 @@
     filter: drop-shadow(0 0 8px rgba(255, 240, 140, 1));
 }
 
-/* Diamantes pegados al contorno circular de la bolilla ACTUAL */
-.sparkle-star.s1 { top: calc(50% - 62px); left: calc(50% - 48px); width: 14px; height: 14px; }
-.sparkle-star.s2 { top: calc(50% - 60px); left: calc(50% + 36px); width: 17px; height: 17px; }
-.sparkle-star.s3 { top: calc(50% - 4px); left: calc(50% + 56px); width: 13px; height: 13px; }
-.sparkle-star.s4 { top: calc(50% + 40px); left: calc(50% + 38px); width: 15px; height: 15px; }
-.sparkle-star.s5 { top: calc(50% + 44px); left: calc(50% - 46px); width: 12px; height: 12px; }
-.sparkle-star.s6 { top: calc(50% - 8px); left: calc(50% - 68px); width: 13px; height: 13px; }
+/* 4 diamantes principales en las esquinas (tamaños variados) + 1 chiquito inferior derecho */
+.sparkle-star.s1 { top: calc(50% - 56px); left: calc(50% - 52px); width: 15px; height: 15px; }
+.sparkle-star.s2 { top: calc(50% - 58px); left: calc(50% + 36px); width: 20px; height: 20px; }
+.sparkle-star.s3 { top: calc(50% + 26px); left: calc(50% + 28px); width: 9px; height: 9px; }
+.sparkle-star.s4 { top: calc(50% + 34px); left: calc(50% + 40px); width: 19px; height: 19px; }
+.sparkle-star.s5 { top: calc(50% + 40px); left: calc(50% - 48px); width: 13px; height: 13px; }
+.sparkle-star.s6 { top: calc(50% - 14px); left: calc(50% - 62px); width: 8px; height: 8px; }
 
 .spotlight-stage.is-drawing .sparkle-star {
     animation: sparkleTwinkle 1.3s ease-out both;
