@@ -1438,17 +1438,18 @@
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 
-/* --- CARTILLA BINGO ESTILO PERGAMINO Y MOSTAZA (borde grueso + halo blanco 3D exterior) --- */
+/* --- CARTILLA BINGO ESTILO PERGAMINO Y MOSTAZA (marco degradado 3D esculpido) --- */
 .contenedor-cartilla-3d {
-    background: linear-gradient(180deg, #f3e0b8 0%, #ead09c 100%) !important;
-    border: 8px solid #d99b38 !important;
+    background:
+        linear-gradient(180deg, #f6e5c0 0%, #eed4a2 100%) padding-box,
+        linear-gradient(180deg, #f5cf7a 0%, #dfa03c 45%, #b87320 100%) border-box !important;
+    border: 8px solid transparent !important;
     border-radius: 20px !important;
     padding: 9px !important;
     box-shadow:
-        inset 0 0 0 1.5px #9c6419,
-        inset 0 0 12px 2px rgba(255, 255, 255, 0.72),
+        inset 0 0 0 1.5px #a86b1c,
+        inset 0 0 0 3.5px #fff8e6,
         0 0 0 1.5px #7d4c0e,
-        0 0 14px 3px rgba(255, 255, 255, 0.28),
         0 6px 0 #8a5607,
         0 14px 26px rgba(0, 0, 0, 0.34) !important;
     width: calc(100% - 16px) !important;
@@ -1519,12 +1520,12 @@
     box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.55), 0 4px 0 #1e6299 !important;
 }
 
-/* Casillas crema claro con relieve inferior */
+/* Casillas crema claro con borde marrón-topo (#a88a63) y relieve 3D */
 .contenedor-cartilla-3d .celda-3d {
-    background: linear-gradient(180deg, #fffdf8 0%, #f6ecda 100%) !important;
+    background: linear-gradient(180deg, #fffef9 0%, #f7eedb 100%) !important;
     color: #4a2c0a !important;
-    border: 1.5px solid #e0cba6 !important;
-    box-shadow: 0 3px 0 #cbb186, inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+    border: 1.5px solid #a88a63 !important;
+    box-shadow: inset 0 2px 0 #ffffff, inset 0 -3px 0 #d9c29e, 0 2px 0 rgba(120, 86, 40, 0.22) !important;
     border-radius: 11px !important;
     font-weight: 700 !important;
 }
@@ -1533,16 +1534,16 @@
 .contenedor-cartilla-3d .celda-3d.marcada {
     background: linear-gradient(180deg, #ffe280 0%, #f2b636 100%) !important;
     color: #4a2c0a !important;
-    border: 2px solid #b9770e !important;
-    box-shadow: 0 3px 0 #8a5607, inset 0 2px 2px rgba(255, 255, 255, 0.55) !important;
+    border: 2px solid #9c6419 !important;
+    box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.55), inset 0 -3px 0 #c98814, 0 2px 0 rgba(120, 74, 10, 0.3) !important;
 }
 
 /* Casilla central GRATIS: fondo crema claro con solo la estrellita dorada */
 .contenedor-cartilla-3d .celda-3d[data-numero="GRATIS"],
 .contenedor-cartilla-3d .celda-3d[data-numero="GRATIS"].marcada {
-    background: linear-gradient(180deg, #fffdf8 0%, #f6ecda 100%) !important;
-    border: 1.5px solid #e0cba6 !important;
-    box-shadow: 0 3px 0 #cbb186, inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+    background: linear-gradient(180deg, #fffef9 0%, #f7eedb 100%) !important;
+    border: 1.5px solid #a88a63 !important;
+    box-shadow: inset 0 2px 0 #ffffff, inset 0 -3px 0 #d9c29e, 0 2px 0 rgba(120, 86, 40, 0.22) !important;
 }
 
 .contenedor-cartilla-3d .celda-3d[data-numero="GRATIS"] .icono-estrella {
