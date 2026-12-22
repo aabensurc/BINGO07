@@ -1097,14 +1097,14 @@
 }
 
 .jugador-bola-prev {
-    position: absolute;
-    left: calc(50% - 122px);
-    top: 50%;
-    transform: translateY(-50%);
-    width: 56px;
-    height: 56px;
+    position: absolute !important;
+    left: calc(50% - 126px) !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    width: 60px !important;
+    height: 60px !important;
     font-size: 18px;
-    display: flex;
+    display: flex !important;
     flex-direction: column;
     align-items: center;
     justify-content: center;
@@ -1113,12 +1113,15 @@
 }
 
 .jugador-bola-act {
-    position: relative;
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    margin: 0 auto !important;
     z-index: 3;
-    width: 96px;
-    height: 96px;
-    font-size: 34px;
-    display: flex;
+    width: 104px !important;
+    height: 104px !important;
+    font-size: 36px;
+    display: flex !important;
     flex-direction: column;
     align-items: center;
     justify-content: center;
@@ -1160,31 +1163,58 @@
     }
 }
 
-/* --- BOLILLA 3D CON ARO DEGRADADO POR LETRA (B/I/N/G/O) --- */
+/* --- BOLILLA 3D CON ARO GRUESO DEGRADADO POR LETRA (sin borde blanco) --- */
 .bolilla-gigante,
 .bolilla-mediana {
     position: relative;
     border-radius: 50% !important;
-    border: 2.5px solid rgba(255, 255, 255, 0.8) !important;
-    background: linear-gradient(180deg, #ffe08a 0%, #e67e22 65%, #a04000 100%) !important;
-    color: #4a2c0a !important;
-    box-shadow: 0 0 0 2px rgba(138, 86, 7, 0.45), 0 0 22px rgba(255, 224, 102, 0.55), inset 0 4px 6px rgba(255, 255, 255, 0.55), inset 0 -5px 8px rgba(0, 0, 0, 0.25) !important;
+    border: 1px solid #8a5607 !important;
+    background: linear-gradient(180deg, #ffda55 0%, #f39c12 52%, #b94a0c 100%) !important;
+    color: #5c3300 !important;
+    box-shadow: 0 0 24px rgba(255, 224, 102, 0.72), 0 4px 10px rgba(0, 0, 0, 0.25), inset 0 4px 8px rgba(255, 255, 255, 0.42), inset 0 -6px 10px rgba(0, 0, 0, 0.26) !important;
     z-index: 2;
 }
 
-/* Disco crema interior limpio */
+/* Disco crema interior limpio (deja el aro de color más grueso) */
 .bolilla-gigante::before,
 .bolilla-mediana::before {
     content: '';
     position: absolute;
     border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #ffffff 0%, #fff7e2 78%, #f1dfc0 100%);
-    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.14);
+    background: radial-gradient(circle at 40% 32%, #fffef8 0%, #fff4dc 78%, #eed5aa 100%);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.12);
     z-index: 0;
 }
 
-.bolilla-gigante::before { inset: 10px; }
-.bolilla-mediana::before { inset: 7px; }
+.bolilla-gigante::before { inset: 17px; }
+.bolilla-mediana::before { inset: 10px; }
+
+/* Brillo especular tipo vidrio en la parte superior izquierda del aro */
+.bolilla-gigante::after,
+.bolilla-mediana::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0) 70%);
+    pointer-events: none;
+    z-index: 2;
+}
+
+.bolilla-gigante::after {
+    width: 24px;
+    height: 14px;
+    top: 8px;
+    left: 20px;
+    transform: rotate(-32deg);
+}
+
+.bolilla-mediana::after {
+    width: 14px;
+    height: 8px;
+    top: 4px;
+    left: 11px;
+    transform: rotate(-32deg);
+}
 
 .bolilla-gigante > *,
 .bolilla-mediana > * {
@@ -1192,21 +1222,26 @@
     z-index: 1;
 }
 
-/* Colores degradados según letra B-I-N-G-O */
+/* Colores degradados ricos por letra B-I-N-G-O + borde fino del tono oscuro */
 .bolilla-gigante[data-letra="B"], .bolilla-mediana[data-letra="B"] {
-    background: linear-gradient(180deg, #ffb0a3 0%, #e74c3c 55%, #992218 100%) !important;
+    background: linear-gradient(180deg, #ff7675 0%, #e74c3c 52%, #8e1c14 100%) !important;
+    border-color: #7a1610 !important;
 }
 .bolilla-gigante[data-letra="I"], .bolilla-mediana[data-letra="I"] {
-    background: linear-gradient(180deg, #ffd89b 0%, #e67e22 55%, #9c4000 100%) !important;
+    background: linear-gradient(180deg, #ffb85c 0%, #e67e22 52%, #9a3d00 100%) !important;
+    border-color: #823200 !important;
 }
 .bolilla-gigante[data-letra="N"], .bolilla-mediana[data-letra="N"] {
-    background: linear-gradient(180deg, #fff4ad 0%, #f1c40f 55%, #b08800 100%) !important;
+    background: linear-gradient(180deg, #ffe45e 0%, #f1c40f 52%, #a67c00 100%) !important;
+    border-color: #8c6800 !important;
 }
 .bolilla-gigante[data-letra="G"], .bolilla-mediana[data-letra="G"] {
-    background: linear-gradient(180deg, #a8f5cd 0%, #2ecc71 55%, #166a38 100%) !important;
+    background: linear-gradient(180deg, #5ce69a 0%, #27ae60 52%, #145a32 100%) !important;
+    border-color: #0e4425 !important;
 }
 .bolilla-gigante[data-letra="O"], .bolilla-mediana[data-letra="O"] {
-    background: linear-gradient(180deg, #b0e0ff 0%, #3498db 55%, #1a4f78 100%) !important;
+    background: linear-gradient(180deg, #5dade2 0%, #2980b9 52%, #154360 100%) !important;
+    border-color: #0f3247 !important;
 }
 
 .bolilla-gigante.anim-bola-drop {
