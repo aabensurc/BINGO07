@@ -430,6 +430,7 @@ if (btnConexionFavorito) {
 
 if (btnLogout) {
     btnLogout.addEventListener('click', () => {
+        if (!confirm('¿Seguro que quieres cerrar tu sesión?')) return;
         usuarioLogueadoNombre = "";
         miNombre = "";
         miPerfilUsuario = null;

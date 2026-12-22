@@ -60,10 +60,14 @@
 }
 
 .logo-container {
+    width: 100%;
+    text-align: center;
     margin-bottom: 10px !important;
 }
 
 .arcade-home-content .logo-img {
+    display: block !important;
+    margin: 0 auto !important;
     max-width: 340px !important;
     width: 95% !important;
     height: auto !important;
@@ -304,6 +308,10 @@
     display: flex;
     align-items: center;
     justify-content: center;
+}
+
+.btn-arcade-close.oculto {
+    display: none !important;
 }
 
 .arcade-input {
@@ -567,16 +575,32 @@
 }
 
 .chat-expandible .chat-log {
-    height: 36px;
+    height: 30px;
     transition: height 0.25s ease;
-    padding: 7px 38px 5px 12px;
+    padding: 5px 38px 5px 12px;
     background: transparent;
     border-bottom: 1px solid rgba(255, 255, 255, 0.12);
     font-size: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+}
+
+.chat-expandible .chat-log > div {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .chat-expandible.abierto .chat-log {
     height: 170px;
+    overflow-y: auto;
+    justify-content: flex-start;
+}
+
+.chat-expandible.abierto .chat-log > div {
+    white-space: normal;
 }
 
 .chat-expandible .chat-input-area {
