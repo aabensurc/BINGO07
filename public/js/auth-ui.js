@@ -429,7 +429,14 @@ if (btnRegistrarUsuario) {
 }
 
 const avatarPerfilClick = document.getElementById('avatarPerfilClick');
+const avatarModalPerfilClick = document.getElementById('avatarModalPerfilClick');
 const inputCambiarAvatar = document.getElementById('inputCambiarAvatar');
+if (avatarModalPerfilClick && inputCambiarAvatar) {
+    avatarModalPerfilClick.addEventListener('click', () => {
+        if (!usuarioLogueadoNombre) return;
+        inputCambiarAvatar.click();
+    });
+}
 if (avatarPerfilClick && inputCambiarAvatar) {
     avatarPerfilClick.addEventListener('click', () => {
         if (!usuarioLogueadoNombre) return;

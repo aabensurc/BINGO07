@@ -734,13 +734,15 @@
     <div id="modalPerfilLogros" class="modal-overlay">
         <div class="modal-contenido" style="max-width: 440px; width: 92%; color: #2d3436;">
             <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
-                <div class="perfil-avatar-wrap" style="width:56px; height:56px; background:#dfe6e9;">
+                <div id="avatarModalPerfilClick" class="perfil-avatar-wrap"
+                    style="width:56px; height:56px; background:#dfe6e9; cursor:pointer;"
+                    title="Toca para cambiar tu foto">
                     <img id="modalPerfilAvatar" class="perfil-avatar-img oculto" alt="Avatar">
                     <span id="modalPerfilAvatarFallback" class="perfil-avatar-fallback"
                         style="font-size:28px;">👤</span>
                 </div>
                 <div style="text-align:left;">
-                    <h2 id="modalPerfilNombre" style="margin:0; font-size:20px; color:#2d3436;">Jugador</h2>
+                    <h2 id="modalPerfilNombre" style="margin:0; font-size:20px; color:#2d3436; text-align:left;">Jugador</h2>
                     <div id="modalPerfilNivel" style="font-size:13px; color:#636e72; font-weight:bold;">Nivel 1 · 0 XP
                     </div>
                 </div>
