@@ -117,38 +117,39 @@ function detenerCronometro() {
 // --- 3. AJUSTES (COLOR Y SONIDO) ---
 
 function configurarBotonesAjustes() {
+    const modal = document.getElementById('modalAjustesArcade');
+    const btnCerrar = document.getElementById('btnCerrarAjustesModal');
     const btnAjustes = document.getElementById('btnAjustes');
-    const menu = document.getElementById('menuAjustes');
-    const inputColor = document.getElementById('inputColorTema');
+    const btnAjustesHost = document.getElementById('btnAjustesAnfitrion');
+    const btnGestion = document.getElementById('btnGestionarJugadoresHost');
 
-    // Toggle Menú
-    if (btnAjustes && menu) {
+    const abrirModalAjustes = (esHost) => {
+        if (!modal) return;
+        if (btnGestion) {
+            if (esHost) btnGestion.classList.remove('oculto');
+            else btnGestion.classList.add('oculto');
+        }
+        modal.classList.add('visible');
+    };
+
+    if (btnAjustes) {
         btnAjustes.addEventListener('click', (e) => {
             e.stopPropagation();
-            menu.classList.toggle('visible');
+            abrirModalAjustes(false);
         });
-
-        // Cerrar menú al hacer clic fuera (comprobando que no sea ni el botón ni el menú)
-        document.addEventListener('click', (e) => {
-            if (!menu.contains(e.target) && !btnAjustes.contains(e.target)) {
-                menu.classList.remove('visible');
-            }
-        });
-
-        // Evitar cierre al hacer click dentro
-        menu.addEventListener('click', (e) => e.stopPropagation());
     }
-
-    // Cambiar Color del Tema
-    if (inputColor) {
-        inputColor.addEventListener('input', (e) => {
-            const color = e.target.value;
-
-            // Cambiamos la variable CSS global.
-            document.documentElement.style.setProperty('--tema-principal', color);
-
-            // También actualizamos el color oscuro para bordes y sombras de la cartilla
-            document.documentElement.style.setProperty('--tema-oscuro', color);
+    if (btnAjustesHost) {
+        btnAjustesHost.addEventListener('click', (e) => {
+            e.stopPropagation();
+            abrirModalAjustes(true);
+        });
+    }
+    if (btnCerrar && modal) {
+        btnCerrar.addEventListener('click', () => modal.classList.remove('visible'));
+    }
+    if (modal) {
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) modal.classList.remove('visible');
         });
     }
 }

@@ -236,6 +236,41 @@
     box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), 0 5px 0 #8e4606, 0 8px 16px rgba(0, 0, 0, 0.25);
 }
 
+.btn-arcade-rojo {
+    background: linear-gradient(180deg, #ff7675 0%, #d63031 100%);
+    border: 2px solid #9b1c1c;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.4), 0 5px 0 #6e1010, 0 8px 16px rgba(0, 0, 0, 0.25);
+}
+
+/* Modal Ajustes Unificado */
+.ajustes-modal-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.ajuste-modal-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(180deg, #fffdf8 0%, #f5e6c8 100%);
+    border: 2px solid #dfbe84;
+    border-radius: 12px;
+    padding: 10px 12px;
+    color: #4a2c0a;
+    font-weight: 800;
+    font-size: 14px;
+}
+
+.ajuste-modal-row .switch-label {
+    margin: 0;
+}
+
+.btn-arcade.oculto {
+    display: none !important;
+}
+
 /* Barra inferior de íconos rápidos */
 .arcade-bottom-bar {
     width: 100%;

@@ -27,21 +27,16 @@ function sincronizarToggleFavorito() {
 if (btnSalirLobby) btnSalirLobby.addEventListener('click', salirDelJuegoTotalmente);
 if (btnSalirPartidaJugador) {
     btnSalirPartidaJugador.addEventListener('click', () => {
-        const menu = document.getElementById('menuAjustes');
-        if (menu) menu.classList.remove('visible');
-        salirDelJuegoTotalmente();
-    });
-}
-if (btnSalirPartidaHost) {
-    btnSalirPartidaHost.addEventListener('click', () => {
-        const menu = document.getElementById('menuAjustesAnfitrion');
-        if (menu) menu.classList.remove('visible');
-        if (confirm("⚠️ ¿Estás seguro de cerrar la sala?\n\nEsto terminará la partida para TODOS los jugadores.")) {
-            socket.emit('abandonarPartida');
-            if (!usuarioLogueadoNombre) {
-                localStorage.removeItem(PLAYER_ID_KEY);
+        const modalAjustes = document.getElementById('modalAjustesArcade');
+        if (modalAjustes) modalAjustes.classList.remove('visible');
+        if (soyAnfitrion) {
+            if (confirm("⚠️ ¿Estás seguro de cerrar la sala?\n\nEsto terminará la partida para TODOS los jugadores.")) {
+                socket.emit('abandonarPartida');
+                if (!usuarioLogueadoNombre) localStorage.removeItem(PLAYER_ID_KEY);
+                location.reload();
             }
-            location.reload();
+        } else {
+            salirDelJuegoTotalmente();
         }
     });
 }
@@ -185,8 +180,8 @@ const listaGestionJugadores = document.getElementById('listaGestionJugadores');
 
 if (btnGestionarJugadoresHost && modalGestionJugadores) {
     btnGestionarJugadoresHost.addEventListener('click', () => {
-        const menuAjustes = document.getElementById('menuAjustesAnfitrion');
-        if (menuAjustes) menuAjustes.classList.remove('visible');
+        const modalAjustes = document.getElementById('modalAjustesArcade');
+        if (modalAjustes) modalAjustes.classList.remove('visible');
         modalGestionJugadores.classList.add('visible');
     });
 }

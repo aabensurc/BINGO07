@@ -24,33 +24,7 @@ const HostUI = {
      * Configura el menú de ajustes (Color, Sonido)
      */
     setupSettingsMenu: function () {
-        const { btnAjustes, menuAjustes, inputColor } = this.elements;
-
-        if (btnAjustes && menuAjustes) {
-            btnAjustes.addEventListener('click', (e) => {
-                e.stopPropagation(); // Evita que se cierre al instante por el click en document
-                menuAjustes.classList.toggle('visible');
-            });
-
-            // Cerrar si se hace click fuera
-            document.addEventListener('click', (e) => {
-                if (!menuAjustes.contains(e.target) && !btnAjustes.contains(e.target)) {
-                    menuAjustes.classList.remove('visible');
-                }
-            });
-
-            // Evitar que se cierre al hacer click DENTRO del menú
-            menuAjustes.addEventListener('click', (e) => e.stopPropagation());
-        }
-
-        if (inputColor) {
-            inputColor.addEventListener('input', (e) => {
-                const color = e.target.value;
-                // Actualiza variables CSS globales
-                document.documentElement.style.setProperty('--tema-principal', color);
-                document.documentElement.style.setProperty('--tema-oscuro', color);
-            });
-        }
+        // Unificado en #modalAjustesArcade desde game-ui.js
     },
 
     /**
