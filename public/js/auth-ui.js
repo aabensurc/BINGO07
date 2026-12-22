@@ -215,9 +215,10 @@ if (btnCerrarUnirse && modalUnirseSala) {
 
 if (btnAbrirCuenta) {
     btnAbrirCuenta.addEventListener('click', () => {
-        if (usuarioLogueadoNombre) {
+        if (usuarioLogueadoNombre && miPerfilUsuario) {
             abrirModalPerfilLogros();
         } else if (modalCuenta) {
+            if (usuarioLogueadoNombre) cambiarModoLogin('usuario');
             modalCuenta.classList.add('visible');
         }
     });
@@ -271,11 +272,11 @@ if (btnCrearPartida) {
             if (cartonGuardado) cartillaParaEnviar = cartonGuardado.cartilla;
         }
 
-        let playerId = localStorage.getItem(PLAYER_ID_KEY);
+        let playerId = localStorage.getItem('bingoAuthPlayerId') || localStorage.getItem(PLAYER_ID_KEY);
         if (!playerId) {
             playerId = Date.now().toString(36) + Math.random().toString(36).substring(2, 5);
-            localStorage.setItem(PLAYER_ID_KEY, playerId);
         }
+        localStorage.setItem(PLAYER_ID_KEY, playerId);
 
         socket.emit('crearPartida', {
             nombre: miNombre,
@@ -311,11 +312,11 @@ if (btnUnirsePartida) {
         }
 
         miNombre = nombreAUsar;
-        let playerId = localStorage.getItem(PLAYER_ID_KEY);
+        let playerId = localStorage.getItem('bingoAuthPlayerId') || localStorage.getItem(PLAYER_ID_KEY);
         if (!playerId) {
             playerId = Date.now().toString(36) + Math.random().toString(36).substring(2, 5);
-            localStorage.setItem(PLAYER_ID_KEY, playerId);
         }
+        localStorage.setItem(PLAYER_ID_KEY, playerId);
 
         socket.emit('unirsePartida', { nombre: miNombre, clave: clave, playerId: playerId });
         btnUnirsePartida.disabled = true;
@@ -433,6 +434,7 @@ if (btnLogout) {
         miNombre = "";
         miPerfilUsuario = null;
         localStorage.removeItem('bingoUsuarioNombre');
+        localStorage.removeItem('bingoAuthPlayerId');
         actualizarTarjetaHome();
     });
 }
@@ -452,6 +454,7 @@ socket.on('loginExitoso', datos => {
     if (datos.catalogo) catalogoLogros = datos.catalogo;
 
     localStorage.setItem('bingoUsuarioNombre', datos.nombre);
+    localStorage.setItem('bingoAuthPlayerId', datos.playerId);
     localStorage.setItem(PLAYER_ID_KEY, datos.playerId);
 
     aplicarPerfilEnUI(datos);
@@ -493,9 +496,15 @@ socket.on('connect', () => {
     }
     actualizarTarjetaHome();
 
-    const playerId = localStorage.getItem(PLAYER_ID_KEY);
+    const authPlayerId = localStorage.getItem('bingoAuthPlayerId');
+    const playerId = authPlayerId || localStorage.getItem(PLAYER_ID_KEY);
+    if (authPlayerId) {
+        localStorage.setItem(PLAYER_ID_KEY, authPlayerId);
+        socket.emit('obtenerPerfil', { playerId: authPlayerId });
+    } else if (playerId && nombreGuardado) {
+        socket.emit('obtenerPerfil', { playerId: playerId });
+    }
     if (playerId) {
-        if (nombreGuardado) socket.emit('obtenerPerfil', { playerId: playerId });
         isReconnecting = true;
         socket.emit('quieroReconectar', { playerId: playerId });
         setTimeout(() => {

@@ -391,7 +391,8 @@
     margin: 0 auto;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 24px;
+    padding-top: 10px;
 }
 
 .lobby-codigo-row {
@@ -399,7 +400,7 @@
     align-items: center;
     justify-content: center;
     gap: 10px;
-    margin: 6px 0 10px;
+    margin: 8px 0 14px;
 }
 
 .lobby-codigo-pill {
@@ -420,7 +421,7 @@
     justify-content: center;
     gap: 8px;
     flex-wrap: wrap;
-    margin-bottom: 10px;
+    margin-bottom: 14px;
 }
 
 .lobby-apuesta-pill {
@@ -451,8 +452,8 @@
 
 .lobby-carton-btns {
     display: flex;
-    gap: 8px;
-    margin-bottom: 10px;
+    gap: 10px;
+    margin-bottom: 14px;
 }
 
 .lobby-carton-btns button {
@@ -550,24 +551,27 @@
     border: 1.5px solid #fff;
 }
 
-/* Chat Expandible (Compacto por defecto, se expande hacia arriba con ▲/▼) */
+/* Chat Expandible estilo Glass (igual al mockup) */
 .chat-contenedor.chat-expandible {
     position: relative;
     width: 100%;
     max-width: 390px;
-    margin: 4px auto 0;
-    background: rgba(18, 34, 38, 0.9);
-    border: 2px solid rgba(255, 255, 255, 0.22);
+    margin: -6px auto 0;
+    background: rgba(12, 46, 44, 0.52);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1.5px solid rgba(255, 255, 255, 0.28);
     border-radius: 16px;
     overflow: hidden;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
 }
 
 .chat-expandible .chat-log {
     height: 36px;
     transition: height 0.25s ease;
-    padding: 6px 38px 6px 12px;
+    padding: 7px 38px 5px 12px;
     background: transparent;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
     font-size: 12px;
 }
 
@@ -576,11 +580,37 @@
 }
 
 .chat-expandible .chat-input-area {
-    padding: 6px 8px;
-    background: rgba(0, 0, 0, 0.2);
+    padding: 7px 8px;
+    background: transparent;
+    gap: 6px;
+}
+
+.chat-expandible .btn-mic {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    margin-right: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+}
+
+.chat-expandible .chat-input-area input[type="text"] {
+    border-radius: 20px !important;
+    padding: 7px 12px !important;
+    margin-right: 0 !important;
+    background: rgba(0, 0, 0, 0.22) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    font-size: 13px !important;
 }
 
 .chat-expandible .btn-chat-enviar {
+    flex: 0 0 auto;
+    width: auto;
+    padding: 0 14px;
+    height: 34px;
+    border-radius: 20px;
+    font-size: 13px;
     background: linear-gradient(180deg, #58e058 0%, #27ae60 100%);
     border: 1.5px solid #1e8449;
     box-shadow: 0 2px 0 #186a3b;
