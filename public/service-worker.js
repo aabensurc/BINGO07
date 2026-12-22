@@ -1,10 +1,15 @@
-const CACHE_NAME = 'bingo-cache-v1';
+const CACHE_NAME = 'bingo-cache-v2';
 // Archivos mínimos para que funcione offline si se cae el internet
 const urlsToCache = [
   '/',
   '/index.html',
   '/style.css',
-  '/client.js',
+  '/arcade-theme.css',
+  '/js/core.js',
+  '/js/chat-voice.js',
+  '/js/auth-ui.js',
+  '/js/lobby-ui.js',
+  '/js/game-loop.js',
   '/socket.io/socket.io.js',
   '/icon-192.png',
   '/icon-512.png'

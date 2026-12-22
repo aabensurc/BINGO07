@@ -1,0 +1,565 @@
+// =========================================================
+// GAME LOOP: Partida, Sorteo, Cartilla, Bingo y Reconexión
+// =========================================================
+
+if (btnToggleCartillaHost && panelCartillaHost) {
+    btnToggleCartillaHost.addEventListener('click', () => {
+        panelCartillaHost.classList.toggle('abierto');
+    });
+}
+
+if (btnCantarBingoHost) {
+    btnCantarBingoHost.addEventListener('click', () => {
+        socket.emit('cantarBingo');
+        btnCantarBingoHost.disabled = true;
+        btnCantarBingoHost.textContent = 'VERIFICANDO...';
+    });
+}
+
+if (btnSortearFicha) {
+    btnSortearFicha.addEventListener('click', () => {
+        if (checkAutomatico.checked) return;
+        btnSortearFicha.disabled = true;
+        socket.emit('sortearFicha');
+    });
+}
+
+if (checkAutomatico) {
+    checkAutomatico.addEventListener('change', () => {
+        if (checkAutomatico.checked) {
+            let intervalo = parseInt(inputIntervalo.value, 10);
+            if (isNaN(intervalo) || intervalo < 3) intervalo = 5;
+            inputIntervalo.value = intervalo;
+            inputIntervalo.disabled = true;
+
+            const cicloAutomatico = () => {
+                if (!btnSortearFicha.disabled) {
+                    btnSortearFicha.disabled = true;
+                    socket.emit('sortearFicha');
+                }
+            };
+            temporizadorSorteo = setInterval(cicloAutomatico, intervalo * 1000);
+            cicloAutomatico();
+        } else {
+            if (temporizadorSorteo) { clearInterval(temporizadorSorteo); temporizadorSorteo = null; }
+            inputIntervalo.disabled = false;
+            btnSortearFicha.disabled = false;
+        }
+    });
+}
+
+function manejarClickCartilla(e) {
+    const celda = e.target.closest('.celda-3d');
+    if (celda && celda.dataset.numero) {
+        if (celda.dataset.numero === 'GRATIS') return;
+        celda.classList.toggle('marcada');
+
+        const numero = parseInt(celda.dataset.numero);
+        if (celda.classList.contains('marcada')) {
+            SoundFX.playPop();
+            if (!misMarcas.includes(numero)) misMarcas.push(numero);
+        } else {
+            misMarcas = misMarcas.filter(n => n !== numero);
+        }
+
+        const playerId = localStorage.getItem(PLAYER_ID_KEY);
+        if (playerId) localStorage.setItem(`bingoMarks-${playerId}`, JSON.stringify(misMarcas));
+    }
+}
+
+if (cartillaJugador) cartillaJugador.addEventListener('click', manejarClickCartilla);
+if (cartillaHostContainer) cartillaHostContainer.addEventListener('click', manejarClickCartilla);
+
+if (btnCantarBingo) {
+    btnCantarBingo.addEventListener('click', () => {
+        socket.emit('cantarBingo');
+        btnCantarBingo.disabled = true;
+        btnCantarBingo.textContent = 'VERIFICANDO...';
+    });
+}
+
+if (btnVolverAlLobby) {
+    btnVolverAlLobby.addEventListener('click', () => {
+        modalFinJuego.classList.remove('visible');
+        datosGanadorTemp = null;
+        limpiarJuegoLocal();
+        cambiarPantalla('pantalla-lobby');
+    });
+}
+
+if (btnNuevaRondaHost) {
+    btnNuevaRondaHost.addEventListener('click', () => {
+        btnNuevaRondaHost.disabled = true;
+        btnNuevaRondaHost.textContent = "Reiniciando...";
+        socket.emit('forzarReinicioLobby');
+    });
+}
+
+socket.on('reiniciarLobby', () => {
+    modalFinJuego.classList.remove('visible');
+    if (btnNuevaRondaHost) {
+        btnNuevaRondaHost.disabled = false;
+        btnNuevaRondaHost.textContent = "👑 Nueva Ronda (Todos)";
+    }
+    datosGanadorTemp = null;
+    limpiarJuegoLocal();
+
+    if (soyAnfitrion) {
+        lobbyVistaAnfitrion.style.display = 'flex';
+        lobbyVistaJugador.style.display = 'none';
+    } else {
+        lobbyVistaAnfitrion.style.display = 'none';
+        lobbyVistaJugador.style.display = 'block';
+    }
+    cambiarPantalla('pantalla-lobby');
+    hablar("Volviendo al lobby.");
+});
+
+socket.on('partidaCreada', datos => {
+    soyAnfitrion = true;
+    localStorage.setItem(PLAYER_ID_KEY, datos.playerId);
+    lobbyClave.textContent = datos.clave;
+    if (displayClaveAnfitrion) displayClaveAnfitrion.textContent = datos.clave;
+
+    lobbyVistaAnfitrion.style.display = 'flex';
+    lobbyVistaAnfitrion.style.flexDirection = 'column';
+    lobbyVistaJugador.style.display = 'none';
+
+    if (nombreAnfitrionDisplay) nombreAnfitrionDisplay.textContent = miNombre || "Anfitrión";
+    cambiarPantalla('pantalla-lobby');
+});
+
+socket.on('unionExitosa', datos => {
+    soyAnfitrion = false;
+    localStorage.setItem(PLAYER_ID_KEY, datos.playerId);
+    lobbyClave.textContent = datos.clave;
+    const modalUnirse = document.getElementById('modalUnirseSala');
+    if (modalUnirse) modalUnirse.classList.remove('visible');
+
+    lobbyVistaAnfitrion.style.display = 'none';
+    lobbyVistaJugador.style.display = 'block';
+    cambiarPantalla('pantalla-lobby');
+
+    const idActivo = CardManager.obtenerIdActivo();
+    if (idActivo) {
+        const cartonGuardado = CardManager.obtenerColeccion().find(c => c.id === idActivo);
+        if (cartonGuardado) {
+            esperandoCargaFavorito = true;
+            socket.emit('usarCartonFavorito', cartonGuardado.cartilla);
+            if (checkGuardarFavorito) checkGuardarFavorito.checked = true;
+        } else {
+            CardManager.fijarIdActivo(null);
+            if (checkGuardarFavorito) checkGuardarFavorito.checked = false;
+        }
+    } else if (checkGuardarFavorito) {
+        checkGuardarFavorito.checked = false;
+    }
+});
+
+socket.on('errorUnion', msg => {
+    const errModal = document.getElementById('errorUnirseModal');
+    const btnU = document.getElementById('btnUnirsePartida');
+    const inpC = document.getElementById('inputClave');
+    if (btnU) btnU.disabled = false;
+    if (inpC) inpC.disabled = false;
+    if (errModal) mostrarErrorFlotante(errModal, msg);
+    else if (typeof mensajeError !== 'undefined' && mensajeError) mensajeError.textContent = msg;
+});
+
+socket.on('cartonCambiado', nuevaCartilla => {
+    if (nuevaCartilla) miCartilla = nuevaCartilla;
+    setTimeout(() => {
+        if (btnCambiarCarton) { btnCambiarCarton.disabled = false; btnCambiarCarton.textContent = "🔄 Cambiar mi Cartón"; }
+        if (btnCambiarCartonHost) { btnCambiarCartonHost.disabled = false; btnCambiarCartonHost.textContent = "🔄 Cambiar mi Cartón"; }
+    }, 500);
+
+    if (esperandoCargaFavorito) {
+        if (mensajeCambioCarton) {
+            mensajeCambioCarton.textContent = "¡Favorito cargado!";
+            mensajeCambioCarton.style.opacity = 1;
+            mensajeCambioCarton.style.color = "#2ecc71";
+        }
+        hablar("Cartón cargado.");
+        esperandoCargaFavorito = false;
+        sincronizarToggleFavorito();
+    } else {
+        if (mensajeCambioCarton) {
+            mensajeCambioCarton.textContent = "¡Nuevo cartón listo!";
+            mensajeCambioCarton.style.opacity = 1;
+            mensajeCambioCarton.style.color = "#f1c40f";
+        }
+        hablar("Cartón cambiado.");
+        if (checkGuardarFavorito) checkGuardarFavorito.checked = false;
+        if (checkGuardarFavoritoHost) checkGuardarFavoritoHost.checked = false;
+    }
+    if (mensajeCambioCarton) setTimeout(() => { mensajeCambioCarton.style.opacity = 0; }, 3000);
+});
+
+socket.on('partidaIniciada', datos => {
+    limpiarJuegoLocal();
+    if (modalFinJuego) modalFinJuego.classList.remove('visible');
+    miCartilla = datos.cartilla;
+
+    const saldoTexto = `S/. ${parseFloat(datos.saldoActual || 0).toFixed(2)}`;
+    if (displaySaldoJugador) displaySaldoJugador.textContent = saldoTexto;
+    if (displaySaldoAnfitrion) displaySaldoAnfitrion.textContent = saldoTexto;
+
+    if (soyAnfitrion) {
+        if (typeof HostUI !== 'undefined') HostUI.renderizarTableroVacio();
+        if (hostPatronTexto) hostPatronTexto.textContent = "Jugando por: " + datos.patronTexto;
+        if (miCartilla && typeof dibujarCartillaModerna === 'function') dibujarCartillaModerna(miCartilla, cartillaHostContainer);
+        cambiarPantalla('pantalla-juego-anfitrion');
+    } else {
+        jugadorPatron.textContent = datos.patronTexto;
+        if (nombreJugadorDisplay) nombreJugadorDisplay.textContent = miNombre || "Jugador";
+        if (displayClaveJugador) displayClaveJugador.textContent = lobbyClave.textContent;
+        if (typeof dibujarCartillaModerna === 'function') dibujarCartillaModerna(miCartilla, cartillaJugador);
+        cambiarPantalla('pantalla-juego-jugador');
+    }
+
+    sincronizarToggleFavorito();
+    if (!datos.esUnionTardia) {
+        setTimeout(() => hablar(`Iniciando juego. ${datos.patronTexto}`), 1000);
+    }
+});
+
+function getLetraDeNumero(num) {
+    if (num <= 15) return 'B';
+    if (num <= 30) return 'I';
+    if (num <= 45) return 'N';
+    if (num <= 60) return 'G';
+    return 'O';
+}
+
+socket.on('fichaAnunciada', datos => {
+    SoundFX.playNewBall();
+    const { ficha } = datos;
+    if (typeof agregarBolillaHistorial === 'function') agregarBolillaHistorial(ficha, historialContenedor);
+
+    if (soyAnfitrion) {
+        const fichaActualTexto = fichaActual.textContent;
+        let fichaPreviaObj = null;
+        if (fichaActualTexto !== '--') {
+            const numPrevio = parseInt(fichaActual.querySelector('.numero-grande')?.textContent || fichaActual.textContent);
+            if (!isNaN(numPrevio)) fichaPreviaObj = { numero: numPrevio, letra: getLetraDeNumero(numPrevio) };
+        }
+        if (typeof HostUI !== 'undefined') HostUI.marcarFicha(ficha, fichaPreviaObj);
+        btnSortearFicha.disabled = false;
+        const letra = ficha.letra.split('').join(' ');
+        hablar(`${letra} ${ficha.numero}`);
+
+        const miCelda = cartillaHostContainer.querySelector(`.celda-3d[data-numero="${String(ficha.numero)}"]`);
+        if (miCelda) {
+            miCelda.classList.add('llamada');
+            setTimeout(() => miCelda.classList.remove('llamada'), 3000);
+        }
+    } else {
+        const letra = ficha.letra.split('').join(' ');
+        hablar(`${letra} ${ficha.numero}`);
+        const miCelda = cartillaJugador.querySelector(`.celda-3d[data-numero="${String(ficha.numero)}"]`);
+        if (miCelda) {
+            miCelda.classList.add('llamada');
+            if (navigator.vibrate) navigator.vibrate(200);
+            setTimeout(() => miCelda.classList.remove('llamada'), 3000);
+        }
+    }
+});
+
+socket.on('bingoFalso', () => {
+    SoundFX.playError();
+    hablar('Bingo Falso');
+    [btnCantarBingo, btnCantarBingoHost].forEach(btn => {
+        if (btn) {
+            btn.classList.add('bingo-falso');
+            btn.textContent = '¡BINGO FALSO!';
+            setTimeout(() => {
+                btn.classList.remove('bingo-falso');
+                btn.disabled = false;
+                btn.textContent = '¡CANTAR BINGO!';
+            }, 1000);
+        }
+    });
+});
+
+socket.on('bingoCooldown', datos => {
+    const segs = (datos && datos.segundos) ? datos.segundos : 5;
+    [btnCantarBingo, btnCantarBingoHost].forEach(btn => {
+        if (btn) {
+            btn.disabled = true;
+            btn.textContent = `ESPERA ${segs}s`;
+            setTimeout(() => {
+                btn.disabled = false;
+                btn.textContent = '¡CANTAR BINGO!';
+            }, segs * 1000);
+        }
+    });
+});
+
+socket.on('errorJuego', msg => {
+    alert(msg);
+    hablar(msg);
+});
+
+socket.on('forzarLimpieza', () => {
+    isReconnecting = false;
+    localStorage.removeItem(PLAYER_ID_KEY);
+});
+
+socket.on('reconexionExitosa', datos => {
+    if (datos.nombre) {
+        miNombre = datos.nombre;
+        if (nombreJugadorDisplay) nombreJugadorDisplay.textContent = datos.nombre;
+        if (nombreAnfitrionDisplay) nombreAnfitrionDisplay.textContent = datos.nombre;
+    }
+    soyAnfitrion = datos.esAnfitrion;
+
+    const saldoTexto = `S/. ${parseFloat(datos.saldo || 0).toFixed(2)}`;
+    if (displaySaldoJugador) displaySaldoJugador.textContent = saldoTexto;
+    if (displaySaldoAnfitrion) displaySaldoAnfitrion.textContent = saldoTexto;
+
+    limpiarJuegoLocal(false);
+
+    if (!datos.juegoIniciado) {
+        const codigoSala = datos.clave || "---";
+        if (lobbyClave) lobbyClave.textContent = codigoSala;
+        if (soyAnfitrion) {
+            lobbyVistaAnfitrion.style.display = 'flex';
+            lobbyVistaJugador.style.display = 'none';
+        } else {
+            lobbyVistaAnfitrion.style.display = 'none';
+            lobbyVistaJugador.style.display = 'block';
+        }
+        sincronizarToggleFavorito();
+        cambiarPantalla('pantalla-lobby');
+        if (modalFinJuego) modalFinJuego.classList.remove('visible');
+        return;
+    }
+
+    if (lobbyClave) lobbyClave.textContent = datos.clave;
+    if (typeof iniciarCronometro === 'function') iniciarCronometro();
+    datos.fichasHistorial.forEach(ficha => {
+        if (typeof agregarBolillaHistorial === 'function') agregarBolillaHistorial(ficha, historialContenedor);
+    });
+
+    const playerId = localStorage.getItem(PLAYER_ID_KEY);
+    const savedMarks = JSON.parse(localStorage.getItem(`bingoMarks-${playerId}`) || '[]');
+    misMarcas = savedMarks;
+    miCartilla = datos.cartilla;
+
+    if (soyAnfitrion) {
+        if (typeof HostUI !== 'undefined') {
+            HostUI.renderizarTableroVacio();
+            datos.fichasHistorial.forEach(ficha => HostUI.marcarFicha(ficha));
+            if (datos.ultimaFicha) HostUI.actualizarBolaVisual(fichaActual, datos.ultimaFicha, false);
+            if (datos.anteriorFicha) HostUI.actualizarBolaVisual(fichaAnterior, datos.anteriorFicha, false);
+        }
+        if (checkAutomatico) checkAutomatico.checked = false;
+        if (displayClaveAnfitrion) displayClaveAnfitrion.textContent = datos.clave;
+        if (datos.cartilla && typeof dibujarCartillaModerna === 'function') dibujarCartillaModerna(miCartilla, cartillaHostContainer);
+        if (savedMarks.length > 0) {
+            cartillaHostContainer.querySelectorAll('.celda-3d').forEach(celda => {
+                if (savedMarks.includes(parseInt(celda.dataset.numero))) celda.classList.add('marcada');
+            });
+        }
+        cambiarPantalla('pantalla-juego-anfitrion');
+    } else {
+        jugadorPatron.textContent = datos.patronTexto;
+        if (displayClaveJugador) displayClaveJugador.textContent = datos.clave;
+        if (typeof dibujarCartillaModerna === 'function') dibujarCartillaModerna(miCartilla, cartillaJugador);
+        if (savedMarks.length > 0) {
+            cartillaJugador.querySelectorAll('.celda-3d').forEach(celda => {
+                if (savedMarks.includes(parseInt(celda.dataset.numero))) celda.classList.add('marcada');
+            });
+        }
+        cambiarPantalla('pantalla-juego-jugador');
+    }
+
+    sincronizarToggleFavorito();
+    setTimeout(() => hablar(`Bienvenido de vuelta ${miNombre}`), 1000);
+});
+
+socket.on('avisoCierreBingo', datos => {
+    const soyElGanador = (miNombre === datos.primerGanador);
+    avisoCuentaRegresiva.style.display = 'block';
+    if (checkAutomatico) checkAutomatico.checked = false;
+    if (temporizadorSorteo) { clearInterval(temporizadorSorteo); temporizadorSorteo = null; }
+    if (btnSortearFicha) btnSortearFicha.disabled = true;
+
+    if (soyElGanador) {
+        hablar("Bingo registrado. Esperando a otros jugadores.");
+        avisoCuentaRegresiva.style.backgroundColor = "#f1c40f";
+        avisoCuentaRegresiva.style.color = "#2d3436";
+        avisoCuentaRegresiva.innerHTML = `¡BINGO REGISTRADO! ESPERANDO... <span id="segundosRestantes">${datos.segundos}</span>s`;
+    } else {
+        hablar(`¡Atención! ${datos.primerGanador} cantó Bingo. Tienes 10 segundos.`);
+        avisoCuentaRegresiva.style.backgroundColor = "#e74c3c";
+        avisoCuentaRegresiva.style.color = "white";
+        avisoCuentaRegresiva.innerHTML = `¡${datos.primerGanador} GANÓ! CIERRE EN: <span id="segundosRestantes">${datos.segundos}</span>s`;
+    }
+
+    const spanContador = document.getElementById('segundosRestantes');
+    let quedan = datos.segundos;
+    if (intervaloCuenta) clearInterval(intervaloCuenta);
+    intervaloCuenta = setInterval(() => {
+        quedan--;
+        if (spanContador) spanContador.textContent = quedan;
+        if (quedan <= 0) {
+            clearInterval(intervaloCuenta);
+            avisoCuentaRegresiva.style.display = 'none';
+        }
+    }, 1000);
+});
+
+socket.on('bingoRegistrado', () => {
+    [btnCantarBingo, btnCantarBingoHost].forEach(btn => {
+        if (btn) {
+            btn.textContent = "¡REGISTRADO!";
+            btn.style.backgroundColor = "#f1c40f";
+            btn.disabled = true;
+        }
+    });
+});
+
+socket.on('juegoTerminado', datos => {
+    SoundFX.playWin();
+    if (intervaloCuenta) clearInterval(intervaloCuenta);
+    avisoCuentaRegresiva.style.display = 'none';
+    if (typeof detenerCronometro === 'function') detenerCronometro();
+
+    listaGanadoresFinal = datos.listaGanadores;
+    const numerosSorteados = datos.numerosSorteados;
+    contenedorListaGanadores.innerHTML = '';
+
+    const titulo = listaGanadoresFinal.length > 1 ? '¡GANADORES!' : '¡GANADOR!';
+    const subtitulo = document.querySelector('.modal-subtitulo');
+    if (subtitulo) subtitulo.textContent = titulo;
+
+    listaGanadoresFinal.forEach((ganador, index) => {
+        const fila = document.createElement('div');
+        fila.className = 'fila-ganador';
+        const medalla = index === 0 ? '🥇' : (index === 1 ? '🥈' : '🏅');
+        const iconoTipo = ganador.esAnfitrion ? '👑' : '👤';
+        fila.innerHTML = `
+            <div class="nombre-ganador-lista">
+                <span class="medalla">${medalla}</span>
+                <span style="font-size:18px; margin-right:5px;">${iconoTipo}</span>
+                ${ganador.nombre}
+            </div>
+            <button class="btn-ojo-mini" data-index="${index}">👁️</button>
+        `;
+        contenedorListaGanadores.appendChild(fila);
+    });
+
+    contenedorListaGanadores.querySelectorAll('.btn-ojo-mini').forEach(btn => {
+        btn.addEventListener('click', e => {
+            const botonClickeado = e.currentTarget;
+            const estabaActivo = botonClickeado.classList.contains('activo');
+            document.querySelectorAll('.btn-ojo-mini').forEach(b => b.classList.remove('activo'));
+            document.querySelectorAll('.fila-no-ganador').forEach(f => f.classList.remove('viendo-carton'));
+            contenedorCartillaGanadora.classList.add('oculto');
+
+            if (!estabaActivo) {
+                botonClickeado.classList.add('activo');
+                const datosEsteGanador = listaGanadoresFinal[botonClickeado.dataset.index];
+                contenedorCartillaGanadora.classList.remove('oculto');
+                dibujarCartillaGanadora(datosEsteGanador.cartilla, numerosSorteados, datosEsteGanador.celdasGanadoras, contenedorCartillaGanadora);
+            }
+        });
+    });
+
+    const btnTabGanadores = document.getElementById('tabGanadores');
+    const btnTabOtros = document.getElementById('tabOtros');
+    const contenedorGanadores = document.getElementById('contenedorListaGanadores');
+    const contenedorNoGanadores = document.getElementById('contenedorListaNoGanadores');
+
+    if (btnTabGanadores) {
+        btnTabGanadores.classList.add('activo');
+        btnTabOtros.classList.remove('activo');
+        contenedorGanadores.classList.remove('oculto');
+        contenedorNoGanadores.classList.add('oculto');
+        contenedorCartillaGanadora.classList.add('oculto');
+    }
+
+    contenedorNoGanadores.innerHTML = '';
+    if (datos.listaNoGanadores && datos.listaNoGanadores.length > 0) {
+        datos.listaNoGanadores.forEach(jugador => {
+            const div = document.createElement('div');
+            div.className = 'fila-no-ganador';
+            const iconoTipo = jugador.esAnfitrion ? '👑' : '👤';
+            div.innerHTML = `
+                <span class="nombre-no-ganador">
+                    <span style="font-size:16px; margin-right:5px;">${iconoTipo}</span>
+                    ${jugador.nombre}
+                </span>
+                <button class="btn-ojo-mini" title="Ver Cartón">👁️</button>
+            `;
+            const btnOjo = div.querySelector('.btn-ojo-mini');
+            btnOjo.onclick = () => {
+                const estabaActivo = btnOjo.classList.contains('activo');
+                document.querySelectorAll('.btn-ojo-mini').forEach(b => b.classList.remove('activo'));
+                document.querySelectorAll('.fila-no-ganador').forEach(f => f.classList.remove('viendo-carton'));
+                contenedorCartillaGanadora.classList.add('oculto');
+                if (!estabaActivo) {
+                    btnOjo.classList.add('activo');
+                    div.classList.add('viendo-carton');
+                    contenedorCartillaGanadora.classList.remove('oculto');
+                    dibujarCartillaGanadora(jugador.cartilla, numerosSorteados, null, contenedorCartillaGanadora);
+                    contenedorCartillaGanadora.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            };
+            contenedorNoGanadores.appendChild(div);
+        });
+    } else {
+        contenedorNoGanadores.innerHTML = '<div style="padding:20px; color:#999;">Todos ganaron o no hay más jugadores.</div>';
+    }
+
+    if (btnTabGanadores && btnTabOtros) {
+        btnTabGanadores.onclick = () => {
+            btnTabGanadores.classList.add('activo');
+            btnTabOtros.classList.remove('activo');
+            contenedorGanadores.classList.remove('oculto');
+            contenedorNoGanadores.classList.add('oculto');
+            contenedorCartillaGanadora.classList.add('oculto');
+            document.querySelectorAll('.btn-ojo-mini').forEach(b => b.classList.remove('activo'));
+            document.querySelectorAll('.fila-no-ganador').forEach(f => f.classList.remove('viendo-carton'));
+        };
+        btnTabOtros.onclick = () => {
+            btnTabOtros.classList.add('activo');
+            btnTabGanadores.classList.remove('activo');
+            contenedorNoGanadores.classList.remove('oculto');
+            contenedorGanadores.classList.add('oculto');
+            contenedorCartillaGanadora.classList.add('oculto');
+            document.querySelectorAll('.btn-ojo-mini').forEach(b => b.classList.remove('activo'));
+            document.querySelectorAll('.fila-no-ganador').forEach(f => f.classList.remove('viendo-carton'));
+        };
+    }
+
+    if (listaGanadoresFinal.length > 1) {
+        hablar(`Juego terminado. Hubo ${listaGanadoresFinal.length} ganadores.`);
+    } else if (listaGanadoresFinal[0]) {
+        hablar(`¡Bingo! Ganador ${listaGanadoresFinal[0].nombre}`);
+    }
+
+    if (btnNuevaRondaHost) {
+        btnNuevaRondaHost.style.display = soyAnfitrion ? 'block' : 'none';
+    }
+
+    modalFinJuego.classList.add('visible');
+    if (btnCantarBingo) btnCantarBingo.disabled = true;
+    if (btnCantarBingoHost) btnCantarBingoHost.disabled = true;
+});
+
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+        socket.emit('estadoAusente');
+    } else {
+        socket.emit('estadoPresente');
+        if (!pantallaBienvenida.classList.contains('activa')) solicitarWakeLock();
+    }
+});
+
+socket.on('fuisteExpulsado', () => {
+    alert("Has sido expulsado de la sala por el anfitrión.");
+    localStorage.removeItem(PLAYER_ID_KEY);
+    location.reload();
+});

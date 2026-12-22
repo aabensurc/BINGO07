@@ -1,0 +1,351 @@
+// =========================================================
+// CHAT Y AUDIO DE VOZ (Compatible con iOS + Android + Web)
+// =========================================================
+let audioQueue = [];
+let isPlayingQueue = false;
+let currentAudioPlaying = null;
+let sharedAudioEl = null;
+let audioUnlockDone = false;
+
+const chatLogLobby = document.getElementById('chatLogLobby');
+const chatInputLobby = document.getElementById('chatInputLobby');
+const btnEnviarLobby = document.getElementById('btnEnviarLobby');
+const btnMicLobby = document.getElementById('btnMicLobby');
+
+const chatLogJugador = document.getElementById('chatLogJugador');
+const chatInputJugador = document.getElementById('chatInputJugador');
+const btnEnviarJugador = document.getElementById('btnEnviarJugador');
+const btnMicJugador = document.getElementById('btnMicJugador');
+
+const chatLogHost = document.getElementById('chatLogHost');
+const chatInputHost = document.getElementById('chatInputHost');
+const btnEnviarHost = document.getElementById('btnEnviarHost');
+const btnMicHost = document.getElementById('btnMicHost');
+
+function getSharedAudioEl() {
+    if (!sharedAudioEl) {
+        sharedAudioEl = new Audio();
+        sharedAudioEl.playsInline = true;
+        sharedAudioEl.preload = 'auto';
+        sharedAudioEl.setAttribute('playsinline', '');
+        sharedAudioEl.setAttribute('webkit-playsinline', '');
+    }
+    return sharedAudioEl;
+}
+
+function unlockAudioForIOS() {
+    if (typeof SoundFX !== 'undefined') SoundFX.init();
+    if (!audioUnlockDone) {
+        try {
+            const el = getSharedAudioEl();
+            el.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+            const p = el.play();
+            if (p && typeof p.then === 'function') {
+                p.then(() => {
+                    el.pause();
+                    el.currentTime = 0;
+                    audioUnlockDone = true;
+                }).catch(() => {});
+            }
+        } catch (e) {}
+    }
+}
+document.addEventListener('touchstart', unlockAudioForIOS, { passive: true, capture: true });
+document.addEventListener('pointerdown', unlockAudioForIOS, { passive: true, capture: true });
+document.addEventListener('click', unlockAudioForIOS, { passive: true, capture: true });
+
+function dataUrlToArrayBuffer(dataUrl) {
+    const base64 = dataUrl.split(',')[1];
+    if (!base64) throw new Error('DataURL sin base64');
+    const binary = atob(base64);
+    const len = binary.length;
+    const bytes = new Uint8Array(len);
+    for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes.buffer;
+}
+
+function decodeAudioBufferCompat(ctx, arrayBuffer) {
+    return new Promise((resolve, reject) => {
+        ctx.decodeAudioData(
+            arrayBuffer.slice(0),
+            decoded => resolve(decoded),
+            err => reject(err || new Error('decodeAudioData falló'))
+        );
+    });
+}
+
+function finishQueueItem(playBtn) {
+    if (playBtn) {
+        playBtn.classList.remove('reproduciendo');
+        playBtn.textContent = '▶';
+    }
+    isPlayingQueue = false;
+    currentAudioPlaying = null;
+    processAudioQueue();
+}
+
+function playViaSharedAudioEl(dataUrl, onDone) {
+    const el = getSharedAudioEl();
+    currentAudioPlaying = el;
+    el.onended = () => onDone();
+    el.onerror = () => onDone();
+    el.src = dataUrl;
+    el.play().catch(err => {
+        console.warn("Error al reproducir audio via sharedEl:", err);
+        onDone();
+    });
+}
+
+async function playAudioItem(dataUrl, playBtn, onDone) {
+    if (typeof synth !== 'undefined' && synth && synth.speaking) {
+        try { synth.cancel(); } catch (e) {}
+    }
+    if (playBtn) {
+        playBtn.classList.add('reproduciendo');
+        playBtn.textContent = '🔊';
+    }
+
+    if (typeof SoundFX !== 'undefined') {
+        try {
+            SoundFX.init();
+            const ctx = SoundFX.ctx;
+            if (ctx && ctx.state === 'suspended') await ctx.resume();
+            if (ctx && ctx.state === 'running') {
+                const arrayBuffer = dataUrlToArrayBuffer(dataUrl);
+                const audioBuffer = await decodeAudioBufferCompat(ctx, arrayBuffer);
+                const source = ctx.createBufferSource();
+                source.buffer = audioBuffer;
+                source.connect(ctx.destination);
+
+                let ended = false;
+                currentAudioPlaying = {
+                    isSource: true,
+                    paused: false,
+                    ended: false,
+                    pause: function () {
+                        if (!ended) {
+                            ended = true;
+                            this.paused = true;
+                            this.ended = true;
+                            try { source.stop(); } catch (e) {}
+                        }
+                    },
+                    play: function () { return Promise.resolve(); }
+                };
+
+                source.onended = () => {
+                    if (!ended) {
+                        ended = true;
+                        onDone();
+                    }
+                };
+
+                source.start(0);
+                return;
+            }
+        } catch (err) {
+            console.warn("AudioContext falló, usando fallback <audio>:", err);
+        }
+    }
+
+    playViaSharedAudioEl(dataUrl, onDone);
+}
+
+function processAudioQueue() {
+    if (isPlayingQueue || audioQueue.length === 0) return;
+    isPlayingQueue = true;
+    const item = audioQueue.shift();
+    const dataUrl = typeof item === 'string' ? item : item.audioData;
+    const playBtn = typeof item === 'object' ? item.playBtn : null;
+    playAudioItem(dataUrl, playBtn, () => finishQueueItem(playBtn));
+}
+
+function mostrarMensajeChat(logElement, data) {
+    if (!logElement) return;
+    const div = document.createElement('div');
+    const now = new Date();
+    const time = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+
+    let html = `<span style="opacity:0.6;">[${time}] </span>`;
+    if (data.type === 'usuario') {
+        html += `<span class="msg-usuario">${data.nombre}:</span> <span class="msg-texto">${data.msg}</span>`;
+    } else if (data.type === 'evento') {
+        html += `<span class="msg-evento">${data.msg}</span>`;
+    } else if (data.type === 'audio') {
+        const durTexto = data.duracion ? ` (0:${String(data.duracion).padStart(2, '0')})` : '';
+        html += `<span class="msg-usuario" style="color:#e74c3c; display:inline-flex; align-items:center; gap:6px;">
+                    🎤 Audio de ${data.nombre}${durTexto}
+                    <button type="button" class="btn-play-audio-msg" title="Reproducir audio">▶</button>
+                 </span>`;
+    } else if (data.type === 'alerta') {
+        html += `<span class="msg-sistema">${data.msg}</span>`;
+    } else {
+        html += `<span class="msg-sistema">${data.msg}</span>`;
+    }
+
+    div.innerHTML = html;
+    logElement.appendChild(div);
+    logElement.scrollTop = logElement.scrollHeight;
+
+    if (data.type === 'audio' && data.audioData) {
+        const playBtn = div.querySelector('.btn-play-audio-msg');
+        if (playBtn) {
+            playBtn.addEventListener('click', () => {
+                unlockAudioForIOS();
+                playAudioItem(data.audioData, playBtn, () => {
+                    playBtn.classList.remove('reproduciendo');
+                    playBtn.textContent = '▶';
+                });
+            });
+        }
+        if (autoPlayAudio && data.nombre !== miNombre) {
+            audioQueue.push({ audioData: data.audioData, playBtn });
+            processAudioQueue();
+        }
+    }
+}
+
+function enviarMensaje(inputElement) {
+    const mensaje = inputElement ? inputElement.value.trim() : '';
+    if (!mensaje || !lobbyClave || !lobbyClave.textContent) return;
+    socket.emit('sendMessage', {
+        mensaje: mensaje,
+        clave: lobbyClave.textContent,
+        nombre: miNombre
+    });
+    inputElement.value = '';
+    if (typeof SoundFX !== 'undefined') SoundFX.init();
+}
+
+if (btnEnviarLobby) btnEnviarLobby.addEventListener('click', () => enviarMensaje(chatInputLobby));
+if (chatInputLobby) chatInputLobby.addEventListener('keydown', e => { if (e.key === 'Enter') enviarMensaje(chatInputLobby); });
+if (btnEnviarJugador) btnEnviarJugador.addEventListener('click', () => enviarMensaje(chatInputJugador));
+if (chatInputJugador) chatInputJugador.addEventListener('keydown', e => { if (e.key === 'Enter') enviarMensaje(chatInputJugador); });
+if (btnEnviarHost) btnEnviarHost.addEventListener('click', () => enviarMensaje(chatInputHost));
+if (chatInputHost) chatInputHost.addEventListener('keydown', e => { if (e.key === 'Enter') enviarMensaje(chatInputHost); });
+
+function setupAudioRecording(btnElement, getClave) {
+    if (!btnElement) return;
+    let mediaRecorder;
+    let audioChunks = [];
+    let isRecording = false;
+    let maxTimeTimeout;
+    let recordStartTime = 0;
+
+    btnElement.addEventListener('click', async () => {
+        if (!isRecording) {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+                    alert("⚠️ La grabación de voz requiere una conexión segura (HTTPS).");
+                } else {
+                    alert("Tu navegador no soporta grabación de audio o bloqueó el permiso.");
+                }
+                return;
+            }
+            try {
+                if (currentAudioPlaying && !currentAudioPlaying.paused) {
+                    currentAudioPlaying.pause();
+                }
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                let preferredMimeType = '';
+                if (typeof MediaRecorder.isTypeSupported === 'function') {
+                    const mimeCandidates = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'];
+                    preferredMimeType = mimeCandidates.find(t => MediaRecorder.isTypeSupported(t)) || '';
+                }
+                mediaRecorder = preferredMimeType
+                    ? new MediaRecorder(stream, { mimeType: preferredMimeType })
+                    : new MediaRecorder(stream);
+
+                audioChunks = [];
+                mediaRecorder.ondataavailable = event => {
+                    if (event.data.size > 0) audioChunks.push(event.data);
+                };
+
+                mediaRecorder.onstop = () => {
+                    stream.getTracks().forEach(track => track.stop());
+                    const claveGrab = getClave();
+                    if (claveGrab && claveGrab !== '---') {
+                        socket.emit('grabandoAudio', { clave: claveGrab, nombre: miNombre, grabando: false });
+                    }
+                    const duracionSeg = Math.max(1, Math.round((Date.now() - recordStartTime) / 1000));
+                    const actualMimeType = mediaRecorder.mimeType || preferredMimeType || 'audio/mp4';
+                    const audioBlob = new Blob(audioChunks, { type: actualMimeType });
+                    const reader = new FileReader();
+                    reader.readAsDataURL(audioBlob);
+                    reader.onloadend = () => {
+                        const base64Audio = reader.result;
+                        const clave = getClave();
+                        if (clave && clave !== '---') {
+                            socket.emit('sendAudio', {
+                                audioData: base64Audio,
+                                duracion: duracionSeg,
+                                clave: clave,
+                                nombre: miNombre
+                            });
+                        }
+                    };
+
+                    btnElement.classList.remove('recording');
+                    isRecording = false;
+                    if (currentAudioPlaying && currentAudioPlaying.paused && !currentAudioPlaying.ended) {
+                        currentAudioPlaying.play().catch(() => {});
+                    }
+                };
+
+                recordStartTime = Date.now();
+                mediaRecorder.start();
+                isRecording = true;
+                btnElement.classList.add('recording');
+                const claveInicio = getClave();
+                if (claveInicio && claveInicio !== '---') {
+                    socket.emit('grabandoAudio', { clave: claveInicio, nombre: miNombre, grabando: true });
+                }
+
+                maxTimeTimeout = setTimeout(() => {
+                    if (isRecording) mediaRecorder.stop();
+                }, 10000);
+            } catch (err) {
+                console.error("Error al acceder al micrófono:", err);
+                alert("Permiso de micrófono denegado.");
+            }
+        } else if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+            mediaRecorder.stop();
+            clearTimeout(maxTimeTimeout);
+        }
+    });
+}
+
+setupAudioRecording(btnMicLobby, () => lobbyClave.textContent);
+setupAudioRecording(btnMicHost, () => lobbyClave.textContent);
+setupAudioRecording(btnMicJugador, () => lobbyClave.textContent);
+
+let grabandoTimer = null;
+socket.on('estadoGrabacion', datos => {
+    document.querySelectorAll('.chat-grabando-indicator').forEach(el => {
+        if (datos && datos.grabando && datos.nombre) {
+            el.textContent = `🎤 ${datos.nombre} está grabando un audio...`;
+            el.classList.remove('oculto');
+        } else {
+            el.classList.add('oculto');
+        }
+    });
+    if (grabandoTimer) clearTimeout(grabandoTimer);
+    if (datos && datos.grabando) {
+        grabandoTimer = setTimeout(() => {
+            document.querySelectorAll('.chat-grabando-indicator').forEach(el => el.classList.add('oculto'));
+        }, 12000);
+    }
+});
+
+socket.on('systemLog', data => {
+    if (data.type === 'evento' && typeof SoundFX !== 'undefined') SoundFX.playChime();
+    if (pantallaLobby.classList.contains('activa')) {
+        mostrarMensajeChat(chatLogLobby, data);
+        return;
+    }
+    if (pantallaJuegoAnfitrion.classList.contains('activa')) {
+        mostrarMensajeChat(chatLogHost, data);
+    } else if (pantallaJuegoJugador.classList.contains('activa')) {
+        mostrarMensajeChat(chatLogJugador, data);
+    }
+});

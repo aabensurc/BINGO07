@@ -1,0 +1,356 @@
+/* --- FASE 1: TEMA ARCADE CASUAL (Crema, Dorado, Esmeralda y Botones 3D) --- */
+
+.pantalla-login-moderna {
+    background: radial-gradient(circle at 50% 35%, #2ecc71 0%, #16a085 55%, #0e6655 100%) !important;
+    overflow-y: auto;
+    padding: 24px 18px 70px !important;
+    justify-content: flex-start !important;
+}
+
+.arcade-bg-decor {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+}
+
+.arcade-ball {
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 14px;
+    color: #2d3436;
+    border: 3px solid rgba(255, 255, 255, 0.85);
+    box-shadow: inset -4px -5px 8px rgba(0, 0, 0, 0.25), 0 6px 14px rgba(0, 0, 0, 0.25);
+    opacity: 0.78;
+}
+
+.arcade-ball::after {
+    content: '';
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #fff;
+    z-index: -1;
+}
+
+.arcade-ball.b1 { top: 13%; left: -10px; background: #9b59b6; transform: rotate(-15deg); }
+.arcade-ball.b2 { top: 11%; right: -8px; background: #3498db; transform: rotate(15deg); }
+.arcade-ball.b3 { top: 31%; left: 10px; background: #e67e22; width: 38px; height: 38px; font-size: 12px; }
+.arcade-ball.b4 { top: 28%; right: 8px; background: #27ae60; width: 40px; height: 40px; font-size: 13px; }
+.arcade-ball.b5 { bottom: 16%; left: -8px; background: #f1c40f; }
+.arcade-ball.b6 { bottom: 12%; right: -10px; background: #e74c3c; }
+
+.arcade-home-content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 340px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.logo-container {
+    margin-bottom: 14px !important;
+}
+
+/* Tarjeta Crema estilo Pergamino + Cinta Dorada */
+.arcade-panel {
+    position: relative;
+    width: 100%;
+    background: linear-gradient(180deg, #fffaf0 0%, #f9ebd2 100%);
+    border: 3px solid #d4943a;
+    border-radius: 18px;
+    padding: 24px 16px 16px;
+    margin-bottom: 18px;
+    box-shadow: 0 6px 0 #9c6419, 0 12px 24px rgba(0, 0, 0, 0.3);
+    color: #4a2c0a;
+}
+
+.arcade-ribbon {
+    position: absolute;
+    top: -16px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, #ffd86f 0%, #f39c12 100%);
+    color: #5c3300;
+    font-weight: 900;
+    font-size: 13px;
+    letter-spacing: 0.8px;
+    padding: 5px 22px;
+    border-radius: 20px;
+    border: 2px solid #b9770e;
+    box-shadow: 0 3px 0 #8a5607, 0 4px 10px rgba(0, 0, 0, 0.25);
+    white-space: nowrap;
+    text-transform: uppercase;
+}
+
+.arcade-ribbon.rojo {
+    background: linear-gradient(180deg, #ff7675 0%, #d63031 100%);
+    color: #fff;
+    border-color: #9b1c1c;
+    box-shadow: 0 3px 0 #781212;
+}
+
+.arcade-perfil-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.arcade-avatar-ring {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    border: 3px solid #d4943a;
+    background: #ffeaa7;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+}
+
+.arcade-nombre-perfil {
+    font-size: 20px;
+    font-weight: 900;
+    color: #4a2c0a;
+    text-align: left;
+    line-height: 1.15;
+}
+
+.arcade-sub-perfil {
+    font-size: 12px;
+    color: #8d6334;
+    text-align: left;
+    margin-top: 2px;
+}
+
+.arcade-xp-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.arcade-star-nivel {
+    background: linear-gradient(180deg, #ffe066 0%, #f39c12 100%);
+    border: 2px solid #b9770e;
+    color: #4a2c0a;
+    font-weight: 900;
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 12px;
+    box-shadow: 0 2px 0 #8a5607;
+    white-space: nowrap;
+}
+
+.arcade-xp-bar {
+    flex: 1;
+    height: 18px;
+    background: #7f552b;
+    border-radius: 10px;
+    border: 2px solid #5c3a1a;
+    position: relative;
+    overflow: hidden;
+}
+
+.arcade-xp-fill {
+    height: 100%;
+    background: linear-gradient(180deg, #6ee76e 0%, #27ae60 100%);
+    border-radius: 8px;
+    transition: width 0.3s ease;
+}
+
+.arcade-xp-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+
+/* Botones 3D Glossy */
+.btn-arcade {
+    width: 100%;
+    padding: 14px 18px;
+    border-radius: 16px;
+    font-size: 16px;
+    font-weight: 900;
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    cursor: pointer;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    transition: transform 0.08s ease;
+}
+
+.btn-arcade:active {
+    transform: translateY(3px);
+}
+
+.btn-arcade-verde {
+    background: linear-gradient(180deg, #58e058 0%, #27ae60 100%);
+    border: 2px solid #1e8449;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), 0 5px 0 #186a3b, 0 8px 16px rgba(0, 0, 0, 0.25);
+}
+
+.btn-arcade-azul {
+    background: linear-gradient(180deg, #5dade2 0%, #2980b9 100%);
+    border: 2px solid #1f618d;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), 0 5px 0 #154360, 0 8px 16px rgba(0, 0, 0, 0.25);
+}
+
+.btn-arcade-naranja {
+    background: linear-gradient(180deg, #ffb347 0%, #e67e22 100%);
+    border: 2px solid #b95e0d;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), 0 5px 0 #8e4606, 0 8px 16px rgba(0, 0, 0, 0.25);
+}
+
+/* Barra inferior de íconos rápidos */
+.arcade-bottom-bar {
+    width: 100%;
+    max-width: 340px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 6px;
+}
+
+.arcade-icon-group {
+    display: flex;
+    gap: 10px;
+}
+
+.btn-arcade-icon {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #ffe082 0%, #f39c12 100%);
+    border: 2px solid #9c6419;
+    box-shadow: 0 3px 0 #784b0d, 0 5px 10px rgba(0, 0, 0, 0.25);
+    font-size: 19px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.btn-arcade-reconexion {
+    width: auto;
+    padding: 7px 12px;
+    font-size: 12px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    color: #fff;
+    cursor: pointer;
+}
+
+/* Modales estilo Arcade (Crema + Botón Cerrar Rojo) */
+.arcade-modal-card {
+    position: relative;
+    background: linear-gradient(180deg, #fffaf0 0%, #f7e6c4 100%) !important;
+    border: 3px solid #d4943a !important;
+    border-radius: 20px !important;
+    padding: 28px 18px 18px !important;
+    color: #4a2c0a !important;
+    box-shadow: 0 7px 0 #9c6419, 0 15px 35px rgba(0, 0, 0, 0.45) !important;
+    max-width: 360px !important;
+    width: 92% !important;
+}
+
+.btn-arcade-close {
+    position: absolute;
+    top: -12px;
+    right: -12px;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #ff7675 0%, #d63031 100%);
+    color: #fff;
+    border: 2px solid #9b1c1c;
+    box-shadow: 0 3px 0 #6e1010;
+    font-weight: 900;
+    font-size: 15px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.arcade-input {
+    width: 100% !important;
+    background: #fff !important;
+    border: 2px solid #d4943a !important;
+    color: #4a2c0a !important;
+    border-radius: 12px !important;
+    padding: 11px 14px !important;
+    font-size: 15px !important;
+    margin-bottom: 10px !important;
+    text-align: center;
+    font-weight: 700;
+}
+
+.arcade-input::placeholder {
+    color: #a6855c !important;
+}
+
+.arcade-tabs {
+    display: flex;
+    gap: 6px;
+    background: #e6cfa7;
+    padding: 4px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+}
+
+.arcade-tabs .tab-btn {
+    flex: 1;
+    padding: 8px 6px;
+    font-size: 12px;
+    font-weight: 800;
+    border-radius: 9px;
+    border: none;
+    background: transparent;
+    color: #6b451a;
+    cursor: pointer;
+}
+
+.arcade-tabs .tab-btn.activo {
+    background: #fff;
+    color: #27ae60;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+}
+
+.arcade-error {
+    color: #c0392b;
+    font-size: 12px;
+    font-weight: 700;
+    min-height: 16px;
+    margin: 4px 0 8px;
+}
+
+.arcade-error.oculto {
+    display: none;
+}

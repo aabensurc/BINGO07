@@ -314,7 +314,7 @@
 /* --- RANKING TABLA (LOBBY) --- */
 .ranking-header {
     display: grid;
-    grid-template-columns: 30px 1fr 60px 80px 40px; /* # | Nombre | Wins | Saldo | Acciones */
+    grid-template-columns: 30px 1fr 85px 40px; /* # | Nombre | Wins | Saldo | Acciones */
     padding: 10px;
     background: rgba(0, 0, 0, 0.3);
     border-radius: 10px 10px 0 0;
@@ -333,7 +333,7 @@
 
 .fila-ranking {
     display: grid;
-    grid-template-columns: 30px 1fr 60px 80px 40px;
+    grid-template-columns: 30px 1fr 85px 40px;
     padding: 12px 10px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     align-items: center;
@@ -361,7 +361,7 @@
 /* --- MODAL DE GESTIÓN TABLA --- */
 .ranking-header-modal {
     display: grid;
-    grid-template-columns: 30px 1fr 60px 80px 40px;
+    grid-template-columns: 30px 1fr 85px 40px;
     padding: 10px;
     background: #2d3436;
     border-radius: 5px 5px 0 0;
@@ -374,7 +374,7 @@
 
 .fila-ranking-modal {
     display: grid;
-    grid-template-columns: 30px 1fr 60px 80px 40px;
+    grid-template-columns: 30px 1fr 85px 40px;
     padding: 12px 10px;
     border-bottom: 1px solid #dfe6e9;
     align-items: center;

@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="modal-theme.css">
     <link rel="stylesheet" href="chat-theme.css">
     <link rel="stylesheet" href="card-manager-theme.css">
+    <link rel="stylesheet" href="arcade-theme.css">
 </head>
 
 <body class="fondo-juego">
@@ -26,113 +27,85 @@
 
     <div class="app-container">
 
-        <!-- PANTALLA 1: BIENVENIDA -->
+        <!-- PANTALLA 1: BIENVENIDA (FASE 1: ESTILO ARCADE) -->
         <section id="pantalla-bienvenida" class="pantalla activa pantalla-login-moderna">
 
-            <button id="btnLogout" class="btn-logout oculto" title="Cerrar Sesión">
-                Salir🔴 </button>
-
-            <div class="logo-container">
-                <svg class="logo-img" width="300" height="130" viewBox="0 0 300 130" xmlns="http://www.w3.org/2000/svg">
-                    <filter id="sombraTexto" x="-20%" y="-20%" width="140%" height="140%">
-                        <feDropShadow dx="2" dy="3" stdDeviation="2" flood-color="rgba(0,0,0,0.2)" />
-                    </filter>
-                    <path d="M150 15 L165 45 L185 25 L175 65 L125 65 L115 25 L135 45 Z" fill="#f1c40f" stroke="white"
-                        stroke-width="2" style="filter: url(#sombraTexto);" />
-                    <text x="50%" y="80" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900"
-                        font-size="65" fill="white" style="filter: url(#sombraTexto); letter-spacing: 2px;">
-                        BINGO
-                    </text>
-                    <text x="50%" y="115" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold"
-                        font-size="22" fill="white" style="opacity: 0.9; letter-spacing: 6px;">
-                        FAMILIAR
-                    </text>
-                </svg>
+            <div class="arcade-bg-decor">
+                <div class="arcade-ball b1">12</div>
+                <div class="arcade-ball b2">23</div>
+                <div class="arcade-ball b3">45</div>
+                <div class="arcade-ball b4">75</div>
+                <div class="arcade-ball b5">5</div>
+                <div class="arcade-ball b6">33</div>
             </div>
 
-            <div class="contenedor-control-login">
+            <button id="btnLogout" class="btn-logout oculto" title="Cerrar Sesión">Salir 🔴</button>
 
-                <div id="tabsContainer" class="tabs-container">
-                    <button id="tabInvitado" class="tab-btn activo">Invitado</button>
-                    <button id="tabUsuario" class="tab-btn">Usuario</button>
-                    <button id="tabRegistro" class="tab-btn">Registro</button>
+            <div class="arcade-home-content">
+                <div class="logo-container">
+                    <svg class="logo-img" width="280" height="120" viewBox="0 0 300 130" xmlns="http://www.w3.org/2000/svg">
+                        <filter id="sombraTexto" x="-20%" y="-20%" width="140%" height="140%">
+                            <feDropShadow dx="2" dy="3" stdDeviation="2" flood-color="rgba(0,0,0,0.3)" />
+                        </filter>
+                        <path d="M150 10 L166 42 L188 22 L176 62 L124 62 L112 22 L134 42 Z" fill="#ffd86f" stroke="#b9770e"
+                            stroke-width="3" style="filter: url(#sombraTexto);" />
+                        <text x="50%" y="80" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900"
+                            font-size="64" fill="#fffaf0" stroke="#b9770e" stroke-width="2" style="filter: url(#sombraTexto); letter-spacing: 2px;">
+                            BINGO
+                        </text>
+                        <text x="50%" y="114" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900"
+                            font-size="22" fill="#ffd86f" stroke="#8a5607" stroke-width="1" style="letter-spacing: 5px;">
+                            FAMILIAR
+                        </text>
+                    </svg>
                 </div>
 
-                <div id="mensajeBienvenida" class="mensaje-bienvenida oculto">
-                    <div class="perfil-card-login">
-                        <div class="perfil-avatar-wrap">
+                <!-- Tarjeta Crema MI PERFIL -->
+                <div class="arcade-panel">
+                    <div class="arcade-ribbon">MI PERFIL</div>
+                    <div class="arcade-perfil-row">
+                        <div class="arcade-avatar-ring">
                             <img id="perfilAvatarImg" class="perfil-avatar-img oculto" alt="Avatar">
                             <span id="perfilAvatarFallback" class="perfil-avatar-fallback">👤</span>
                         </div>
-                        <div class="perfil-info-login">
-                            <h3 id="bienvenidaNombre"></h3>
-                            <div class="perfil-meta-login">
-                                <span id="perfilNivelBadge" class="badge-nivel">Nv. 1</span>
-                                <span id="perfilXpTexto" class="texto-xp">0 XP</span>
-                            </div>
+                        <div style="flex:1; min-width:0;">
+                            <div id="bienvenidaNombre" class="arcade-nombre-perfil">Invitado</div>
+                            <div id="perfilSubtexto" class="arcade-sub-perfil">Toca "Cuenta" para elegir tu nombre</div>
                         </div>
                     </div>
-                    <div class="perfil-acciones-login">
-                        <button type="button" id="btnCambiarAvatar" class="btn-mini-perfil">📷 Foto</button>
-                        <button type="button" id="btnVerPerfilLogros" class="btn-mini-perfil">🏅 Logros</button>
+                    <div class="arcade-xp-row">
+                        <span id="perfilNivelBadge" class="arcade-star-nivel">⭐ Nv. 1</span>
+                        <div class="arcade-xp-bar">
+                            <div id="perfilXpFill" class="arcade-xp-fill" style="width: 15%;"></div>
+                            <span id="perfilXpTexto" class="arcade-xp-label">Invitado</span>
+                        </div>
+                    </div>
+                    <div id="perfilAccionesLogin" class="perfil-acciones-login oculto" style="margin-top: 10px; margin-bottom: 0;">
+                        <button type="button" id="btnCambiarAvatar" class="btn-mini-perfil" style="background:#d4943a; border-color:#9c6419;">📷 Foto</button>
+                        <button type="button" id="btnVerPerfilLogros" class="btn-mini-perfil" style="background:#27ae60; border-color:#1e8449;">🏅 Logros</button>
                         <input type="file" id="inputCambiarAvatar" accept="image/*" style="display:none;">
                     </div>
                 </div>
 
-                <div id="formInvitado" class="login-form">
-                    <input type="text" id="inputNombre" placeholder="Ingresa tu Nombre" maxlength="15"
-                        autocomplete="off">
-                    <p id="errorFlotanteInvitado" class="error-flotante"></p>
-                </div>
+                <!-- 3 Botones Arcade -->
+                <button type="button" id="btnAbrirUnirse" class="btn-arcade btn-arcade-verde">▶ UNIRSE A SALA</button>
+                <button type="button" id="btnCrearPartida" class="btn-arcade btn-arcade-azul">👑 CREAR PARTIDA</button>
+                <button type="button" id="btnAbrirCuenta" class="btn-arcade btn-arcade-naranja">👤 CUENTA / LOGROS</button>
+                <p id="mensajeError" class="arcade-error oculto"></p>
 
-                <div id="formUsuario" class="login-form oculto">
-                    <input type="text" id="inputUsuario" placeholder="Usuario">
-                    <input type="password" id="inputContrasena" placeholder="Contraseña">
-
-                    <p id="errorFlotanteUsuario" class="error-flotante"></p>
-
-                    <button id="btnLoginUsuario" class="btn-inicio btn-blanco">Iniciar Sesión</button>
-                </div>
-
-                <div id="formRegistro" class="login-form oculto">
-                    <div class="reg-avatar-picker">
-                        <label for="regAvatarInput" class="reg-avatar-label" title="Subir foto de perfil (opcional)">
-                            <img id="regAvatarPreview" class="perfil-avatar-img oculto" alt="Preview">
-                            <span id="regAvatarPlaceholder">📷 Foto (opcional)</span>
-                        </label>
-                        <input type="file" id="regAvatarInput" accept="image/*" style="display:none;">
+                <!-- Barra inferior rápida -->
+                <div class="arcade-bottom-bar">
+                    <div class="arcade-icon-group">
+                        <button type="button" id="btnQuickSonido" class="btn-arcade-icon" title="Silenciar / Activar sonido">🔊</button>
+                        <button type="button" id="btnQuickLogros" class="btn-arcade-icon" title="Perfil y Logros">🏆</button>
                     </div>
-                    <input type="text" id="regNombre" placeholder="Tu Nombre visible" maxlength="20" autocomplete="off">
-                    <input type="text" id="regUsuario" placeholder="Usuario (ej: alex12)" maxlength="20" autocomplete="off">
-                    <input type="password" id="regContrasena" placeholder="Contraseña (mín. 4)">
-                    <p id="errorFlotanteRegistro" class="error-flotante"></p>
-                    <button id="btnRegistrarUsuario" class="btn-inicio btn-blanco">Crear Cuenta</button>
+                    <button type="button" id="btnConexionFavorito" class="btn-arcade-reconexion">🔄 Reconectar</button>
                 </div>
             </div>
 
-            <div id="contenedorUnirse" style="width: 100%; max-width: 300px;">
-                <input type="text" id="inputClave" placeholder="Código de Sala" maxlength="4" autocomplete="off"
-                    style="text-transform:uppercase; margin-bottom: 10px;">
-
-                <button id="btnUnirsePartida" class="btn-inicio btn-borde">Unirse a la Partida</button>
-            </div>
-
-
-            <div class="separador-sutil"></div>
-            <div class="divider-text">O</div>
-            <button id="btnCrearPartida" class="btn-inicio btn-blanco">👑 Crear Nueva Partida</button>
-
-
-            <button id="btnConexionFavorito" class="btn-inicio btn-borde"
-                style="margin-top: 15px; font-size: 14px; padding: 10px; opacity:0.7;">
-                🔄 Intentar Reconexión
-            </button>
-
-            <div
-                style="position: absolute; bottom: 25px; font-size: 14px; opacity: 0.8; color: white; letter-spacing: 1px;">
+            <div style="position: relative; z-index: 2; margin-top: 18px; font-size: 13px; opacity: 0.85; color: white; letter-spacing: 1px;">
                 Creado por <strong>Alex Abensur</strong>
             </div>
-
         </section>
 
         <!-- PANTALLA 2: LOBBY (REDISEÑADO) -->
@@ -230,8 +203,8 @@
                 <div class="ranking-header">
                     <div>#</div>
                     <div style="text-align: left;">Jugador</div>
-                    <div style="text-align: center;">🏆</div>
                     <div style="text-align: right;">S/.</div>
+                    <div></div>
                 </div>
 
                 <div id="lobbyListaJugadores">
@@ -485,7 +458,65 @@
     <script src="host-ui.js"></script>
     <script src="audio-engine.js"></script>
     <script src="card-manager-logic.js"></script>
-    <script src="client.js" defer></script>
+    <script src="js/core.js" defer></script>
+    <script src="js/chat-voice.js" defer></script>
+    <script src="js/auth-ui.js" defer></script>
+    <script src="js/lobby-ui.js" defer></script>
+    <script src="js/game-loop.js" defer></script>
+
+    <!-- MODAL UNIRSE A SALA (FASE 1) -->
+    <div id="modalUnirseSala" class="modal-overlay">
+        <div class="modal-contenido arcade-modal-card">
+            <div class="arcade-ribbon">UNIRSE A SALA</div>
+            <button type="button" id="btnCerrarUnirse" class="btn-arcade-close">✕</button>
+            <p style="font-size:13px; margin:4px 0 12px; color:#6b451a;">Ingresa el código de 4 letras de la sala:</p>
+            <input type="text" id="inputClave" class="arcade-input" placeholder="EJ: 2BLF" maxlength="4" autocomplete="off" style="text-transform:uppercase; font-size:22px !important; letter-spacing:4px;">
+            <p id="errorUnirseModal" class="arcade-error oculto"></p>
+            <button type="button" id="btnUnirsePartida" class="btn-arcade btn-arcade-verde" style="margin-bottom:0;">▶ ENTRAR</button>
+        </div>
+    </div>
+
+    <!-- MODAL CUENTA / LOGIN / REGISTRO (FASE 1) -->
+    <div id="modalCuenta" class="modal-overlay">
+        <div class="modal-contenido arcade-modal-card">
+            <div class="arcade-ribbon">CUENTA</div>
+            <button type="button" id="btnCerrarCuenta" class="btn-arcade-close">✕</button>
+
+            <div class="arcade-tabs">
+                <button type="button" id="tabInvitado" class="tab-btn activo">Invitado</button>
+                <button type="button" id="tabUsuario" class="tab-btn">Usuario</button>
+                <button type="button" id="tabRegistro" class="tab-btn">Registro</button>
+            </div>
+
+            <div id="formInvitado">
+                <input type="text" id="inputNombre" class="arcade-input" placeholder="Tu Nombre" maxlength="15" autocomplete="off">
+                <p id="errorFlotanteInvitado" class="arcade-error oculto"></p>
+                <button type="button" id="btnGuardarInvitado" class="btn-arcade btn-arcade-verde" style="margin-bottom:0;">LISTO</button>
+            </div>
+
+            <div id="formUsuario" class="oculto">
+                <input type="text" id="inputUsuario" class="arcade-input" placeholder="Usuario">
+                <input type="password" id="inputContrasena" class="arcade-input" placeholder="Contraseña">
+                <p id="errorFlotanteUsuario" class="arcade-error oculto"></p>
+                <button type="button" id="btnLoginUsuario" class="btn-arcade btn-arcade-azul" style="margin-bottom:0;">INICIAR SESIÓN</button>
+            </div>
+
+            <div id="formRegistro" class="oculto">
+                <div class="reg-avatar-picker">
+                    <label for="regAvatarInput" class="reg-avatar-label" style="background:#e6cfa7; color:#4a2c0a; border-color:#b9770e;" title="Subir foto de perfil (opcional)">
+                        <img id="regAvatarPreview" class="perfil-avatar-img oculto" alt="Preview">
+                        <span id="regAvatarPlaceholder">📷 Foto (opcional)</span>
+                    </label>
+                    <input type="file" id="regAvatarInput" accept="image/*" style="display:none;">
+                </div>
+                <input type="text" id="regNombre" class="arcade-input" placeholder="Nombre visible" maxlength="20" autocomplete="off">
+                <input type="text" id="regUsuario" class="arcade-input" placeholder="Usuario (ej: alex12)" maxlength="20" autocomplete="off">
+                <input type="password" id="regContrasena" class="arcade-input" placeholder="Contraseña (mín. 4)">
+                <p id="errorFlotanteRegistro" class="arcade-error oculto"></p>
+                <button type="button" id="btnRegistrarUsuario" class="btn-arcade btn-arcade-naranja" style="margin-bottom:0;">CREAR CUENTA</button>
+            </div>
+        </div>
+    </div>
 
     <!-- MODAL FIN (REDISEÑADO CON ESTILO CELEBRACIÓN) -->
     <div id="modalFinJuego" class="modal-overlay">
@@ -542,7 +573,6 @@
             <div class="ranking-header-modal">
                 <div style="text-align: center;">#</div>
                 <div style="text-align: left;">Jugador</div>
-                <div style="text-align: center;">🏆</div>
                 <div style="text-align: right;">S/.</div>
                 <div style="text-align: center;"></div>
             </div>
