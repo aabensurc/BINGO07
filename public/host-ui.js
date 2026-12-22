@@ -16,6 +16,7 @@ const HostUI = {
     },
 
     init: function () {
+        this.elements.tablero = this.elements.tablero || document.getElementById('grid75');
         this.setupSettingsMenu();
         this.renderizarTableroVacio();
     },
@@ -31,8 +32,9 @@ const HostUI = {
      * Renderiza el tablero vacío al iniciar
      */
     renderizarTableroVacio: function () {
-        const contenedor = this.elements.tablero;
+        const contenedor = this.elements.tablero || document.getElementById('grid75');
         if (!contenedor) return;
+        this.elements.tablero = contenedor;
 
         contenedor.innerHTML = '';
 
@@ -83,8 +85,10 @@ const HostUI = {
 
             // Solo hacemos el auto-scroll si el anfitrión NO está jugando (panel cerrado)
             // Así no le movemos la pantalla cuando quiere marcar su cartón.
-            if (!estaJugando) {
-                if (this.elements.tablero.scrollHeight > this.elements.tablero.clientHeight) {
+            const tableroEl = this.elements.tablero || document.getElementById('grid75');
+            if (tableroEl) {
+                this.elements.tablero = tableroEl;
+                if (!estaJugando && tableroEl.scrollHeight > tableroEl.clientHeight) {
                     celda.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                 }
             }
