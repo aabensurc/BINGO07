@@ -197,4 +197,64 @@
     background-color: #c0392b;
 }
 
+.btn-play-audio-msg.reproduciendo {
+    background-color: #2ecc71;
+}
+
+.chat-grabando-indicator {
+    padding: 4px 10px;
+    font-size: 11px;
+    color: #fab1a0;
+    font-style: italic;
+    background: rgba(0, 0, 0, 0.25);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.chat-grabando-indicator.oculto {
+    display: none;
+}
+
+.banner-conexion {
+    position: fixed;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9999;
+    background: #e67e22;
+    color: #fff;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+}
+
+.banner-conexion.oculto {
+    display: none;
+}
+
+.clave-fila {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.btn-copiar-link {
+    width: auto;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: bold;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.22);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    cursor: pointer;
+}
+
+.btn-copiar-link:hover,
+.btn-copiar-link:focus {
+    background: rgba(255, 255, 255, 0.35);
+}
+
 /* Azul para sistema */

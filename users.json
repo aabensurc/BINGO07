@@ -1,25 +1,25 @@
 [
   {
     "usuario": "alex",
-    "contrasena": "1234",
+    "contrasena": "scrypt:5cfb0948d78a4601b0d840b0bf547b39:014a7d748a91f733bb1dae39c88e2e632444c0075872ad1adca24d5778b6155029bd804c777bdeb453c5de9351d6b31914e76facc5b7c5675cc391d93ecbe680",
     "nombre": "Alex Abensur",
     "playerId": "a_12345"
   },
   {
     "usuario": "maria",
-    "contrasena": "5678",
+    "contrasena": "scrypt:e30f054e45de21c2d59a976ed45f25ad:79df3560e25a46fa44ce1f27bb6681136e7db1c87b9f28b81a1d9dacc66d7ac8be4786f95c984e2f6daee586fadd6b25ad1b36e6c59ec99613ec74f89bb4bb9c",
     "nombre": "María Lopez",
     "playerId": "m_67890"
   },
   {
     "usuario": "juan",
-    "contrasena": "bingo",
+    "contrasena": "scrypt:325f93b3eab14cbb15f9c765fb3e59a7:a509440eb643bf0bb106a921667016bf7fd0d8139ad1430d95446bfb37553099f5dc19d8e2c07af42c1c7c3514636865dc79ae6063ff216412d9a60fabdeaddd",
     "nombre": "Juan Carlos",
     "playerId": "j_00112"
   },
   {
     "usuario": "invitado",
-    "contrasena": "free",
+    "contrasena": "scrypt:ee8cf4ae7da8e8e50f503399ed31def0:aef4e7f641b4d2cb6f8f79806e36d6d19c4f8aa41a68888f3caa11accbd64998ed1498efd60f7740852026d9d8296d5044b74fff90e32aaf89742f42069ee272",
     "nombre": "Mi Invitado Favorito",
     "playerId": "i_00000"
   }

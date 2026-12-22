@@ -16,6 +16,45 @@ app.use(express.static('public'));
 // --- NUEVO: CARGA DE USUARIOS DESDE JSON (Simulando Google Drive) ---
 let USUARIOS_AUTORIZADOS = [];
 const RUTA_USUARIOS = './users.json'; // Ruta al archivo que acabas de crear
+const RUTA_STATS = './stats.json';
+let STATS_USUARIOS = {};
+
+function verifyPassword(password, stored) {
+    if (!stored || typeof password !== 'string') return false;
+    if (stored.startsWith('scrypt:')) {
+        const parts = stored.split(':');
+        if (parts.length !== 3) return false;
+        const [, salt, keyHex] = parts;
+        const keyBuf = Buffer.from(keyHex, 'hex');
+        const derivedBuf = crypto.scryptSync(password, salt, 64);
+        if (keyBuf.length !== derivedBuf.length) return false;
+        return crypto.timingSafeEqual(keyBuf, derivedBuf);
+    }
+    return stored === password;
+}
+
+function cargarStats() {
+    try {
+        if (fs.existsSync(RUTA_STATS)) {
+            STATS_USUARIOS = JSON.parse(fs.readFileSync(RUTA_STATS, 'utf8'));
+        }
+    } catch (e) {
+        console.warn('[STATS] No se pudo cargar stats.json:', e.message);
+        STATS_USUARIOS = {};
+    }
+}
+
+function guardarStats() {
+    try {
+        fs.writeFileSync(RUTA_STATS, JSON.stringify(STATS_USUARIOS, null, 2));
+    } catch (e) {
+        console.warn('[STATS] No se pudo guardar stats.json:', e.message);
+    }
+}
+
+function esUsuarioRegistrado(playerId) {
+    return USUARIOS_AUTORIZADOS.some(u => u.playerId === playerId);
+}
 
 function cargarUsuarios() {
     try {
@@ -31,6 +70,7 @@ function cargarUsuarios() {
     }
 }
 cargarUsuarios(); // Ejecutar la carga al iniciar el servidor
+cargarStats();
 
 // --- LÓGICA DEL JUEGO ---
 
@@ -279,6 +319,11 @@ function terminarJuego(clave) {
     const partida = partidas[clave];
     if (!partida || !partida.ganadoresTemp) return;
 
+    if (partida.cierreTimer) {
+        clearTimeout(partida.cierreTimer);
+        partida.cierreTimer = null;
+    }
+
     // 1. DATOS FINANCIEROS
     const cantidadJugadoresTotal = partida.jugadores.length; // Todos los que están en la sala
     const cantidadGanadores = partida.ganadoresTemp.length;
@@ -321,7 +366,15 @@ function terminarJuego(clave) {
                 esAnfitrion: jugador.esAnfitrion
             });
         }
+
+        if (esUsuarioRegistrado(jugador.playerId)) {
+            STATS_USUARIOS[jugador.playerId] = {
+                victorias: jugador.victorias,
+                saldo: jugador.saldo
+            };
+        }
     });
+    guardarStats();
 
     // 4. PREPARAR DATOS PARA EL CLIENTE
     const numerosSorteados = Array.from(partida.fichasSorteadasSet);
@@ -360,7 +413,7 @@ io.on('connection', (socket) => {
 
         // 1. Buscar el usuario en la lista cargada en memoria
         const usuarioEncontrado = USUARIOS_AUTORIZADOS.find(
-            u => u.usuario === usuario && u.contrasena === contrasena
+            u => u.usuario === usuario && verifyPassword(contrasena, u.contrasena)
         );
 
         // 2. Respuesta al cliente
@@ -388,7 +441,8 @@ io.on('connection', (socket) => {
         const cartillaInicial = datos.cartilla || generarCartilla();
 
         const clave = generarClave();
-        const playerId = generarPlayerId();
+        const playerId = datos.playerId || generarPlayerId();
+        const statsPrevias = esUsuarioRegistrado(playerId) ? (STATS_USUARIOS[playerId] || {}) : {};
 
         partidas[clave] = {
             clave: clave,
@@ -399,7 +453,9 @@ io.on('connection', (socket) => {
             bombo: [],
             fichasSorteadasSet: new Set(),
             fichasHistorial: [],
-            montoApuesta: 0
+            montoApuesta: 0,
+            cierreTimer: null,
+            ultimaActividad: Date.now()
         };
 
         const anfitrion = {
@@ -410,9 +466,10 @@ io.on('connection', (socket) => {
             // USAMOS LA CARTILLA QUE LLEGÓ (FAVORITA) O LA GENERADA
             cartilla: cartillaInicial,
 
-            victorias: 0,
-            saldo: 0.00,
-            estado: 'presente'
+            victorias: statsPrevias.victorias || 0,
+            saldo: statsPrevias.saldo || 0.00,
+            estado: 'presente',
+            ultimoBingoFalsoAt: 0
         };
         partidas[clave].jugadores.push(anfitrion);
 
@@ -424,7 +481,7 @@ io.on('connection', (socket) => {
         enviarMensajeSistema(clave, `${nombreAnfitrion} ha creado la partida. ¡Bienvenido!`, 'evento');
     });
 
-    // -- Evento: Unirse a Partida (MODIFICADO: Permite entrada tardía + Stats) --
+    // -- Evento: Unirse a Partida (MODIFICADO: Permite entrada tardía + Stats + Evita duplicados) --
     socket.on('unirsePartida', (datos) => {
         const { nombre, clave } = datos;
 
@@ -433,7 +490,34 @@ io.on('connection', (socket) => {
             return;
         }
 
-        const playerId = generarPlayerId();
+        const partida = partidas[clave];
+        partida.ultimaActividad = Date.now();
+        const playerId = datos.playerId || generarPlayerId();
+
+        // Evitar duplicados si el mismo playerId ya está en la sala
+        const existente = partida.jugadores.find(j => j.playerId === playerId);
+        if (existente) {
+            existente.id = socket.id;
+            existente.nombre = nombre;
+            existente.estado = 'presente';
+            socket.join(clave);
+            socket.emit('unionExitosa', { clave: clave, playerId: existente.playerId });
+            actualizarLobby(clave);
+            if (partida.juegoIniciado) {
+                socket.emit('partidaIniciada', {
+                    patronTexto: NOMBRES_PATRONES[partida.patronJuego],
+                    cartilla: existente.cartilla,
+                    saldoActual: existente.saldo,
+                    esUnionTardia: true
+                });
+                partida.fichasHistorial.forEach(ficha => {
+                    socket.emit('fichaAnunciada', { ficha: ficha });
+                });
+            }
+            return;
+        }
+
+        const statsPrevias = esUsuarioRegistrado(playerId) ? (STATS_USUARIOS[playerId] || {}) : {};
         const nuevoJugador = {
             id: socket.id,
             playerId: playerId,
@@ -442,11 +526,12 @@ io.on('connection', (socket) => {
             cartilla: generarCartilla(),
 
             // ¡IMPORTANTE: INICIALIZAR ESTADÍSTICAS!
-            victorias: 0,
-            saldo: 0.00,
-            estado: 'presente'
+            victorias: statsPrevias.victorias || 0,
+            saldo: statsPrevias.saldo || 0.00,
+            estado: 'presente',
+            ultimoBingoFalsoAt: 0
         };
-        partidas[clave].jugadores.push(nuevoJugador);
+        partida.jugadores.push(nuevoJugador);
 
         socket.join(clave);
 
@@ -455,17 +540,17 @@ io.on('connection', (socket) => {
         console.log(`Jugador ${nombre} (${socket.id}) se unió a la partida ${clave}`);
         enviarMensajeSistema(clave, `${nombre} se unió a la sala.`, 'evento');
 
-        if (partidas[clave].juegoIniciado) {
+        if (partida.juegoIniciado) {
             console.log(`Jugador ${nombre} entró tarde. Sincronizando...`);
 
             socket.emit('partidaIniciada', {
-                patronTexto: NOMBRES_PATRONES[partidas[clave].patronJuego],
+                patronTexto: NOMBRES_PATRONES[partida.patronJuego],
                 cartilla: nuevoJugador.cartilla,
                 saldoActual: nuevoJugador.saldo, // Enviamos su saldo
                 esUnionTardia: true
             });
 
-            partidas[clave].fichasHistorial.forEach(ficha => {
+            partida.fichasHistorial.forEach(ficha => {
                 socket.emit('fichaAnunciada', { ficha: ficha });
             });
         }
@@ -677,6 +762,14 @@ io.on('connection', (socket) => {
         // 2. Validaciones básicas
         if (!jugador || !partida.juegoIniciado) return socket.emit('bingoFalso');
 
+        // Anti-spam: cooldown de 6 segundos tras un Bingo Falso
+        const ahora = Date.now();
+        if (jugador.ultimoBingoFalsoAt && (ahora - jugador.ultimoBingoFalsoAt) < 6000) {
+            const restantes = Math.ceil((6000 - (ahora - jugador.ultimoBingoFalsoAt)) / 1000);
+            socket.emit('bingoCooldown', { segundos: restantes });
+            return;
+        }
+
         // Evitar que el mismo jugador cante dos veces
         if (partida.ganadoresTemp && partida.ganadoresTemp.find(g => g.id === jugador.id)) {
             return; // Ya estás en la lista, tranquilo.
@@ -705,7 +798,8 @@ io.on('connection', (socket) => {
                 });
 
                 // Iniciamos el Temporizador del Servidor (10 seg)
-                setTimeout(() => {
+                if (partida.cierreTimer) clearTimeout(partida.cierreTimer);
+                partida.cierreTimer = setTimeout(() => {
                     terminarJuego(clave); // Función que definiremos abajo
                 }, 10000);
             }
@@ -726,6 +820,7 @@ io.on('connection', (socket) => {
             });
 
         } else {
+            jugador.ultimoBingoFalsoAt = Date.now();
             socket.emit('bingoFalso');
             enviarMensajeSistema(clave, `Bingo Falso de ${jugador.nombre}.`, 'alerta');
         }
@@ -744,6 +839,10 @@ io.on('connection', (socket) => {
 
                 // Si es anfitrión, cerramos la sala (igual que antes)
                 if (jugador.esAnfitrion) {
+                    if (partida.cierreTimer) {
+                        clearTimeout(partida.cierreTimer);
+                        partida.cierreTimer = null;
+                    }
                     enviarMensajeSistema(clave, `¡El anfitrión (${jugador.nombre}) ha cerrado la sala!`, 'alerta');
                     io.to(clave).emit('errorJuego', 'El anfitrión ha cerrado la sala.');
                     delete partidas[clave];
@@ -773,8 +872,17 @@ io.on('connection', (socket) => {
         if (clave) {
             console.log(`Anfitrión reinicia sala ${clave} al lobby.`);
 
-            // 2. Asegurar que el estado de juego sea falso
-            if (partidas[clave]) partidas[clave].juegoIniciado = false;
+            // 2. Asegurar que el estado de juego sea falso y cancelar cierres pendientes
+            if (partidas[clave]) {
+                if (partidas[clave].cierreTimer) {
+                    clearTimeout(partidas[clave].cierreTimer);
+                    partidas[clave].cierreTimer = null;
+                }
+                partidas[clave].juegoIniciado = false;
+                partidas[clave].cierreEnCurso = false;
+                partidas[clave].ganadoresTemp = null;
+                partidas[clave].ultimaActividad = Date.now();
+            }
 
             // 3. Ordenar a TODOS (incluido host) volver al lobby
             io.to(clave).emit('reiniciarLobby');
@@ -827,16 +935,26 @@ io.on('connection', (socket) => {
 
     // -- Evento: Audio de Usuario (Chat de Voz) --
     socket.on('sendAudio', (datos) => {
-        const { audioData, clave, nombre } = datos;
+        const { audioData, clave, nombre, duracion } = datos;
 
         // Simplemente retransmitimos a la sala.
         // No guardamos en disco (memoria efímera de Socket.io).
         if (partidas[clave]) {
+            partidas[clave].ultimaActividad = Date.now();
             io.to(clave).emit('systemLog', {
                 audioData: audioData,
+                duracion: duracion || null,
                 type: 'audio',
                 nombre: nombre
             });
+        }
+    });
+
+    // -- Evento: Indicador de "grabando audio..." --
+    socket.on('grabandoAudio', (datos) => {
+        const { clave, nombre, grabando } = datos || {};
+        if (partidas[clave]) {
+            socket.to(clave).emit('estadoGrabacion', { nombre, grabando: !!grabando });
         }
     });
 
@@ -886,6 +1004,21 @@ io.on('connection', (socket) => {
     });
 
 });
+
+// Limpieza automática de salas inactivas (todos ausentes por más de 30 min)
+setInterval(() => {
+    const ahora = Date.now();
+    for (const clave in partidas) {
+        const p = partidas[clave];
+        const todosAusentes = p.jugadores.length === 0 || p.jugadores.every(j => j.estado === 'ausente');
+        const inactivaMs = ahora - (p.ultimaActividad || ahora);
+        if (todosAusentes && inactivaMs > 30 * 60 * 1000) {
+            if (p.cierreTimer) clearTimeout(p.cierreTimer);
+            delete partidas[clave];
+            console.log(`[CLEANUP] Sala inactiva ${clave} eliminada automáticamente.`);
+        }
+    }
+}, 5 * 60 * 1000);
 
 
 

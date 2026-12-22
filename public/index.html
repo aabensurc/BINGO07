@@ -22,6 +22,8 @@
 
 <body class="fondo-juego">
 
+    <div id="bannerConexion" class="banner-conexion oculto">⏳ Reconectando con el servidor...</div>
+
     <div class="app-container">
 
         <!-- PANTALLA 1: BIENVENIDA -->
@@ -110,7 +112,10 @@
 
             <div class="caja-clave">
                 <p>CÓDIGO DE PARTIDA</p>
-                <strong id="lobbyClave" class="clave-gigante">---</strong>
+                <div class="clave-fila">
+                    <strong id="lobbyClave" class="clave-gigante">---</strong>
+                    <button type="button" id="btnCopiarInvitacion" class="btn-copiar-link" title="Copiar enlace de invitación">📋 Copiar Link</button>
+                </div>
             </div>
 
             <div id="lobby-vista-anfitrion"
@@ -202,6 +207,7 @@
 
             <div class="chat-contenedor">
                 <div id="chatLogLobby" class="chat-log" style="height: 200px;"></div>
+                <div class="chat-grabando-indicator oculto"></div>
                 <div class="chat-input-area">
                     <input type="text" id="chatInputLobby" placeholder="Escribe un mensaje...">
                     <button id="btnMicLobby" class="btn-mic" title="Audio">
@@ -320,6 +326,7 @@
                         style="margin: 10px 0; font-size:16px; padding:10px;">¡CANTAR BINGO!</button>
                     <div class="chat-contenedor">
                         <div id="chatLogHost" class="chat-log" style="height: 200px;"></div>
+                        <div class="chat-grabando-indicator oculto"></div>
                         <div class="chat-input-area">
                             <input type="text" id="chatInputHost" placeholder="Escribe un mensaje...">
                             <button id="btnMicHost" class="btn-mic" title="Audio">
@@ -422,6 +429,7 @@
             <button id="btnCantarBingo" class="btn-bingo-3d">¡CANTAR BINGO!</button>
             <div class="chat-contenedor">
                 <div id="chatLogJugador" class="chat-log" style="height: 200px;"></div>
+                <div class="chat-grabando-indicator oculto"></div>
                 <div class="chat-input-area">
                     <input type="text" id="chatInputJugador" placeholder="Escribe un mensaje...">
                     <button id="btnMicJugador" class="btn-mic" title="Audio">

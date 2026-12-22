@@ -80,13 +80,17 @@ function decodeAudioBufferCompat(ctx, arrayBuffer) {
     });
 }
 
-function finishQueueItem() {
+function finishQueueItem(playBtn) {
+    if (playBtn) {
+        playBtn.classList.remove('reproduciendo');
+        playBtn.textContent = '▶';
+    }
     isPlayingQueue = false;
     currentAudioPlaying = null;
     processAudioQueue();
 }
 
-function playViaSharedAudioEl(dataUrl, srcHeader, onDone) {
+function playViaSharedAudioEl(dataUrl, onDone) {
     const el = getSharedAudioEl();
     currentAudioPlaying = el;
 
@@ -105,7 +109,16 @@ function playViaSharedAudioEl(dataUrl, srcHeader, onDone) {
     });
 }
 
-async function playAudioItem(dataUrl, srcHeader, onDone) {
+async function playAudioItem(dataUrl, playBtn, onDone) {
+    // Evitar cruce con la voz TTS de fichas
+    if (typeof synth !== 'undefined' && synth && synth.speaking) {
+        try { synth.cancel(); } catch (e) {}
+    }
+    if (playBtn) {
+        playBtn.classList.add('reproduciendo');
+        playBtn.textContent = '🔊';
+    }
+
     // 1. Intentar primero vía Web Audio API (AudioContext) - funciona sin bloqueo de autoplay en iOS
     if (typeof SoundFX !== 'undefined') {
         try {
@@ -153,7 +166,7 @@ async function playAudioItem(dataUrl, srcHeader, onDone) {
     }
 
     // 2. Fallback: único elemento <audio playsinline> reutilizable
-    playViaSharedAudioEl(dataUrl, srcHeader, onDone);
+    playViaSharedAudioEl(dataUrl, onDone);
 }
 
 function processAudioQueue() {
@@ -162,11 +175,11 @@ function processAudioQueue() {
     isPlayingQueue = true;
     const item = audioQueue.shift();
     const dataUrl = typeof item === 'string' ? item : item.audioData;
-    const srcHeader = (dataUrl || '').slice(0, 45);
+    const playBtn = typeof item === 'object' ? item.playBtn : null;
 
     console.log("Reproduciendo audio de cola...");
 
-    playAudioItem(dataUrl, srcHeader, finishQueueItem);
+    playAudioItem(dataUrl, playBtn, () => finishQueueItem(playBtn));
 }
 
 // NUEVA VARIABLE DE ESTADO GLOBAL PARA EL NOMBRE AUTENTICADO
@@ -307,9 +320,10 @@ function mostrarMensajeChat(logElement, data) {
     } else if (data.type === 'evento') {
         html += `<span class="msg-evento">${data.msg}</span>`;
     } else if (data.type === 'audio') {
+        const durTexto = data.duracion ? ` (0:${String(data.duracion).padStart(2, '0')})` : '';
         // Indicador visual + botón ▶ para reproducir manualmente o volver a escuchar
         html += `<span class="msg-usuario" style="color:#e74c3c; display:inline-flex; align-items:center; gap:6px;">
-                    🎤 Audio de ${data.nombre}
+                    🎤 Audio de ${data.nombre}${durTexto}
                     <button type="button" class="btn-play-audio-msg" title="Reproducir audio">▶</button>
                  </span>`;
 
@@ -330,13 +344,16 @@ function mostrarMensajeChat(logElement, data) {
         if (playBtn) {
             playBtn.addEventListener('click', () => {
                 unlockAudioForIOS();
-                playAudioItem(data.audioData, data.audioData.slice(0, 45), () => {});
+                playAudioItem(data.audioData, playBtn, () => {
+                    playBtn.classList.remove('reproduciendo');
+                    playBtn.textContent = '▶';
+                });
             });
         }
 
         // --- LÓGICA DE AUTO-PLAY CON COLA ---
         if (autoPlayAudio && data.nombre !== miNombre) {
-            audioQueue.push({ audioData: data.audioData });
+            audioQueue.push({ audioData: data.audioData, playBtn });
             processAudioQueue();
         }
     }
@@ -478,7 +495,7 @@ if (synth.onvoiceschanged !== undefined) synth.onvoiceschanged = cargarVoz;
 function hablar(texto) {
     // CAMBIO: Quitamos "!vozSeleccionada" del bloqueo.
     // Ahora permitimos que hable aunque no haya encontrado una voz específica.
-    if (vozMuteada || !synth) return;
+    if (vozMuteada || !synth || isPlayingQueue) return;
 
     synth.cancel();
     const anuncio = new SpeechSynthesisUtterance(texto);
@@ -597,9 +614,15 @@ btnCrearPartida.addEventListener('click', () => {
         }
     }
 
-    // 3. Emitir con la cartilla (si existe)
+    // 3. Emitir con la cartilla (si existe) y playerId persistente
+    let playerId = localStorage.getItem(PLAYER_ID_KEY);
+    if (!playerId) {
+        playerId = Date.now().toString(36) + Math.random().toString(36).substring(2, 5);
+        localStorage.setItem(PLAYER_ID_KEY, playerId);
+    }
     socket.emit('crearPartida', {
         nombre: miNombre,
+        playerId: playerId,
         cartilla: cartillaParaEnviar // Si es null, el server genera uno random
     });
 });
@@ -799,6 +822,7 @@ function setupAudioRecording(btnElement, getClave) {
     let audioChunks = [];
     let isRecording = false;
     let maxTimeTimeout;
+    let recordStartTime = 0;
 
     btnElement.addEventListener('click', async () => {
         // Toggle Grabación
@@ -842,6 +866,11 @@ function setupAudioRecording(btnElement, getClave) {
                 mediaRecorder.onstop = () => {
                     // Detener tracks
                     stream.getTracks().forEach(track => track.stop());
+                    const claveGrab = getClave();
+                    if (claveGrab && claveGrab !== '---') {
+                        socket.emit('grabandoAudio', { clave: claveGrab, nombre: miNombre, grabando: false });
+                    }
+                    const duracionSeg = Math.max(1, Math.round((Date.now() - recordStartTime) / 1000));
 
                     // Usar el mimeType real del grabador (evita etiquetar MP4 como audio/webm en iOS)
                     const actualMimeType = mediaRecorder.mimeType || preferredMimeType || 'audio/mp4';
@@ -855,6 +884,7 @@ function setupAudioRecording(btnElement, getClave) {
                         if (clave && clave !== '---') {
                             socket.emit('sendAudio', {
                                 audioData: base64Audio,
+                                duracion: duracionSeg,
                                 clave: clave,
                                 nombre: miNombre
                             });
@@ -873,9 +903,14 @@ function setupAudioRecording(btnElement, getClave) {
                 };
 
                 // Iniciar
+                recordStartTime = Date.now();
                 mediaRecorder.start();
                 isRecording = true;
                 btnElement.classList.add('recording');
+                const claveInicio = getClave();
+                if (claveInicio && claveInicio !== '---') {
+                    socket.emit('grabandoAudio', { clave: claveInicio, nombre: miNombre, grabando: true });
+                }
 
                 // Límite de 10 segundos
                 maxTimeTimeout = setTimeout(() => {
@@ -1320,7 +1355,18 @@ function limpiarJuegoLocal(borrarMemoria = true) {
 // =========================================================
 
 // client.js - CONEXIÓN INICIAL Y RECONEXIÓN
+const bannerConexion = document.getElementById('bannerConexion');
+
+socket.on('disconnect', () => {
+    if (bannerConexion) bannerConexion.classList.remove('oculto');
+});
+
+socket.on('connect_error', () => {
+    if (bannerConexion) bannerConexion.classList.remove('oculto');
+});
+
 socket.on('connect', () => {
+    if (bannerConexion) bannerConexion.classList.add('oculto');
     // 1. SIEMPRE mostrar la pantalla de inicio lista para usar (Sin bloqueo)
     if (formInvitado) formInvitado.classList.remove('oculto');
     if (tabsContainer) tabsContainer.classList.remove('oculto');
@@ -1646,6 +1692,21 @@ socket.on('bingoFalso', () => {
                 btn.disabled = false;
                 btn.textContent = '¡CANTAR BINGO!';
             }, 1000);
+        }
+    });
+});
+
+socket.on('bingoCooldown', (datos) => {
+    const segs = (datos && datos.segundos) ? datos.segundos : 5;
+    const botones = [btnCantarBingo, btnCantarBingoHost];
+    botones.forEach(btn => {
+        if (btn) {
+            btn.disabled = true;
+            btn.textContent = `ESPERA ${segs}s`;
+            setTimeout(() => {
+                btn.disabled = false;
+                btn.textContent = '¡CANTAR BINGO!';
+            }, segs * 1000);
         }
     });
 });
@@ -2095,3 +2156,51 @@ window.actualizarModalGestion = function(jugadores) {
         listaGestionJugadores.appendChild(div);
     });
 };
+
+// --- ENLACE DE INVITACIÓN DIRECTA (?sala=XXXX) Y COPIAR LINK ---
+(function initInviteLinks() {
+    const params = new URLSearchParams(window.location.search);
+    const salaParam = params.get('sala');
+    if (salaParam && inputClave) {
+        const clean = salaParam.trim().toUpperCase().slice(0, 4);
+        if (clean.length === 4) {
+            inputClave.value = clean;
+        }
+    }
+
+    const btnCopiar = document.getElementById('btnCopiarInvitacion');
+    if (btnCopiar) {
+        btnCopiar.addEventListener('click', async () => {
+            const clave = lobbyClave ? lobbyClave.textContent.trim() : '';
+            if (!clave || clave === '---') return;
+            const url = `${window.location.origin}/?sala=${encodeURIComponent(clave)}`;
+            try {
+                await navigator.clipboard.writeText(url);
+                btnCopiar.textContent = '✅ Copiado';
+                setTimeout(() => { btnCopiar.textContent = '📋 Copiar Link'; }, 2000);
+            } catch (e) {
+                prompt('Copia este enlace de invitación:', url);
+            }
+        });
+    }
+})();
+
+// --- INDICADOR DE "GRABANDO AUDIO..." EN CHAT ---
+let grabandoTimer = null;
+socket.on('estadoGrabacion', (datos) => {
+    const indicadores = document.querySelectorAll('.chat-grabando-indicator');
+    indicadores.forEach(el => {
+        if (datos && datos.grabando && datos.nombre) {
+            el.textContent = `🎤 ${datos.nombre} está grabando un audio...`;
+            el.classList.remove('oculto');
+        } else {
+            el.classList.add('oculto');
+        }
+    });
+    if (grabandoTimer) clearTimeout(grabandoTimer);
+    if (datos && datos.grabando) {
+        grabandoTimer = setTimeout(() => {
+            document.querySelectorAll('.chat-grabando-indicator').forEach(el => el.classList.add('oculto'));
+        }, 12000);
+    }
+});

@@ -3,3 +3,4 @@ android-app/
 .env
 .DS_Store
 Thumbs.db
+stats.json
