@@ -1438,36 +1438,90 @@
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 
-/* Cartilla BINGO estilo Pergamino y Dorado */
-#cartillaJugador .cartilla-grid-moderna,
-#cartillaHostContainer .cartilla-grid-moderna,
-.cartilla-moderna {
-    background: linear-gradient(180deg, #fffaf0 0%, #f5e6c8 100%) !important;
-    border: 4px solid #d4943a !important;
+/* --- CARTILLA BINGO ESTILO PERGAMINO Y MOSTAZA (Anfitrión y Jugador) --- */
+.contenedor-cartilla-3d {
+    background: linear-gradient(180deg, #fff6e3 0%, #f5e2bc 100%) !important;
+    border: 4px solid #d99b38 !important;
     border-radius: 18px !important;
-    box-shadow: 0 6px 0 #9c6419, 0 12px 24px rgba(0, 0, 0, 0.32) !important;
-    padding: 8px !important;
+    padding: 10px !important;
+    box-shadow: 0 6px 0 #9c6419, 0 14px 26px rgba(0, 0, 0, 0.34), inset 0 2px 0 rgba(255, 255, 255, 0.65) !important;
+    max-width: 430px !important;
+    margin: 0 auto 12px !important;
 }
 
-.celda-3d {
-    background: linear-gradient(180deg, #ffffff 0%, #f3ece0 100%) !important;
-    color: #3a230a !important;
-    border: 1.5px solid #dfcaa4 !important;
-    box-shadow: 0 3px 0 #c9b288 !important;
-    border-radius: 10px !important;
+.contenedor-cartilla-3d .cartilla-grid {
+    gap: 7px !important;
 }
 
-.celda-3d.marcada {
-    background: linear-gradient(180deg, #e8fff0 0%, #b8f5cf 100%) !important;
-    color: #145a32 !important;
-    border: 2.5px solid #27ae60 !important;
-    box-shadow: 0 0 10px rgba(46, 204, 113, 0.65), inset 0 0 0 2px rgba(46, 204, 113, 0.45) !important;
+/* Cabeceras B-I-N-G-O glossy 3D con brillo en esquina superior izquierda */
+.contenedor-cartilla-3d .header-letra {
+    position: relative;
+    overflow: hidden;
+    height: 44px !important;
+    border-radius: 11px !important;
+    color: #fff !important;
+    font-size: 24px !important;
+    font-weight: 700 !important;
+    text-shadow: 0 2px 2px rgba(0, 0, 0, 0.32);
+    border: 1.5px solid rgba(0, 0, 0, 0.18) !important;
+}
+
+.contenedor-cartilla-3d .header-letra::before {
+    content: '';
+    position: absolute;
+    width: 14px;
+    height: 7px;
+    top: 5px;
+    left: 6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.62);
+    transform: rotate(-22deg);
+    pointer-events: none;
+}
+
+.contenedor-cartilla-3d .header-letra.bg-b {
+    background: linear-gradient(180deg, #ff8f85 0%, #e75a4d 100%) !important;
+    box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.55), 0 4px 0 #a93226 !important;
+}
+.contenedor-cartilla-3d .header-letra.bg-i {
+    background: linear-gradient(180deg, #ffc08a 0%, #ee8744 100%) !important;
+    box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.55), 0 4px 0 #b5541a !important;
+}
+.contenedor-cartilla-3d .header-letra.bg-n {
+    background: linear-gradient(180deg, #ffe680 0%, #f1b62e 100%) !important;
+    box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.55), 0 4px 0 #b47d0d !important;
+}
+.contenedor-cartilla-3d .header-letra.bg-g {
+    background: linear-gradient(180deg, #7ef0b2 0%, #2fc076 100%) !important;
+    box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.55), 0 4px 0 #1b824d !important;
+}
+.contenedor-cartilla-3d .header-letra.bg-o {
+    background: linear-gradient(180deg, #7fc8ff 0%, #3a96de 100%) !important;
+    box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.55), 0 4px 0 #1e6299 !important;
+}
+
+/* Casillas crema claro con relieve inferior */
+.contenedor-cartilla-3d .celda-3d {
+    background: linear-gradient(180deg, #fffdf8 0%, #f6ecda 100%) !important;
+    color: #4a2c0a !important;
+    border: 1.5px solid #e0cba6 !important;
+    box-shadow: 0 3px 0 #cbb186, inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+    border-radius: 11px !important;
+    font-weight: 700 !important;
+}
+
+/* Casilla marcada: amarillo mostaza dorado (sin círculos verdes) */
+.contenedor-cartilla-3d .celda-3d.marcada {
+    background: linear-gradient(180deg, #ffe280 0%, #f2b636 100%) !important;
+    color: #4a2c0a !important;
+    border: 2px solid #b9770e !important;
+    box-shadow: 0 3px 0 #8a5607, inset 0 2px 2px rgba(255, 255, 255, 0.55) !important;
 }
 
 .celda-3d.llamada {
     animation: bolaPopIn 0.5s ease;
-    border-color: #f39c12 !important;
-    box-shadow: 0 0 16px rgba(241, 196, 15, 0.9) !important;
+    border-color: #e67e22 !important;
+    box-shadow: 0 0 16px rgba(241, 196, 15, 0.95) !important;
 }
 
 /* Botón ¡CANTAR BINGO! Naranja-Dorado 3D con 3 diamantes a cada lado */
