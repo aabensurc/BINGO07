@@ -1,7 +1,13 @@
 /* --- FASE 1: TEMA ARCADE CASUAL (Crema, Dorado, Esmeralda y Botones 3D) --- */
 
 .pantalla-login-moderna {
-    background: radial-gradient(circle at 50% 35%, #2ecc71 0%, #16a085 55%, #0e6655 100%) !important;
+    background:
+        repeating-conic-gradient(
+            from -6deg at 50% 22%,
+            rgba(255, 255, 255, 0.055) 0deg 10deg,
+            rgba(0, 0, 0, 0) 10deg 22.5deg
+        ),
+        radial-gradient(circle at 50% 28%, #2ecf8d 0%, #169870 46%, #0b5d47 100%) !important;
     min-height: 100dvh;
     overflow-y: auto;
     padding: 20px 18px !important;
@@ -16,38 +22,90 @@
     z-index: 0;
 }
 
+/* Bolillas decorativas 3D estilo mockup (doble aro + brillo + inclinadas por lado) */
 .arcade-ball {
     position: absolute;
-    width: 44px;
-    height: 44px;
+    width: 48px;
+    height: 48px;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-weight: 900;
+    font-family: 'Fredoka', 'Arial Rounded MT Bold', Arial, sans-serif;
+    font-weight: 700;
     font-size: 14px;
     color: #2d3436;
-    border: 3px solid rgba(255, 255, 255, 0.85);
-    box-shadow: inset -4px -5px 8px rgba(0, 0, 0, 0.25), 0 6px 14px rgba(0, 0, 0, 0.25);
-    opacity: 0.78;
+    border: 0.75px solid rgba(0, 0, 0, 0.25);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28), inset 0 3px 6px rgba(255, 255, 255, 0.45), inset 0 -5px 8px rgba(0, 0, 0, 0.28);
+    opacity: 0.92;
 }
 
+/* Centro blanco con fino aro interior */
 .arcade-ball::after {
     content: '';
     position: absolute;
-    width: 26px;
-    height: 26px;
+    inset: 9px;
     border-radius: 50%;
-    background: #fff;
+    background: radial-gradient(circle at 38% 32%, #ffffff 0%, #f5efe3 82%, #e6d7be 100%);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85), inset 0 1px 2px rgba(0, 0, 0, 0.14);
     z-index: -1;
 }
 
-.arcade-ball.b1 { top: 13%; left: -10px; background: #9b59b6; transform: rotate(-15deg); }
-.arcade-ball.b2 { top: 11%; right: -8px; background: #3498db; transform: rotate(15deg); }
-.arcade-ball.b3 { top: 31%; left: 10px; background: #e67e22; width: 38px; height: 38px; font-size: 12px; }
-.arcade-ball.b4 { top: 28%; right: 8px; background: #27ae60; width: 40px; height: 40px; font-size: 13px; }
-.arcade-ball.b5 { bottom: 16%; left: -8px; background: #f1c40f; }
-.arcade-ball.b6 { bottom: 12%; right: -10px; background: #e74c3c; }
+/* Brillo especular tipo vidrio en la esquina superior */
+.arcade-ball::before {
+    content: '';
+    position: absolute;
+    width: 18px;
+    height: 6px;
+    top: 5px;
+    left: 7px;
+    border-radius: 50%;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.9) 55%, rgba(255, 255, 255, 0) 100%);
+    transform: rotate(-34deg);
+    z-index: 2;
+}
+
+/* Izquierda inclinadas a la izquierda; derecha inclinadas a la derecha */
+.arcade-ball.b1 {
+    top: 13%; left: -10px;
+    background: linear-gradient(180deg, #c39bd3 0%, #8e44ad 55%, #4a235a 100%);
+    color: #4a235a;
+    transform: rotate(-18deg);
+}
+.arcade-ball.b2 {
+    top: 11%; right: -8px;
+    background: linear-gradient(180deg, #7fb3d5 0%, #2980b9 55%, #154360 100%);
+    color: #154360;
+    transform: rotate(18deg);
+}
+.arcade-ball.b3 {
+    top: 31%; left: 10px;
+    width: 42px; height: 42px; font-size: 12px;
+    background: linear-gradient(180deg, #f8c471 0%, #e67e22 55%, #935116 100%);
+    color: #6e2c00;
+    transform: rotate(-14deg);
+}
+.arcade-ball.b3::after { inset: 8px; }
+.arcade-ball.b4 {
+    top: 28%; right: 8px;
+    width: 44px; height: 44px; font-size: 13px;
+    background: linear-gradient(180deg, #7dcea0 0%, #27ae60 55%, #145a32 100%);
+    color: #145a32;
+    transform: rotate(16deg);
+}
+.arcade-ball.b4::after { inset: 8px; }
+.arcade-ball.b5 {
+    bottom: 16%; left: -8px;
+    background: linear-gradient(180deg, #f9e79f 0%, #f1c40f 55%, #9a7d0a 100%);
+    color: #7d6608;
+    transform: rotate(-16deg);
+}
+.arcade-ball.b6 {
+    bottom: 12%; right: -10px;
+    background: linear-gradient(180deg, #f1948a 0%, #e74c3c 55%, #78281f 100%);
+    color: #78281f;
+    transform: rotate(16deg);
+}
 
 .arcade-home-content {
     position: relative;
@@ -499,7 +557,13 @@
 
 /* --- FASE 2: LOBBY ARCADE Y CHAT EXPANDIBLE --- */
 .pantalla-lobby-moderna {
-    background: radial-gradient(circle at 50% 30%, #2ecc71 0%, #16a085 58%, #0e6655 100%) !important;
+    background:
+        repeating-conic-gradient(
+            from -6deg at 50% 24%,
+            rgba(255, 255, 255, 0.05) 0deg 10deg,
+            rgba(0, 0, 0, 0) 10deg 22.5deg
+        ),
+        radial-gradient(circle at 50% 30%, #2ecf8d 0%, #169870 48%, #0b5d47 100%) !important;
     min-height: 100dvh;
     padding: 26px 14px 18px !important;
     position: relative;
@@ -848,7 +912,13 @@
 /* --- FASE 3: PANTALLAS DE JUEGO (JUGADOR + ANFITRIÓN) Y MODALES ARCADE --- */
 #pantalla-juego-anfitrion,
 #pantalla-juego-jugador {
-    background: radial-gradient(circle at 50% 25%, #2ecc71 0%, #16a085 55%, #0e6655 100%) !important;
+    background:
+        repeating-conic-gradient(
+            from -6deg at 50% 22%,
+            rgba(255, 255, 255, 0.05) 0deg 10deg,
+            rgba(0, 0, 0, 0) 10deg 22.5deg
+        ),
+        radial-gradient(circle at 50% 26%, #2ecf8d 0%, #169870 48%, #0b5d47 100%) !important;
     min-height: 100dvh;
     padding: 8px 10px 18px !important;
 }
@@ -1376,9 +1446,11 @@
     box-shadow: 0 0 16px rgba(241, 196, 15, 0.9) !important;
 }
 
-/* Botón ¡CANTAR BINGO! Naranja-Dorado 3D */
+/* Botón ¡CANTAR BINGO! Naranja-Dorado 3D con diamantes en los costados */
 #btnCantarBingo.btn-bingo-3d,
 #btnCantarBingoHost.btn-bingo-3d {
+    position: relative;
+    overflow: visible !important;
     background: linear-gradient(180deg, #ffd460 0%, #f39c12 60%, #e67e22 100%) !important;
     color: #fff !important;
     border: 3px solid #b95e0d !important;
@@ -1387,6 +1459,32 @@
     text-shadow: 0 2px 2px rgba(120, 50, 0, 0.6);
     font-weight: 900 !important;
     letter-spacing: 0.8px;
+}
+
+#btnCantarBingo.btn-bingo-3d::before,
+#btnCantarBingoHost.btn-bingo-3d::before,
+#btnCantarBingo.btn-bingo-3d::after,
+#btnCantarBingoHost.btn-bingo-3d::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 18px;
+    height: 18px;
+    background: linear-gradient(135deg, #fffef0 0%, #ffe066 100%);
+    clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+    filter: drop-shadow(0 0 6px rgba(255, 232, 125, 0.95));
+    pointer-events: none;
+    transform: translateY(-50%);
+}
+
+#btnCantarBingo.btn-bingo-3d::before,
+#btnCantarBingoHost.btn-bingo-3d::before {
+    left: -10px;
+}
+
+#btnCantarBingo.btn-bingo-3d::after,
+#btnCantarBingoHost.btn-bingo-3d::after {
+    right: -10px;
 }
 
 /* Modales existentes con acabado Crema + Dorado */
