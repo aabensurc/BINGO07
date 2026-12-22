@@ -923,20 +923,28 @@
     padding: 10px 0 6px;
 }
 
-/* Halo radial dorado: sutil en reposo, intenso al caer la bolilla */
+/* Halo radial dorado + rayos tipo sol (sunburst) detrás de la bolilla central */
 .spotlight-stage::before {
     content: '';
     position: absolute;
     left: 50%;
-    top: 56%;
+    top: 50%;
     transform: translate(-50%, -50%);
-    width: 195px;
-    height: 195px;
+    width: 210px;
+    height: 210px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(255, 246, 178, 0.88) 0%, rgba(255, 215, 90, 0.45) 38%, rgba(255, 210, 80, 0) 72%);
+    background:
+        radial-gradient(circle, rgba(255, 248, 190, 0.92) 0%, rgba(255, 218, 95, 0.48) 34%, rgba(255, 210, 80, 0) 70%),
+        repeating-conic-gradient(
+            from 0deg,
+            rgba(255, 246, 175, 0.34) 0deg 8deg,
+            rgba(255, 246, 175, 0) 8deg 22.5deg
+        );
+    -webkit-mask-image: radial-gradient(circle, #000 32%, rgba(0, 0, 0, 0.55) 62%, transparent 82%);
+    mask-image: radial-gradient(circle, #000 32%, rgba(0, 0, 0, 0.55) 62%, transparent 82%);
     pointer-events: none;
     z-index: 1;
-    opacity: 0.35;
+    opacity: 0.45;
 }
 
 .spotlight-stage.is-drawing::before {
@@ -944,10 +952,10 @@
 }
 
 @keyframes auraFlash {
-    0% { opacity: 0.25; transform: translate(-50%, -50%) scale(0.8); }
-    20% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
-    65% { opacity: 0.9; transform: translate(-50%, -50%) scale(1.04); }
-    100% { opacity: 0.35; transform: translate(-50%, -50%) scale(1); }
+    0% { opacity: 0.3; transform: translate(-50%, -50%) scale(0.82) rotate(0deg); }
+    22% { opacity: 1; transform: translate(-50%, -50%) scale(1.12) rotate(12deg); }
+    65% { opacity: 0.9; transform: translate(-50%, -50%) scale(1.05) rotate(26deg); }
+    100% { opacity: 0.45; transform: translate(-50%, -50%) scale(1) rotate(36deg); }
 }
 
 /* Rayo de luz: se enciende SOLO al sortear, pasa SOBRE la cabecera, enfocado a ACTUAL */
@@ -993,13 +1001,13 @@
     filter: drop-shadow(0 0 8px rgba(255, 240, 140, 1));
 }
 
-/* Diamantes simétricos alrededor de la bolilla ACTUAL centrada */
-.sparkle-star.s1 { top: 14px; left: calc(50% - 62px); width: 15px; height: 15px; }
-.sparkle-star.s2 { top: 12px; left: calc(50% + 48px); width: 18px; height: 18px; }
-.sparkle-star.s3 { top: 52%; left: calc(50% + 56px); width: 14px; height: 14px; }
-.sparkle-star.s4 { bottom: 6px; left: calc(50% + 36px); width: 16px; height: 16px; }
-.sparkle-star.s5 { bottom: 8px; left: calc(50% - 52px); width: 13px; height: 13px; }
-.sparkle-star.s6 { top: 48%; left: calc(50% - 70px); width: 13px; height: 13px; }
+/* Diamantes pegados al contorno circular de la bolilla ACTUAL */
+.sparkle-star.s1 { top: calc(50% - 62px); left: calc(50% - 48px); width: 14px; height: 14px; }
+.sparkle-star.s2 { top: calc(50% - 60px); left: calc(50% + 36px); width: 17px; height: 17px; }
+.sparkle-star.s3 { top: calc(50% - 4px); left: calc(50% + 56px); width: 13px; height: 13px; }
+.sparkle-star.s4 { top: calc(50% + 40px); left: calc(50% + 38px); width: 15px; height: 15px; }
+.sparkle-star.s5 { top: calc(50% + 44px); left: calc(50% - 46px); width: 12px; height: 12px; }
+.sparkle-star.s6 { top: calc(50% - 8px); left: calc(50% - 68px); width: 13px; height: 13px; }
 
 .spotlight-stage.is-drawing .sparkle-star {
     animation: sparkleTwinkle 1.3s ease-out both;
