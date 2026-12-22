@@ -853,8 +853,9 @@
     padding: 8px 10px 18px !important;
 }
 
-/* Header pill translúcido */
+/* Header pill translúcido (debajo del destello del spotlight al sortear) */
 .header-jugador {
+    z-index: 10;
     background: rgba(255, 250, 240, 0.22) !important;
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
@@ -922,50 +923,64 @@
     padding: 10px 0 6px;
 }
 
-/* Halo radial dorado intenso detrás de la bolilla central */
+/* Halo radial dorado: sutil en reposo, intenso al caer la bolilla */
 .spotlight-stage::before {
     content: '';
     position: absolute;
     left: 50%;
     top: 56%;
     transform: translate(-50%, -50%);
-    width: 190px;
-    height: 190px;
+    width: 195px;
+    height: 195px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(255, 246, 178, 0.82) 0%, rgba(255, 215, 90, 0.42) 38%, rgba(255, 210, 80, 0) 72%);
+    background: radial-gradient(circle, rgba(255, 246, 178, 0.88) 0%, rgba(255, 215, 90, 0.45) 38%, rgba(255, 210, 80, 0) 72%);
     pointer-events: none;
     z-index: 1;
+    opacity: 0.35;
 }
 
+.spotlight-stage.is-drawing::before {
+    animation: auraFlash 1.9s ease-out both;
+}
+
+@keyframes auraFlash {
+    0% { opacity: 0.25; transform: translate(-50%, -50%) scale(0.8); }
+    20% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
+    65% { opacity: 0.9; transform: translate(-50%, -50%) scale(1.04); }
+    100% { opacity: 0.35; transform: translate(-50%, -50%) scale(1); }
+}
+
+/* Rayo de luz: se enciende SOLO al sortear, pasa SOBRE la cabecera y luego se desvanece */
 .spotlight-beam-drop {
     position: absolute;
-    top: -18px;
+    top: -110px;
     left: 50%;
     transform: translateX(-50%);
-    width: 240px;
-    height: 175px;
-    background: linear-gradient(180deg, rgba(255, 250, 200, 0.62) 0%, rgba(255, 224, 102, 0.28) 52%, rgba(255, 224, 102, 0) 100%);
-    clip-path: polygon(28% 0%, 72% 0%, 100% 100%, 0% 100%);
+    width: 260px;
+    height: 270px;
+    background: linear-gradient(180deg, rgba(255, 250, 195, 0.82) 0%, rgba(255, 224, 102, 0.46) 50%, rgba(255, 224, 102, 0) 100%);
+    clip-path: polygon(30% 0%, 70% 0%, 100% 100%, 0% 100%);
     pointer-events: none;
-    z-index: 1;
-    opacity: 0.92;
+    z-index: 25;
+    opacity: 0;
 }
 
 .spotlight-stage.is-drawing .spotlight-beam-drop {
-    animation: beamFlash 0.9s ease-out;
+    animation: beamFlash 1.9s ease-out both;
 }
 
 @keyframes beamFlash {
-    0% { opacity: 0.55; filter: brightness(1); }
-    30% { opacity: 1; filter: brightness(1.55); }
-    100% { opacity: 0.92; filter: brightness(1); }
+    0% { opacity: 0; }
+    15% { opacity: 0.92; filter: brightness(1.3); }
+    60% { opacity: 0.78; filter: brightness(1.1); }
+    100% { opacity: 0; filter: brightness(1); }
 }
 
 .sparkles-ring {
     position: absolute;
     inset: 0;
     pointer-events: none;
-    z-index: 4;
+    z-index: 26;
 }
 
 .sparkle-star {
@@ -1145,22 +1160,65 @@
     }
 }
 
-.bolilla-gigante {
-    background: radial-gradient(circle at 30% 28%, #ffffff 0%, #fff6da 58%, #f4c65d 100%) !important;
-    border: 5px solid #e67e22 !important;
+/* --- BOLILLA 3D CON ARO DEGRADADO POR LETRA (B/I/N/G/O) --- */
+.bolilla-gigante,
+.bolilla-mediana {
+    position: relative;
+    border-radius: 50% !important;
+    border: 2.5px solid rgba(255, 255, 255, 0.8) !important;
+    background: linear-gradient(180deg, #ffe08a 0%, #e67e22 65%, #a04000 100%) !important;
     color: #4a2c0a !important;
-    box-shadow: 0 0 26px rgba(255, 224, 102, 0.65), inset -6px -8px 14px rgba(0, 0, 0, 0.18) !important;
+    box-shadow: 0 0 0 2px rgba(138, 86, 7, 0.45), 0 0 22px rgba(255, 224, 102, 0.55), inset 0 4px 6px rgba(255, 255, 255, 0.55), inset 0 -5px 8px rgba(0, 0, 0, 0.25) !important;
+    z-index: 2;
+}
+
+/* Disco crema interior limpio */
+.bolilla-gigante::before,
+.bolilla-mediana::before {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffffff 0%, #fff7e2 78%, #f1dfc0 100%);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.14);
+    z-index: 0;
+}
+
+.bolilla-gigante::before { inset: 10px; }
+.bolilla-mediana::before { inset: 7px; }
+
+.bolilla-gigante > *,
+.bolilla-mediana > * {
+    position: relative;
+    z-index: 1;
+}
+
+/* Colores degradados según letra B-I-N-G-O */
+.bolilla-gigante[data-letra="B"], .bolilla-mediana[data-letra="B"] {
+    background: linear-gradient(180deg, #ffb0a3 0%, #e74c3c 55%, #992218 100%) !important;
+}
+.bolilla-gigante[data-letra="I"], .bolilla-mediana[data-letra="I"] {
+    background: linear-gradient(180deg, #ffd89b 0%, #e67e22 55%, #9c4000 100%) !important;
+}
+.bolilla-gigante[data-letra="N"], .bolilla-mediana[data-letra="N"] {
+    background: linear-gradient(180deg, #fff4ad 0%, #f1c40f 55%, #b08800 100%) !important;
+}
+.bolilla-gigante[data-letra="G"], .bolilla-mediana[data-letra="G"] {
+    background: linear-gradient(180deg, #a8f5cd 0%, #2ecc71 55%, #166a38 100%) !important;
+}
+.bolilla-gigante[data-letra="O"], .bolilla-mediana[data-letra="O"] {
+    background: linear-gradient(180deg, #b0e0ff 0%, #3498db 55%, #1a4f78 100%) !important;
+}
+
+.bolilla-gigante.anim-bola-drop {
+    animation: bolaDropSpotlight 0.85s cubic-bezier(0.22, 1.18, 0.36, 1) both !important;
+}
+
+.bolilla-mediana.anim-bola-prev-slide {
+    animation: bolaSlidePrev 0.45s cubic-bezier(0.22, 1, 0.36, 1) both !important;
 }
 
 .bolilla-gigante.anim-bola-pop {
     animation: bolaPopIn 0.65s cubic-bezier(0.22, 1.35, 0.36, 1) !important;
-}
-
-.bolilla-mediana {
-    background: radial-gradient(circle at 30% 28%, #ffffff 0%, #fff3d1 65%, #e5b864 100%) !important;
-    border: 3px solid #d4943a !important;
-    color: #4a2c0a !important;
-    box-shadow: 0 0 14px rgba(255, 224, 102, 0.45), 0 4px 10px rgba(0, 0, 0, 0.22) !important;
 }
 
 #btnSortearFicha.btn-sortear {

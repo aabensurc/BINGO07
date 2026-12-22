@@ -221,9 +221,11 @@ function actualizarBolasJugador(ficha, animar = true) {
     if (elPrev && elAct.dataset.ficha) {
         elPrev.innerHTML = elAct.innerHTML;
         elPrev.dataset.ficha = elAct.dataset.ficha;
+        if (elAct.dataset.letra) elPrev.dataset.letra = elAct.dataset.letra;
     }
     elAct.innerHTML = `<span class="letra-mini">${ficha.letra}</span><span class="num-grande">${ficha.numero}</span>`;
     elAct.dataset.ficha = `${ficha.letra}${ficha.numero}`;
+    elAct.dataset.letra = ficha.letra;
     if (animar) {
         dispararAnimacionBolilla('spotlightStageJugador', elAct, elPrev);
     }
@@ -232,8 +234,8 @@ function actualizarBolasJugador(ficha, animar = true) {
 function resetBolasJugador() {
     const elAct = document.getElementById('jugadorFichaActual');
     const elPrev = document.getElementById('jugadorFichaAnterior');
-    if (elAct) { elAct.textContent = '--'; delete elAct.dataset.ficha; elAct.classList.remove('anim-bola-drop'); }
-    if (elPrev) { elPrev.textContent = '--'; delete elPrev.dataset.ficha; elPrev.classList.remove('anim-bola-prev-slide'); }
+    if (elAct) { elAct.textContent = '--'; delete elAct.dataset.ficha; delete elAct.dataset.letra; elAct.classList.remove('anim-bola-drop'); }
+    if (elPrev) { elPrev.textContent = '--'; delete elPrev.dataset.ficha; delete elPrev.dataset.letra; elPrev.classList.remove('anim-bola-prev-slide'); }
 }
 
 socket.on('partidaIniciada', datos => {
@@ -287,6 +289,8 @@ socket.on('fichaAnunciada', datos => {
             if (!isNaN(numPrevio)) fichaPreviaObj = { numero: numPrevio, letra: getLetraDeNumero(numPrevio) };
         }
         if (typeof HostUI !== 'undefined') HostUI.marcarFicha(ficha, fichaPreviaObj);
+        if (fichaActual && ficha.letra) fichaActual.dataset.letra = ficha.letra;
+        if (fichaAnterior && fichaPreviaObj && fichaPreviaObj.letra) fichaAnterior.dataset.letra = fichaPreviaObj.letra;
         dispararAnimacionBolilla('spotlightStageHost', fichaActual, fichaAnterior);
         btnSortearFicha.disabled = false;
         const letra = ficha.letra.split('').join(' ');
@@ -396,8 +400,14 @@ socket.on('reconexionExitosa', datos => {
         if (typeof HostUI !== 'undefined') {
             HostUI.renderizarTableroVacio();
             datos.fichasHistorial.forEach(ficha => HostUI.marcarFicha(ficha));
-            if (datos.ultimaFicha) HostUI.actualizarBolaVisual(fichaActual, datos.ultimaFicha, false);
-            if (datos.anteriorFicha) HostUI.actualizarBolaVisual(fichaAnterior, datos.anteriorFicha, false);
+            if (datos.ultimaFicha) {
+                HostUI.actualizarBolaVisual(fichaActual, datos.ultimaFicha, false);
+                if (fichaActual) fichaActual.dataset.letra = datos.ultimaFicha.letra;
+            }
+            if (datos.anteriorFicha) {
+                HostUI.actualizarBolaVisual(fichaAnterior, datos.anteriorFicha, false);
+                if (fichaAnterior) fichaAnterior.dataset.letra = datos.anteriorFicha.letra;
+            }
         }
         if (checkAutomatico) checkAutomatico.checked = false;
         if (displayClaveAnfitrion) displayClaveAnfitrion.textContent = datos.clave;
