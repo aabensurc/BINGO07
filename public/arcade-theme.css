@@ -585,12 +585,15 @@
 }
 
 .avatar-status-wrap .status-circle {
-    position: absolute;
-    bottom: -1px;
-    right: -1px;
-    width: 9px;
-    height: 9px;
-    border: 1.5px solid #fff;
+    position: absolute !important;
+    bottom: -2px !important;
+    right: -2px !important;
+    margin: 0 !important;
+    width: 10px !important;
+    height: 10px !important;
+    border: 2px solid #fff !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    z-index: 2;
 }
 
 /* Chat Expandible estilo Glass (igual al mockup) */
@@ -713,4 +716,167 @@
 .btn-toggle-chat:hover,
 .btn-toggle-chat:focus {
     background: rgba(255, 255, 255, 0.28) !important;
+}
+
+/* --- FASE 3: PANTALLAS DE JUEGO (JUGADOR + ANFITRIÓN) Y MODALES ARCADE --- */
+#pantalla-juego-anfitrion,
+#pantalla-juego-jugador {
+    background: radial-gradient(circle at 50% 25%, #2ecc71 0%, #16a085 55%, #0e6655 100%) !important;
+    min-height: 100dvh;
+    padding: 8px 10px 18px !important;
+}
+
+/* Header pill translúcido */
+.header-jugador {
+    background: rgba(255, 250, 240, 0.22) !important;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 2px solid rgba(255, 255, 255, 0.35) !important;
+    border-radius: 18px !important;
+    margin: 4px auto 10px !important;
+    max-width: 440px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2) !important;
+}
+
+.header-jugador .avatar-img {
+    border: 2.5px solid #ffd86f !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.header-jugador .nombre-usuario {
+    color: #fff !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.header-jugador .puntos-usuario {
+    color: #fff3cd !important;
+}
+
+.codigo-sala-badge {
+    background: linear-gradient(180deg, #fffaf0 0%, #f5e6c8 100%) !important;
+    color: #5c3300 !important;
+    border: 2px solid #d4943a !important;
+    font-weight: 900 !important;
+}
+
+.btn-ajustes {
+    background: linear-gradient(180deg, #ffe082 0%, #f39c12 100%) !important;
+    border: 2px solid #9c6419 !important;
+    box-shadow: 0 2px 0 #784b0d !important;
+    border-radius: 10px !important;
+}
+
+/* Área de sorteo y animación de bolilla 3D */
+.area-sorteo-anfitrion {
+    position: relative;
+}
+
+@keyframes bolaPopIn {
+    0% {
+        transform: scale(0.35) rotate(-25deg);
+        box-shadow: 0 0 0 0 rgba(255, 224, 102, 0.9), 0 0 30px rgba(255, 215, 0, 0.9);
+        filter: brightness(1.4);
+    }
+    55% {
+        transform: scale(1.18) rotate(8deg);
+        box-shadow: 0 0 0 18px rgba(255, 224, 102, 0), 0 0 35px rgba(255, 215, 0, 0.85);
+        filter: brightness(1.15);
+    }
+    100% {
+        transform: scale(1) rotate(0deg);
+        box-shadow: 0 0 26px rgba(255, 224, 102, 0.6), inset -6px -8px 14px rgba(0, 0, 0, 0.18);
+        filter: brightness(1);
+    }
+}
+
+.bolilla-gigante {
+    background: radial-gradient(circle at 30% 28%, #ffffff 0%, #fff6da 58%, #f4c65d 100%) !important;
+    border: 5px solid #e67e22 !important;
+    color: #4a2c0a !important;
+    box-shadow: 0 0 26px rgba(255, 224, 102, 0.65), inset -6px -8px 14px rgba(0, 0, 0, 0.18) !important;
+}
+
+.bolilla-gigante.anim-bola-pop {
+    animation: bolaPopIn 0.65s cubic-bezier(0.22, 1.35, 0.36, 1) !important;
+}
+
+.bolilla-mediana {
+    background: radial-gradient(circle at 30% 28%, #ffffff 0%, #fff3d1 65%, #e5b864 100%) !important;
+    border: 3px solid #d4943a !important;
+    color: #4a2c0a !important;
+    box-shadow: 0 0 14px rgba(255, 224, 102, 0.45), 0 4px 10px rgba(0, 0, 0, 0.22) !important;
+}
+
+#btnSortearFicha.btn-sortear {
+    background: linear-gradient(180deg, #58e058 0%, #27ae60 100%) !important;
+    color: #fff !important;
+    border: 2px solid #1e8449 !important;
+    border-radius: 16px !important;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), 0 5px 0 #186a3b, 0 8px 16px rgba(0, 0, 0, 0.28) !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+/* Cartilla BINGO estilo Pergamino y Dorado */
+#cartillaJugador .cartilla-grid-moderna,
+#cartillaHostContainer .cartilla-grid-moderna,
+.cartilla-moderna {
+    background: linear-gradient(180deg, #fffaf0 0%, #f5e6c8 100%) !important;
+    border: 4px solid #d4943a !important;
+    border-radius: 18px !important;
+    box-shadow: 0 6px 0 #9c6419, 0 12px 24px rgba(0, 0, 0, 0.32) !important;
+    padding: 8px !important;
+}
+
+.celda-3d {
+    background: linear-gradient(180deg, #ffffff 0%, #f3ece0 100%) !important;
+    color: #3a230a !important;
+    border: 1.5px solid #dfcaa4 !important;
+    box-shadow: 0 3px 0 #c9b288 !important;
+    border-radius: 10px !important;
+}
+
+.celda-3d.marcada {
+    background: linear-gradient(180deg, #e8fff0 0%, #b8f5cf 100%) !important;
+    color: #145a32 !important;
+    border: 2.5px solid #27ae60 !important;
+    box-shadow: 0 0 10px rgba(46, 204, 113, 0.65), inset 0 0 0 2px rgba(46, 204, 113, 0.45) !important;
+}
+
+.celda-3d.llamada {
+    animation: bolaPopIn 0.5s ease;
+    border-color: #f39c12 !important;
+    box-shadow: 0 0 16px rgba(241, 196, 15, 0.9) !important;
+}
+
+/* Botón ¡CANTAR BINGO! Naranja-Dorado 3D */
+#btnCantarBingo.btn-bingo-3d,
+#btnCantarBingoHost.btn-bingo-3d {
+    background: linear-gradient(180deg, #ffd460 0%, #f39c12 60%, #e67e22 100%) !important;
+    color: #fff !important;
+    border: 3px solid #b95e0d !important;
+    border-radius: 16px !important;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55), 0 5px 0 #8e4606, 0 10px 20px rgba(0, 0, 0, 0.32) !important;
+    text-shadow: 0 2px 2px rgba(120, 50, 0, 0.6);
+    font-weight: 900 !important;
+    letter-spacing: 0.8px;
+}
+
+/* Modales existentes con acabado Crema + Dorado */
+#modalFinJuego .modal-card,
+#modalGestorCartones .modal-contenido,
+#modalGestionJugadores .modal-contenido,
+#modalPerfilLogros .modal-contenido {
+    background: linear-gradient(180deg, #fffaf0 0%, #f7e6c4 100%) !important;
+    border: 3px solid #d4943a !important;
+    border-radius: 20px !important;
+    box-shadow: 0 7px 0 #9c6419, 0 16px 36px rgba(0, 0, 0, 0.45) !important;
+    color: #4a2c0a !important;
+}
+
+.ajustes-menu {
+    background: linear-gradient(180deg, #fffaf0 0%, #f5e6c8 100%) !important;
+    border: 2.5px solid #d4943a !important;
+    border-radius: 14px !important;
+    color: #4a2c0a !important;
+    box-shadow: 0 5px 0 #9c6419, 0 10px 24px rgba(0, 0, 0, 0.35) !important;
 }

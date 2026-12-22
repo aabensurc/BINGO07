@@ -244,6 +244,11 @@ socket.on('fichaAnunciada', datos => {
             if (!isNaN(numPrevio)) fichaPreviaObj = { numero: numPrevio, letra: getLetraDeNumero(numPrevio) };
         }
         if (typeof HostUI !== 'undefined') HostUI.marcarFicha(ficha, fichaPreviaObj);
+        if (fichaActual) {
+            fichaActual.classList.remove('anim-bola-pop');
+            void fichaActual.offsetWidth;
+            fichaActual.classList.add('anim-bola-pop');
+        }
         btnSortearFicha.disabled = false;
         const letra = ficha.letra.split('').join(' ');
         hablar(`${letra} ${ficha.numero}`);
