@@ -2508,7 +2508,12 @@ body.fondo-juego {
 
 .btn-patron-opcion {
     width: 100% !important;
-    padding: 10px 8px !important;
+    padding: 9px 6px !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
     background: linear-gradient(180deg, #fffdf6 0%, #f3e0b8 100%) !important;
     color: #4a2c0a !important;
     border: 2px solid #c99642 !important;
@@ -2520,11 +2525,21 @@ body.fondo-juego {
     cursor: pointer;
 }
 
+.btn-patron-opcion small {
+    font-size: 10px;
+    font-weight: 800;
+    color: #9c6419;
+}
+
 .btn-patron-opcion.activo {
     background: linear-gradient(180deg, #58e058 0%, #27ae60 100%) !important;
     color: #fff !important;
     border-color: #1e8449 !important;
     box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), 0 3px 0 #186a3b !important;
+}
+
+.btn-patron-opcion.activo small {
+    color: #eaffd0;
 }
 
 .apuesta-input-grande {

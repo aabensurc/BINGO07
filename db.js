@@ -179,14 +179,39 @@ function getUserProfile(playerId) {
     return formatUserProfile(row);
 }
 
+const XP_PARTICIPACION = 10;
+const XP_VICTORIA_POR_PATRON = {
+    linea: 25,
+    diagonal_backslash: 35,
+    diagonal_slash: 35,
+    columna_b: 35,
+    columna_i: 35,
+    columna_n: 35,
+    columna_g: 35,
+    columna_o: 35,
+    diamante: 45,
+    letra_l: 55,
+    l_invertida: 55,
+    cruz_mas: 55,
+    letra_x: 55,
+    letra_t: 55,
+    letra_c: 75,
+    letra_u: 75,
+    letra_h: 75,
+    letra_z: 75,
+    letra_i: 75,
+    cuadrado: 95,
+    carton_lleno: 150
+};
+
 function recordGameResult({ playerId, won, patron, saldoDelta }) {
     if (!playerId) return null;
     const row = db.prepare('SELECT * FROM users WHERE player_id = ?').get(playerId);
     if (!row) return null;
 
-    let xpGain = 15;
+    let xpGain = XP_PARTICIPACION;
     if (won) {
-        xpGain += (patron === 'carton_lleno') ? 100 : 50;
+        xpGain += XP_VICTORIA_POR_PATRON[patron] || 35;
     }
 
     const newXp = (row.xp || 0) + xpGain;

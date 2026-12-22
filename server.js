@@ -46,10 +46,15 @@ const NOMBRES_PATRONES = {
     cuadrado: "Cuadrado (Marco)",
     letra_l: "Letra L",
     l_invertida: "L Invertida",
-
-    letra_x: "Letra X (Aspa)",       // NUEVO
-    cruz_mas: "Cruz (+)",            // NUEVO
-
+    letra_x: "Letra X (Aspa)",
+    cruz_mas: "Cruz (+)",
+    letra_t: "Letra T",
+    letra_u: "Letra U",
+    letra_h: "Letra H",
+    letra_z: "Letra Z",
+    letra_c: "Letra C",
+    letra_i: "Letra I",
+    diamante: "Diamante",
     diagonal_backslash: "Diagonal (\\)",
     diagonal_slash: "Diagonal (/)",
     columna_b: "Columna B",
@@ -256,6 +261,53 @@ function verificarBingo(cartilla, patron, fichasSet) {
             // Unir y quitar duplicado centro (2,2)
             const coordsMas = [...col_central, ...fila_central.filter(p => p.c !== 2)];
             return checkCoords(coordsMas);
+
+        case 'letra_t': // Fila superior + Columna N
+            return checkCoords([...getFilaCoords(0), ...getColCoords(2).filter(p => p.r !== 0)]);
+
+        case 'letra_u': // Columnas B y O + Fila inferior
+            return checkCoords([
+                ...getColCoords(0),
+                ...getColCoords(4),
+                ...getFilaCoords(4).filter(p => p.c !== 0 && p.c !== 4)
+            ]);
+
+        case 'letra_h': // Columnas B y O + Fila central
+            return checkCoords([
+                ...getColCoords(0),
+                ...getColCoords(4),
+                ...getFilaCoords(2).filter(p => p.c !== 0 && p.c !== 4)
+            ]);
+
+        case 'letra_z': // Fila superior + Diagonal (/) + Fila inferior
+            return checkCoords([
+                ...getFilaCoords(0),
+                ...getFilaCoords(4),
+                { r: 1, c: 3 }, { r: 2, c: 2 }, { r: 3, c: 1 }
+            ]);
+
+        case 'letra_c': // Fila superior + Columna B + Fila inferior
+            return checkCoords([
+                ...getFilaCoords(0),
+                ...getFilaCoords(4),
+                ...getColCoords(0).filter(p => p.r !== 0 && p.r !== 4)
+            ]);
+
+        case 'letra_i': // Fila superior + Columna N + Fila inferior
+            return checkCoords([
+                ...getFilaCoords(0),
+                ...getFilaCoords(4),
+                ...getColCoords(2).filter(p => p.r !== 0 && p.r !== 4)
+            ]);
+
+        case 'diamante': // Rombo exterior
+            return checkCoords([
+                { r: 0, c: 2 },
+                { r: 1, c: 1 }, { r: 1, c: 3 },
+                { r: 2, c: 0 }, { r: 2, c: 4 },
+                { r: 3, c: 1 }, { r: 3, c: 3 },
+                { r: 4, c: 2 }
+            ]);
 
         // --- C. DIAGONALES ESPECÍFICAS ---
         case 'diagonal_backslash': // De Arriba-Izq a Abajo-Der (\)
