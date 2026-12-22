@@ -1530,12 +1530,13 @@
     font-weight: 700 !important;
 }
 
-/* Casilla marcada: amarillo mostaza dorado (sin círculos verdes) */
+/* Casilla marcada: verde claro fresco (unificado con la línea ganadora) */
 .contenedor-cartilla-3d .celda-3d.marcada {
-    background: linear-gradient(180deg, #ffe280 0%, #f2b636 100%) !important;
-    color: #4a2c0a !important;
-    border: 2px solid #9c6419 !important;
-    box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.55), inset 0 -3px 0 #c98814, 0 2px 0 rgba(120, 74, 10, 0.3) !important;
+    background: linear-gradient(180deg, #86f2ad 0%, #34c76f 100%) !important;
+    color: #fff !important;
+    text-shadow: 0 1px 2px rgba(14, 72, 36, 0.55);
+    border: 2px solid #1e8449 !important;
+    box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.55), inset 0 -3px 0 #196f3d, 0 2px 0 rgba(20, 90, 50, 0.3) !important;
 }
 
 /* Casilla central GRATIS: fondo crema claro con solo la estrellita dorada */
@@ -1627,6 +1628,134 @@
     border-radius: 14px !important;
     color: #4a2c0a !important;
     box-shadow: 0 5px 0 #9c6419, 0 10px 24px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* --- MODAL FIN DE JUEGO / GANADOR (ESTILO ARCADE) --- */
+#modalFinJuego .modal-ganador-arcade {
+    padding-top: 34px !important;
+    max-width: 390px !important;
+    overflow: visible !important;
+    text-align: center;
+}
+
+.trofeo-top-wrap {
+    position: absolute;
+    top: -64px;
+    left: 50%;
+    transform: translateX(-50%);
+    pointer-events: none;
+    z-index: 4;
+}
+
+.trofeo-glow {
+    position: absolute;
+    inset: -14px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 232, 120, 0.85) 0%, rgba(255, 200, 60, 0) 70%);
+}
+
+.icono-trofeo-arcade {
+    position: relative;
+    font-size: 58px;
+    filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.38));
+}
+
+#tituloRibbonGanador {
+    top: -18px !important;
+    font-size: 16px !important;
+    padding: 6px 26px !important;
+    z-index: 5;
+}
+
+.arcade-win-tabs {
+    display: flex;
+    gap: 8px;
+    background: #e6cfa7;
+    padding: 4px;
+    border-radius: 14px;
+    margin: 4px 0 12px;
+}
+
+.arcade-win-tabs .tab-modal {
+    flex: 1;
+    padding: 8px 6px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: #6b451a;
+    font-weight: 800;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.arcade-win-tabs .tab-modal.activo {
+    background: linear-gradient(180deg, #ffd86f 0%, #f39c12 100%) !important;
+    color: #4a2c0a !important;
+    border: 1.5px solid #b9770e;
+    box-shadow: 0 2px 0 #8a5607;
+}
+
+.btn-ojo-arcade {
+    width: 34px !important;
+    height: 30px !important;
+    min-width: 34px !important;
+    padding: 0 !important;
+    border-radius: 9px !important;
+    background: linear-gradient(180deg, #5dade2 0%, #2980b9 100%) !important;
+    border: 1.5px solid #1f618d !important;
+    box-shadow: 0 2px 0 #154360 !important;
+    font-size: 15px !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.btn-ojo-arcade.activo {
+    background: linear-gradient(180deg, #58e058 0%, #27ae60 100%) !important;
+    border-color: #1e8449 !important;
+}
+
+.cartilla-ganadora-arcade {
+    background: linear-gradient(180deg, #f3e0b8 0%, #ead09c 100%) !important;
+    border: 4px solid #d99b38 !important;
+    border-radius: 14px !important;
+    padding: 8px !important;
+    margin-top: 10px;
+    box-shadow: inset 0 0 0 1px #9c6419, 0 4px 10px rgba(0, 0, 0, 0.22);
+}
+
+.cartilla-ganadora-arcade .cartilla-grid {
+    gap: 4px !important;
+}
+
+.cartilla-ganadora-arcade .header-letra {
+    height: 26px !important;
+    font-size: 13px !important;
+    border-radius: 6px !important;
+}
+
+.cartilla-ganadora-arcade .celda-3d {
+    height: 32px !important;
+    font-size: 13px !important;
+    border-radius: 6px !important;
+    background: linear-gradient(180deg, #fffef9 0%, #f7eedb 100%) !important;
+    border: 1px solid #a88a63 !important;
+    color: #4a2c0a !important;
+}
+
+.cartilla-ganadora-arcade .celda-3d.celda-trazo-win {
+    background: linear-gradient(180deg, #86f2ad 0%, #34c76f 100%) !important;
+    color: #fff !important;
+    border: 1.5px solid #1e8449 !important;
+    text-shadow: 0 1px 1px rgba(14, 72, 36, 0.6);
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.5), 0 2px 0 #196f3d !important;
+}
+
+.cartilla-ganadora-arcade .celda-3d.celda-ganadora {
+    background: linear-gradient(180deg, #ffe280 0%, #f2b636 100%) !important;
+    color: #4a2c0a !important;
+    border: 1px solid #b9770e !important;
 }
 
 /* --- CABECERA JUGADOR (estilo exacto del mockup: avatar y moneda por encima) --- */

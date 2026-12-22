@@ -498,16 +498,20 @@ socket.on('juegoTerminado', datos => {
 
     listaGanadoresFinal.forEach((ganador, index) => {
         const fila = document.createElement('div');
-        fila.className = 'fila-ganador';
+        fila.className = 'fila-ganador fila-gestion-card';
         const medalla = index === 0 ? '🥇' : (index === 1 ? '🥈' : '🏅');
-        const iconoTipo = ganador.esAnfitrion ? '👑' : '👤';
+        const avatarInner = ganador.avatar
+            ? `<img src="${ganador.avatar}" class="avatar-mini-lobby" alt="">`
+            : `<span class="avatar-fallback-mini">👤</span>`;
+        const corona = ganador.esAnfitrion ? ' 👑' : '';
         fila.innerHTML = `
-            <div class="nombre-ganador-lista">
-                <span class="medalla">${medalla}</span>
-                <span style="font-size:18px; margin-right:5px;">${iconoTipo}</span>
-                ${ganador.nombre}
+            <div style="font-size:20px; text-align:center;">${medalla}</div>
+            <div class="gestion-player-info">
+                <div class="avatar-status-wrap">${avatarInner}</div>
+                <span class="gestion-name-text">${ganador.nombre}${corona}</span>
             </div>
-            <button class="btn-ojo-mini" data-index="${index}">👁️</button>
+            <div></div>
+            <button type="button" class="btn-ojo-mini btn-ojo-arcade" data-index="${index}" title="Ver cartón">👁️</button>
         `;
         contenedorListaGanadores.appendChild(fila);
     });

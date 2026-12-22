@@ -613,34 +613,31 @@
         </div>
     </div>
 
-    <!-- MODAL FIN (REDISEÑADO CON ESTILO CELEBRACIÓN) -->
+    <!-- MODAL FIN (ESTILO CELEBRACIÓN ARCADE) -->
     <div id="modalFinJuego" class="modal-overlay">
-        <div class="modal-card">
-            <div class="icono-trofeo">🏆</div>
-            <h2 class="modal-titulo">¡BINGO!</h2>
-            <p class="modal-subtitulo">El ganador es:</p>
+        <div class="modal-card arcade-modal-card modal-ganador-arcade">
+            <div class="trofeo-top-wrap">
+                <div class="trofeo-glow"></div>
+                <span class="icono-trofeo-arcade">🏆</span>
+            </div>
+            <div id="tituloRibbonGanador" class="arcade-ribbon rojo modal-subtitulo">¡GANADOR!</div>
 
-            <!-- NUEVO: TABS para cambiar entre Ganadores y Otros -->
-            <div class="modal-tabs">
-                <button class="tab-modal activo" id="tabGanadores">🏆 Ganadores</button>
-                <button class="tab-modal" id="tabOtros">👥 Otros Jugadores</button>
+            <div class="modal-tabs arcade-win-tabs">
+                <button type="button" class="tab-modal activo" id="tabGanadores">🏆 Ganadores</button>
+                <button type="button" class="tab-modal" id="tabOtros">👥 Otros</button>
             </div>
 
-            <div id="contenedorListaGanadores" class="lista-ganadores-scroll">
-            </div>
+            <div id="contenedorListaGanadores" class="lista-ganadores-scroll gestion-list-view"></div>
+            <div id="contenedorListaNoGanadores" class="lista-ganadores-scroll gestion-list-view oculto"></div>
 
-            <div id="contenedorListaNoGanadores" class="lista-ganadores-scroll oculto">
-                <!-- Aquí se llenarán los perdedores -->
-            </div>
+            <div id="contenedorCartillaGanadora" class="cartilla-ganadora-container cartilla-ganadora-arcade oculto"></div>
 
-            <div id="contenedorCartillaGanadora" class="cartilla-ganadora-container oculto">
-            </div>
-            <button id="btnNuevaRondaHost" class="btn-modal"
-                style="background-color: #f1c40f; color: #2d3436; margin-bottom: 15px; display: none; box-shadow: 0 10px 20px rgba(241, 196, 15, 0.4);">
-                👑 Nueva Ronda (Todos)
+            <button type="button" id="btnNuevaRondaHost" class="btn-arcade btn-arcade-naranja" style="margin-top: 12px; margin-bottom: 10px; display: none;">
+                👑 NUEVA RONDA
             </button>
-
-            <button id="btnVolverAlLobby" class="btn-modal">Volver al Lobby</button>
+            <button type="button" id="btnVolverAlLobby" class="btn-arcade btn-arcade-azul" style="margin-bottom: 0;">
+                VOLVER AL LOBBY
+            </button>
         </div>
     </div>
 

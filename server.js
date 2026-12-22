@@ -848,7 +848,8 @@ io.on('connection', (socket) => {
                 id: jugador.id, // Guardamos ID para evitar duplicados
                 cartilla: jugador.cartilla,
                 celdasGanadoras: celdasGanadoras, // Sus coordenadas ganadoras
-                esAnfitrion: partida.anfitrionId === socket.id // NUEVO: Flag de Anfitrión
+                esAnfitrion: partida.anfitrionId === socket.id, // Flag de Anfitrión
+                avatar: jugador.avatar || null
             });
 
             // Le avisamos solo a él que su Bingo fue registrado
