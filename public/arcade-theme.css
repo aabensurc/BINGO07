@@ -2272,27 +2272,26 @@ body.fondo-juego {
     font-size: 16px !important;
 }
 
-/* --- BURBUJAS FLOTANTES DEL CHAT (2 apiladas pegadas al borde derecho) --- */
+/* --- BURBUJAS FLOTANTES DEL CHAT (1 sola burbuja más grande pegada al borde derecho, hasta 4 líneas) --- */
 .floating-chat-bubbles {
     position: absolute;
-    right: 4px;
+    right: 6px;
     top: 50%;
     transform: translateY(-50%);
-    width: calc(50% - 62px);
-    max-width: 155px;
+    width: calc(50% - 56px);
+    max-width: 170px;
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    gap: 6px;
     pointer-events: none;
-    z-index: 8;
+    z-index: 15;
 }
 
 .chat-bubble-float {
     display: flex;
     flex-direction: row-reverse;
-    align-items: center;
-    gap: 5px;
+    align-items: flex-start;
+    gap: 6px;
     max-width: 100%;
     transition: opacity 0.25s ease, transform 0.25s ease;
     animation: bubbleFloatIn 0.28s cubic-bezier(0.22, 1.25, 0.36, 1) both;
@@ -2302,31 +2301,19 @@ body.fondo-juego {
     opacity: 0.98;
 }
 
-.chat-bubble-float.bubble-prev {
-    opacity: 0.62;
-    transform: scale(0.88);
-    transform-origin: right center;
-}
-
 .cbf-avatar {
-    width: 24px;
-    height: 24px;
-    min-width: 24px;
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
     border-radius: 50%;
     overflow: hidden;
-    border: 2px solid #f0be4a;
+    border: 2.5px solid #f0be4a;
     background: #1a5c52;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.28);
-}
-
-.bubble-prev .cbf-avatar {
-    width: 20px;
-    height: 20px;
-    min-width: 20px;
-    border-width: 1.5px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.32);
+    margin-top: 2px;
 }
 
 .cbf-avatar-img {
@@ -2337,34 +2324,31 @@ body.fondo-juego {
 
 .cbf-avatar-fallback {
     color: #fffaf0;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 800;
     line-height: 1;
 }
 
 .cbf-body {
-    background: rgba(11, 56, 44, 0.72);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-    border: 1px solid rgba(255, 224, 102, 0.55);
-    border-radius: 12px 12px 4px 12px;
-    padding: 4px 8px;
+    background: rgba(11, 56, 44, 0.8);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    border: 1.5px solid rgba(255, 224, 102, 0.65);
+    border-radius: 13px 13px 4px 13px;
+    padding: 6px 10px;
     color: #fffaf0;
     font-family: 'Fredoka', 'Arial Rounded MT Bold', Arial, sans-serif;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
-    line-height: 1.15;
-    max-width: 118px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.24);
+    line-height: 1.22;
+    max-width: 132px;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28);
+    white-space: normal;
+    word-break: break-word;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.bubble-prev .cbf-body {
-    font-size: 10px;
-    padding: 3px 7px;
-    border-color: rgba(255, 224, 102, 0.35);
 }
 
 .cbf-voice {

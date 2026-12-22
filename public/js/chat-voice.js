@@ -337,7 +337,8 @@ socket.on('estadoGrabacion', datos => {
 let burbujasChatActivas = localStorage.getItem('bingoBurbujasChat') !== 'false';
 const checkBurbujasChat = document.getElementById('checkBurbujasChat');
 let floatingChatQueue = [];
-let floatingClearTimer = null;
+let floatingCurrent = null;
+let floatingTimer = null;
 
 if (checkBurbujasChat) {
     checkBurbujasChat.checked = burbujasChatActivas;
@@ -346,6 +347,8 @@ if (checkBurbujasChat) {
         localStorage.setItem('bingoBurbujasChat', burbujasChatActivas ? 'true' : 'false');
         if (!burbujasChatActivas) {
             floatingChatQueue = [];
+            floatingCurrent = null;
+            if (floatingTimer) { clearTimeout(floatingTimer); floatingTimer = null; }
             renderFloatingBubbles();
         }
     });
@@ -364,57 +367,71 @@ function renderFloatingBubbles() {
         document.getElementById('chatBubblesJugador')
     ].filter(Boolean);
 
-    if (!burbujasChatActivas || floatingChatQueue.length === 0) {
+    if (!burbujasChatActivas || !floatingCurrent) {
         containers.forEach(c => { c.innerHTML = ''; });
         return;
     }
 
-    const html = floatingChatQueue.map((item, idx) => {
-        const cls = idx === 0 ? 'bubble-newest' : 'bubble-prev';
-        const inicial = escapeBubbleHtml((item.nombre || '?').trim().charAt(0).toUpperCase());
-        const avatarHtml = item.avatar
-            ? `<img class="cbf-avatar-img" src="${item.avatar}" alt="">`
-            : `<span class="cbf-avatar-fallback">${inicial}</span>`;
+    const item = floatingCurrent;
+    const inicial = escapeBubbleHtml((item.nombre || '?').trim().charAt(0).toUpperCase());
+    const avatarHtml = item.avatar
+        ? `<img class="cbf-avatar-img" src="${item.avatar}" alt="">`
+        : `<span class="cbf-avatar-fallback">${inicial}</span>`;
 
-        let bodyHtml = '';
-        if (item.type === 'audio') {
-            const durTexto = item.duracion ? `0:${String(item.duracion).padStart(2, '0')}` : 'Audio';
-            bodyHtml = `<span class="cbf-voice">🎙️ ${durTexto}</span>`;
-        } else {
-            bodyHtml = `<span class="cbf-text">${escapeBubbleHtml(item.msg)}</span>`;
-        }
+    let bodyHtml = '';
+    if (item.type === 'audio') {
+        const durTexto = item.duracion ? `0:${String(item.duracion).padStart(2, '0')}` : 'Audio';
+        bodyHtml = `<span class="cbf-voice">🎙️ ${durTexto}</span>`;
+    } else {
+        bodyHtml = `<span class="cbf-text">${escapeBubbleHtml(item.msg)}</span>`;
+    }
 
-        return `
-            <div class="chat-bubble-float ${cls}">
-                <div class="cbf-avatar">${avatarHtml}</div>
-                <div class="cbf-body">${bodyHtml}</div>
-            </div>
-        `;
-    }).join('');
+    const html = `
+        <div class="chat-bubble-float bubble-newest">
+            <div class="cbf-avatar">${avatarHtml}</div>
+            <div class="cbf-body">${bodyHtml}</div>
+        </div>
+    `;
 
     containers.forEach(c => { c.innerHTML = html; });
+}
+
+function mostrarSiguienteBurbuja() {
+    if (floatingTimer) { clearTimeout(floatingTimer); floatingTimer = null; }
+    if (!burbujasChatActivas || floatingChatQueue.length === 0) {
+        floatingCurrent = null;
+        renderFloatingBubbles();
+        return;
+    }
+
+    floatingCurrent = floatingChatQueue.shift();
+    renderFloatingBubbles();
+
+    // Si hay más en cola, rota más rápido (3.2s); si es el único, dura 6s
+    const duracionMs = floatingChatQueue.length > 0 ? 3200 : 6000;
+    floatingTimer = setTimeout(mostrarSiguienteBurbuja, duracionMs);
 }
 
 function pushFloatingBubble(data) {
     if (!burbujasChatActivas) return;
     if (!data || (data.type !== 'usuario' && data.type !== 'audio')) return;
 
-    floatingChatQueue.unshift({
+    floatingChatQueue.push({
         type: data.type,
         nombre: data.nombre || '',
         msg: data.msg || '',
         duracion: data.duracion || null,
         avatar: data.avatar || null
     });
-    if (floatingChatQueue.length > 2) floatingChatQueue.length = 2;
 
-    renderFloatingBubbles();
+    // Evitar atraso excesivo si escriben muchos a la vez
+    if (floatingChatQueue.length > 8) {
+        floatingChatQueue.shift();
+    }
 
-    if (floatingClearTimer) clearTimeout(floatingClearTimer);
-    floatingClearTimer = setTimeout(() => {
-        floatingChatQueue = [];
-        renderFloatingBubbles();
-    }, 6500);
+    if (!floatingCurrent) {
+        mostrarSiguienteBurbuja();
+    }
 }
 
 socket.on('systemLog', data => {
