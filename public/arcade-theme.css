@@ -473,30 +473,34 @@
 }
 
 .lobby-ranking-box {
-    background: #f3e3c3;
-    border: 2px solid #d4943a;
-    border-radius: 12px;
-    overflow: hidden;
+    background: transparent;
+    border: none;
+    overflow: visible;
     color: #4a2c0a;
 }
 
-.lobby-ranking-box .ranking-header {
-    background: #e2c799;
-    color: #5c3300;
-    font-weight: 900;
-    font-size: 11px;
-    padding: 7px 10px;
+#lobbyListaJugadores {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
 }
 
 .lobby-ranking-box .fila-ranking {
-    background: rgba(255, 255, 255, 0.65);
+    background: linear-gradient(180deg, #fffdf8 0%, #f5e6c8 100%) !important;
     color: #4a2c0a;
-    border-bottom: 1px solid rgba(185, 119, 14, 0.2);
-    padding: 8px 10px;
+    border: 2px solid #dfbe84 !important;
+    border-radius: 14px !important;
+    box-shadow: 0 2px 0 rgba(185, 119, 14, 0.3);
+    padding: 8px 10px !important;
 }
 
 .lobby-ranking-box .fila-ranking:nth-child(even) {
-    background: rgba(255, 250, 240, 0.9);
+    background: linear-gradient(180deg, #fffdf8 0%, #f5e6c8 100%) !important;
+}
+
+.lobby-ranking-box .fila-ranking:last-child {
+    border-bottom: 2px solid #dfbe84 !important;
+    border-radius: 14px !important;
 }
 
 .lobby-ranking-box .rank-saldo {
@@ -656,6 +660,13 @@
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.14);
     border: 1.5px solid rgba(255, 255, 255, 0.35);
+}
+
+.chat-expandible .btn-mic.recording {
+    background: linear-gradient(180deg, #ff6b6b 0%, #e74c3c 100%) !important;
+    border-color: #c0392b !important;
+    box-shadow: 0 0 12px rgba(231, 76, 60, 0.9) !important;
+    animation: pulso 1s infinite;
 }
 
 .chat-expandible .chat-input-area input[type="text"] {

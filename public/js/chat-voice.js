@@ -173,10 +173,7 @@ function mostrarMensajeChat(logElement, data) {
         html += `<span class="msg-evento">${data.msg}</span>`;
     } else if (data.type === 'audio') {
         const durTexto = data.duracion ? ` (0:${String(data.duracion).padStart(2, '0')})` : '';
-        html += `<span class="msg-usuario" style="color:#e74c3c; display:inline-flex; align-items:center; gap:6px;">
-                    🎤 Audio de ${data.nombre}${durTexto}
-                    <button type="button" class="btn-play-audio-msg" title="Reproducir audio">▶</button>
-                 </span>`;
+        html += `<span class="msg-usuario">${data.nombre}:</span> <span class="msg-texto" style="display:inline-flex; align-items:center; gap:6px;">Mensaje de voz${durTexto} <button type="button" class="btn-play-audio-msg" title="Reproducir audio">▶</button></span>`;
     } else if (data.type === 'alerta') {
         html += `<span class="msg-sistema">${data.msg}</span>`;
     } else {
