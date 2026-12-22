@@ -963,11 +963,13 @@ io.on('connection', (socket) => {
         const { mensaje, clave, nombre } = datos;
 
         if (partidas[clave]) {
+            const jSender = partidas[clave].jugadores.find(j => j.id === socket.id || j.nombre === nombre);
             // Reenviamos el mensaje a todos en la sala (tipo 'usuario')
             io.to(clave).emit('systemLog', {
                 msg: mensaje,
                 type: 'usuario',
-                nombre: nombre
+                nombre: nombre,
+                avatar: (jSender && jSender.avatar) ? jSender.avatar : null
             });
         }
     });
@@ -979,12 +981,14 @@ io.on('connection', (socket) => {
         // Simplemente retransmitimos a la sala.
         // No guardamos en disco (memoria efímera de Socket.io).
         if (partidas[clave]) {
+            const jSender = partidas[clave].jugadores.find(j => j.id === socket.id || j.nombre === nombre);
             partidas[clave].ultimaActividad = Date.now();
             io.to(clave).emit('systemLog', {
                 audioData: audioData,
                 duracion: duracion || null,
                 type: 'audio',
-                nombre: nombre
+                nombre: nombre,
+                avatar: (jSender && jSender.avatar) ? jSender.avatar : null
             });
         }
     });

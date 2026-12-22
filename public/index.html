@@ -342,6 +342,7 @@
                             <div id="fichaActual" class="bolilla-gigante">--</div>
                         </div>
                     </div>
+                    <div id="chatBubblesHost" class="floating-chat-bubbles"></div>
                 </div>
                 <button id="btnSortearFicha" class="btn-sortear">SACAR BOLILLA</button>
 
@@ -429,6 +430,7 @@
                     <div id="jugadorFichaAnterior" class="bolilla-mediana jugador-bola-prev">--</div>
                     <div id="jugadorFichaActual" class="bolilla-gigante jugador-bola-act">--</div>
                 </div>
+                <div id="chatBubblesJugador" class="floating-chat-bubbles"></div>
             </div>
             <div id="historialContenedor" class="historial-bolillas"><span style="color: white;">Esperando
                     bolillas...</span></div>
@@ -539,6 +541,13 @@
                     <span>📻 Auto-Audio Chat</span>
                     <label class="switch-label">
                         <input type="checkbox" id="checkAutoPlayJugador" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="ajuste-modal-row">
+                    <span>💬 Burbujas Chat</span>
+                    <label class="switch-label">
+                        <input type="checkbox" id="checkBurbujasChat" checked>
                         <span class="slider"></span>
                     </label>
                 </div>

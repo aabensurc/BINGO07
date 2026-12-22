@@ -334,6 +334,89 @@ socket.on('estadoGrabacion', datos => {
     }
 });
 
+let burbujasChatActivas = localStorage.getItem('bingoBurbujasChat') !== 'false';
+const checkBurbujasChat = document.getElementById('checkBurbujasChat');
+let floatingChatQueue = [];
+let floatingClearTimer = null;
+
+if (checkBurbujasChat) {
+    checkBurbujasChat.checked = burbujasChatActivas;
+    checkBurbujasChat.addEventListener('change', () => {
+        burbujasChatActivas = checkBurbujasChat.checked;
+        localStorage.setItem('bingoBurbujasChat', burbujasChatActivas ? 'true' : 'false');
+        if (!burbujasChatActivas) {
+            floatingChatQueue = [];
+            renderFloatingBubbles();
+        }
+    });
+}
+
+function escapeBubbleHtml(str) {
+    return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+}
+
+function renderFloatingBubbles() {
+    const containers = [
+        document.getElementById('chatBubblesHost'),
+        document.getElementById('chatBubblesJugador')
+    ].filter(Boolean);
+
+    if (!burbujasChatActivas || floatingChatQueue.length === 0) {
+        containers.forEach(c => { c.innerHTML = ''; });
+        return;
+    }
+
+    const html = floatingChatQueue.map((item, idx) => {
+        const cls = idx === 0 ? 'bubble-newest' : 'bubble-prev';
+        const inicial = escapeBubbleHtml((item.nombre || '?').trim().charAt(0).toUpperCase());
+        const avatarHtml = item.avatar
+            ? `<img class="cbf-avatar-img" src="${item.avatar}" alt="">`
+            : `<span class="cbf-avatar-fallback">${inicial}</span>`;
+
+        let bodyHtml = '';
+        if (item.type === 'audio') {
+            const durTexto = item.duracion ? `0:${String(item.duracion).padStart(2, '0')}` : 'Audio';
+            bodyHtml = `<span class="cbf-voice">🎙️ ${durTexto}</span>`;
+        } else {
+            bodyHtml = `<span class="cbf-text">${escapeBubbleHtml(item.msg)}</span>`;
+        }
+
+        return `
+            <div class="chat-bubble-float ${cls}">
+                <div class="cbf-avatar">${avatarHtml}</div>
+                <div class="cbf-body">${bodyHtml}</div>
+            </div>
+        `;
+    }).join('');
+
+    containers.forEach(c => { c.innerHTML = html; });
+}
+
+function pushFloatingBubble(data) {
+    if (!burbujasChatActivas) return;
+    if (!data || (data.type !== 'usuario' && data.type !== 'audio')) return;
+
+    floatingChatQueue.unshift({
+        type: data.type,
+        nombre: data.nombre || '',
+        msg: data.msg || '',
+        duracion: data.duracion || null,
+        avatar: data.avatar || null
+    });
+    if (floatingChatQueue.length > 2) floatingChatQueue.length = 2;
+
+    renderFloatingBubbles();
+
+    if (floatingClearTimer) clearTimeout(floatingClearTimer);
+    floatingClearTimer = setTimeout(() => {
+        floatingChatQueue = [];
+        renderFloatingBubbles();
+    }, 6500);
+}
+
 socket.on('systemLog', data => {
     if (data.type === 'evento' && typeof SoundFX !== 'undefined') SoundFX.playChime();
     if (pantallaLobby.classList.contains('activa')) {
@@ -342,8 +425,10 @@ socket.on('systemLog', data => {
     }
     if (pantallaJuegoAnfitrion.classList.contains('activa')) {
         mostrarMensajeChat(chatLogHost, data);
+        pushFloatingBubble(data);
     } else if (pantallaJuegoJugador.classList.contains('activa')) {
         mostrarMensajeChat(chatLogJugador, data);
+        pushFloatingBubble(data);
     }
 });
 
