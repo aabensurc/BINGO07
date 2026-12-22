@@ -200,9 +200,9 @@ socket.on('partidaIniciada', datos => {
     if (modalFinJuego) modalFinJuego.classList.remove('visible');
     miCartilla = datos.cartilla;
 
-    const saldoTexto = `S/. ${parseFloat(datos.saldoActual || 0).toFixed(2)}`;
-    if (displaySaldoJugador) displaySaldoJugador.textContent = parseFloat(datos.saldoActual || 0).toFixed(2);
-    if (displaySaldoAnfitrion) displaySaldoAnfitrion.textContent = saldoTexto;
+    const saldoSolo = parseFloat(datos.saldoActual || 0).toFixed(2);
+    if (displaySaldoJugador) displaySaldoJugador.textContent = saldoSolo;
+    if (displaySaldoAnfitrion) displaySaldoAnfitrion.textContent = saldoSolo;
 
     if (soyAnfitrion) {
         if (typeof HostUI !== 'undefined') HostUI.renderizarTableroVacio();
@@ -318,9 +318,9 @@ socket.on('reconexionExitosa', datos => {
     }
     soyAnfitrion = datos.esAnfitrion;
 
-    const saldoTexto = `S/. ${parseFloat(datos.saldo || 0).toFixed(2)}`;
-    if (displaySaldoJugador) displaySaldoJugador.textContent = parseFloat(datos.saldo || 0).toFixed(2);
-    if (displaySaldoAnfitrion) displaySaldoAnfitrion.textContent = saldoTexto;
+    const saldoSolo = parseFloat(datos.saldo || 0).toFixed(2);
+    if (displaySaldoJugador) displaySaldoJugador.textContent = saldoSolo;
+    if (displaySaldoAnfitrion) displaySaldoAnfitrion.textContent = saldoSolo;
 
     limpiarJuegoLocal(false);
 
