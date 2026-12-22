@@ -83,6 +83,20 @@ function generarPlayerId() {
     return crypto.randomUUID();
 }
 
+function emitirEstadoListos(clave) {
+    const partida = partidas[clave];
+    if (!partida) return;
+    if (!partida.listosSet) partida.listosSet = new Set();
+    const noHost = partida.jugadores.filter(j => !j.esAnfitrion);
+    const listosCount = noHost.filter(j => partida.listosSet.has(j.playerId)).length;
+    const restantes = Math.max(0, noHost.length - listosCount);
+    io.to(clave).emit('estadoListos', {
+        restantes,
+        total: noHost.length,
+        listos: listosCount
+    });
+}
+
 function actualizarLobby(clave, eventoInfo = null) {
     if (partidas[clave]) {
         // Ordenamos por victorias (Descendente: el que más gana arriba)
@@ -102,6 +116,7 @@ function actualizarLobby(clave, eventoInfo = null) {
         }));
 
         io.to(clave).emit('actualizarLobby', { jugadores: listaData, eventoInfo: eventoInfo });
+        if (partidas[clave].juegoIniciado) emitirEstadoListos(clave);
     }
 }
 
@@ -795,6 +810,7 @@ io.on('connection', (socket) => {
         partida.bombo = generarBombo();
         partida.fichasSorteadasSet.clear();
         partida.fichasHistorial = [];
+        partida.listosSet = new Set();
 
         partida.jugadores.forEach(jugador => {
             const socketJugador = io.sockets.sockets.get(jugador.id);
@@ -808,6 +824,7 @@ io.on('connection', (socket) => {
 
             socketJugador.emit('partidaIniciada', datosPartida);
         });
+        emitirEstadoListos(clave);
     });
 
     // -- Evento: Sortear Ficha --
@@ -829,9 +846,32 @@ io.on('connection', (socket) => {
 
         partida.fichasSorteadasSet.add(ficha.numero);
         partida.fichasHistorial.push(ficha); // ¡NUEVO! Guardamos la ficha completa
+        if (partida.listosSet) partida.listosSet.clear();
+        else partida.listosSet = new Set();
 
         console.log(`Partida ${clave}: Salió ${ficha.ficha}`);
         io.to(clave).emit('fichaAnunciada', { ficha: ficha });
+        emitirEstadoListos(clave);
+    });
+
+    // -- Evento: Jugador confirma "Listo" para la siguiente bolilla (informativo para host) --
+    socket.on('jugadorListoSiguiente', () => {
+        let clave = null;
+        let jugador = null;
+        for (const k in partidas) {
+            const found = partidas[k].jugadores.find(j => j.id === socket.id);
+            if (found) {
+                clave = k;
+                jugador = found;
+                break;
+            }
+        }
+        if (!clave || !jugador || jugador.esAnfitrion) return;
+        const partida = partidas[clave];
+        if (!partida.juegoIniciado) return;
+        if (!partida.listosSet) partida.listosSet = new Set();
+        partida.listosSet.add(jugador.playerId);
+        emitirEstadoListos(clave);
     });
 
     // -- Evento: Cantar Bingo (Con corrección de seguridad) --

@@ -263,8 +263,44 @@ socket.on('partidaIniciada', datos => {
     }
 
     sincronizarToggleFavorito();
+    resetearBtnListoJugador();
     if (!datos.esUnionTardia) {
         setTimeout(() => hablar(`Iniciando juego. ${datos.patronTexto}`), 1000);
+    }
+});
+
+const btnListoJugador = document.getElementById('btnListoJugador');
+const badgeRestantesHost = document.getElementById('badgeRestantesHost');
+
+function resetearBtnListoJugador() {
+    if (!btnListoJugador) return;
+    btnListoJugador.disabled = false;
+    btnListoJugador.classList.remove('confirmado');
+    btnListoJugador.textContent = 'Listo';
+}
+
+if (btnListoJugador) {
+    btnListoJugador.addEventListener('click', () => {
+        if (btnListoJugador.disabled) return;
+        btnListoJugador.disabled = true;
+        btnListoJugador.classList.add('confirmado');
+        btnListoJugador.textContent = '✓ Listo';
+        socket.emit('jugadorListoSiguiente');
+    });
+}
+
+socket.on('estadoListos', datos => {
+    if (!badgeRestantesHost || !datos) return;
+    const { restantes, total } = datos;
+    if (total === 0) {
+        badgeRestantesHost.textContent = '0 restantes';
+        badgeRestantesHost.classList.remove('todos-listos');
+    } else if (restantes === 0) {
+        badgeRestantesHost.textContent = '✓ Listos';
+        badgeRestantesHost.classList.add('todos-listos');
+    } else {
+        badgeRestantesHost.textContent = `${restantes} ${restantes === 1 ? 'restante' : 'restantes'}`;
+        badgeRestantesHost.classList.remove('todos-listos');
     }
 });
 
@@ -304,6 +340,7 @@ socket.on('fichaAnunciada', datos => {
     } else {
         if (typeof HostUI !== 'undefined') HostUI.marcarFicha(ficha, null);
         actualizarBolasJugador(ficha, true);
+        resetearBtnListoJugador();
         const letra = ficha.letra.split('').join(' ');
         hablar(`${letra} ${ficha.numero}`);
         const miCelda = cartillaJugador.querySelector(`.celda-3d[data-numero="${String(ficha.numero)}"]`);
