@@ -2109,25 +2109,29 @@ body.fondo-juego {
 
 .grid-cartones-guardados.grid-cartones-arcade {
     display: grid !important;
-    grid-template-columns: repeat(2, 1fr) !important;
-    gap: 14px 10px !important;
-    margin-top: 8px !important;
-    max-height: 58vh !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 16px 8px !important;
+    margin-top: 6px !important;
+    max-height: 54vh !important;
     overflow-y: auto !important;
-    padding: 12px 4px 4px !important;
+    overflow-x: hidden !important;
+    padding: 14px 2px 4px !important;
 }
 
 .carton-item-arcade {
     position: relative;
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
     align-items: center;
     background:
         linear-gradient(180deg, #fffdf6 0%, #f5e6c8 100%) padding-box,
         linear-gradient(180deg, #f5cf7a 0%, #dfa03c 45%, #b87320 100%) border-box;
-    border: 4px solid transparent;
-    border-radius: 14px;
-    padding: 16px 6px 8px;
+    border: 3px solid transparent;
+    border-radius: 13px;
+    padding: 14px 5px 7px;
     box-shadow: inset 0 0 0 1px #fff8e6, 0 3px 0 #8a5607, 0 6px 12px rgba(0, 0, 0, 0.18);
     overflow: visible;
 }
@@ -2160,42 +2164,39 @@ body.fondo-juego {
     background: #fffdf6 !important;
 }
 
-.mini-cartilla-arcade {
-    width: 100%;
-    overflow: hidden;
-    pointer-events: none;
-    margin-bottom: 8px;
-}
-
-.mini-cartilla-arcade .contenedor-cartilla-3d {
+.contenedor-cartilla-3d.mini-cartilla-arcade {
     width: 100% !important;
     max-width: 100% !important;
-    margin: 0 !important;
+    margin: 0 0 7px !important;
     padding: 3px !important;
-    border-width: 2px !important;
+    border-width: 2.5px !important;
     border-radius: 8px !important;
-    box-shadow: none !important;
+    box-shadow: inset 0 0 0 1px #fff8e6 !important;
+    pointer-events: none;
+    box-sizing: border-box !important;
 }
 
-.mini-cartilla-arcade .cartilla-grid {
-    gap: 2px !important;
+.contenedor-cartilla-3d.mini-cartilla-arcade .cartilla-grid {
+    gap: 2.5px !important;
 }
 
-.mini-cartilla-arcade .header-letra {
-    height: 18px !important;
-    font-size: 10px !important;
+.contenedor-cartilla-3d.mini-cartilla-arcade .header-letra {
+    height: 19px !important;
+    font-size: 10.5px !important;
     border-radius: 4px !important;
     border-width: 1px !important;
     -webkit-text-stroke: 0 !important;
     box-shadow: none !important;
+    padding: 0 !important;
 }
 
-.mini-cartilla-arcade .header-letra::before {
+.contenedor-cartilla-3d.mini-cartilla-arcade .header-letra::before {
     display: none !important;
 }
 
-.mini-cartilla-arcade .celda-3d {
+.contenedor-cartilla-3d.mini-cartilla-arcade .celda-3d {
     height: 22px !important;
+    min-height: 0 !important;
     font-size: 10px !important;
     border-radius: 4px !important;
     border-width: 1px !important;
@@ -2203,7 +2204,7 @@ body.fondo-juego {
     padding: 0 !important;
 }
 
-.mini-cartilla-arcade .celda-3d .icono-estrella {
+.contenedor-cartilla-3d.mini-cartilla-arcade .celda-3d .icono-estrella {
     width: 13px !important;
     height: 13px !important;
 }
@@ -2211,7 +2212,7 @@ body.fondo-juego {
 .carton-acciones-arcade {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     width: 100%;
 }
 
@@ -2244,4 +2245,29 @@ body.fondo-juego {
     align-items: center;
     justify-content: center;
     cursor: pointer;
+}
+
+/* --- TOAST / AVISO CUENTA REGRESIVA (¡ÚLTIMA OPORTUNIDAD!) ESTILO ARCADE --- */
+#avisoCuentaRegresiva {
+    font-family: 'Fredoka', 'Arial Rounded MT Bold', Arial, sans-serif !important;
+    background: linear-gradient(180deg, #ff7675 0%, #e74c3c 58%, #c0392b 100%) !important;
+    color: #fff !important;
+    border: 3px solid #ffe066 !important;
+    border-radius: 999px !important;
+    padding: 10px 22px !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+    text-shadow: 0 2px 0 rgba(110, 18, 12, 0.75);
+    box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.45),
+        0 4px 0 #8e1c14,
+        0 10px 24px rgba(0, 0, 0, 0.42) !important;
+}
+
+#avisoCuentaRegresiva #segundosRestantes {
+    color: #ffe066 !important;
+    font-weight: 800 !important;
+    font-size: 16px !important;
 }

@@ -157,10 +157,11 @@ const CardManager = {
 
             // Miniatura Visual (Reutilizamos dibujarCartillaModerna si existe)
             const divMini = document.createElement('div');
-            divMini.className = 'mini-cartilla-arcade';
             if (typeof dibujarCartillaModerna === 'function') {
                 dibujarCartillaModerna(carton.cartilla, divMini);
             }
+            // Se agrega después porque dibujarCartillaModerna reemplaza className
+            divMini.classList.add('mini-cartilla-arcade');
 
             // Fila de acciones: USAR + Papelera roja
             const acciones = document.createElement('div');
