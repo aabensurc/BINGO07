@@ -263,7 +263,7 @@ socket.on('partidaIniciada', datos => {
     }
 
     sincronizarToggleFavorito();
-    resetearBtnListoJugador();
+    ocultarBtnListoJugador();
     if (!datos.esUnionTardia) {
         setTimeout(() => hablar(`Iniciando juego. ${datos.patronTexto}`), 1000);
     }
@@ -271,20 +271,31 @@ socket.on('partidaIniciada', datos => {
 
 const btnListoJugador = document.getElementById('btnListoJugador');
 const badgeRestantesHost = document.getElementById('badgeRestantesHost');
+let listoRevealTimer = null;
 
-function resetearBtnListoJugador() {
+function ocultarBtnListoJugador() {
+    if (listoRevealTimer) { clearTimeout(listoRevealTimer); listoRevealTimer = null; }
     if (!btnListoJugador) return;
+    btnListoJugador.classList.add('oculto');
     btnListoJugador.disabled = false;
     btnListoJugador.classList.remove('confirmado');
     btnListoJugador.textContent = 'Listo';
+}
+
+function programarMostrarBtnListoJugador() {
+    ocultarBtnListoJugador();
+    if (!btnListoJugador) return;
+    // Mostrar recién al terminar la animación de caída de la bolilla (0.85s)
+    listoRevealTimer = setTimeout(() => {
+        btnListoJugador.classList.remove('oculto');
+    }, 900);
 }
 
 if (btnListoJugador) {
     btnListoJugador.addEventListener('click', () => {
         if (btnListoJugador.disabled) return;
         btnListoJugador.disabled = true;
-        btnListoJugador.classList.add('confirmado');
-        btnListoJugador.textContent = '✓ Listo';
+        btnListoJugador.classList.add('oculto');
         socket.emit('jugadorListoSiguiente');
     });
 }
@@ -296,7 +307,7 @@ socket.on('estadoListos', datos => {
         badgeRestantesHost.textContent = '0 restantes';
         badgeRestantesHost.classList.remove('todos-listos');
     } else if (restantes === 0) {
-        badgeRestantesHost.textContent = '✓ Listos';
+        badgeRestantesHost.textContent = 'Listo';
         badgeRestantesHost.classList.add('todos-listos');
     } else {
         badgeRestantesHost.textContent = `${restantes} ${restantes === 1 ? 'restante' : 'restantes'}`;
@@ -340,7 +351,7 @@ socket.on('fichaAnunciada', datos => {
     } else {
         if (typeof HostUI !== 'undefined') HostUI.marcarFicha(ficha, null);
         actualizarBolasJugador(ficha, true);
-        resetearBtnListoJugador();
+        programarMostrarBtnListoJugador();
         const letra = ficha.letra.split('').join(' ');
         hablar(`${letra} ${ficha.numero}`);
         const miCelda = cartillaJugador.querySelector(`.celda-3d[data-numero="${String(ficha.numero)}"]`);
