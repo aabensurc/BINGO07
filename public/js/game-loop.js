@@ -204,8 +204,9 @@ socket.on('partidaIniciada', datos => {
     if (displaySaldoJugador) displaySaldoJugador.textContent = saldoSolo;
     if (displaySaldoAnfitrion) displaySaldoAnfitrion.textContent = saldoSolo;
 
+    if (typeof HostUI !== 'undefined') HostUI.renderizarTableroVacio();
+
     if (soyAnfitrion) {
-        if (typeof HostUI !== 'undefined') HostUI.renderizarTableroVacio();
         if (hostPatronTexto) hostPatronTexto.textContent = "Jugando por: " + datos.patronTexto;
         if (miCartilla && typeof dibujarCartillaModerna === 'function') dibujarCartillaModerna(miCartilla, cartillaHostContainer);
         cambiarPantalla('pantalla-juego-anfitrion');
@@ -259,6 +260,7 @@ socket.on('fichaAnunciada', datos => {
             setTimeout(() => miCelda.classList.remove('llamada'), 3000);
         }
     } else {
+        if (typeof HostUI !== 'undefined') HostUI.marcarFicha(ficha, null);
         const letra = ficha.letra.split('').join(' ');
         hablar(`${letra} ${ficha.numero}`);
         const miCelda = cartillaJugador.querySelector(`.celda-3d[data-numero="${String(ficha.numero)}"]`);
@@ -368,6 +370,10 @@ socket.on('reconexionExitosa', datos => {
         }
         cambiarPantalla('pantalla-juego-anfitrion');
     } else {
+        if (typeof HostUI !== 'undefined') {
+            HostUI.renderizarTableroVacio();
+            datos.fichasHistorial.forEach(ficha => HostUI.marcarFicha(ficha));
+        }
         jugadorPatron.textContent = datos.patronTexto;
         if (displayClaveJugador) displayClaveJugador.textContent = datos.clave;
         if (typeof dibujarCartillaModerna === 'function') dibujarCartillaModerna(miCartilla, cartillaJugador);
@@ -568,3 +574,24 @@ socket.on('fuisteExpulsado', () => {
     localStorage.removeItem(PLAYER_ID_KEY);
     location.reload();
 });
+
+// Modal Tablero 1–75 (Anfitrión y Jugador)
+const modalTablero75 = document.getElementById('modalTablero75');
+const btnCerrarTablero75 = document.getElementById('btnCerrarTablero75');
+const btnCerrarTablero75X = document.getElementById('btnCerrarTablero75X');
+document.querySelectorAll('.btn-ver-tablero-75').forEach(btn => {
+    btn.addEventListener('click', () => {
+        if (modalTablero75) modalTablero75.classList.add('visible');
+    });
+});
+if (btnCerrarTablero75 && modalTablero75) {
+    btnCerrarTablero75.addEventListener('click', () => modalTablero75.classList.remove('visible'));
+}
+if (btnCerrarTablero75X && modalTablero75) {
+    btnCerrarTablero75X.addEventListener('click', () => modalTablero75.classList.remove('visible'));
+}
+if (modalTablero75) {
+    modalTablero75.addEventListener('click', e => {
+        if (e.target === modalTablero75) modalTablero75.classList.remove('visible');
+    });
+}

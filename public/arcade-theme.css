@@ -1141,3 +1141,47 @@
     align-items: center !important;
     justify-content: center !important;
 }
+
+/* Fila compacta: Jugando por + botón modal Tablero 1-75 */
+.fila-patron-tablero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    max-width: 430px;
+    width: calc(100% - 16px);
+    margin: 6px auto 8px;
+}
+
+.texto-patron-juego {
+    color: #fff;
+    font-weight: 800;
+    font-size: 13px;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    text-align: left;
+}
+
+.btn-ver-tablero-75 {
+    width: auto !important;
+    padding: 5px 12px !important;
+    font-size: 12px !important;
+    font-weight: 900 !important;
+    color: #4a2c0a !important;
+    background: linear-gradient(180deg, #fffdf6 0%, #f5e6c8 100%) !important;
+    border: 2px solid #d4943a !important;
+    border-radius: 14px !important;
+    box-shadow: 0 2px 0 #9c6419 !important;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+#modalTablero75 .contenedor-tablero-control {
+    background: transparent !important;
+    padding: 0 !important;
+    border: none !important;
+}
+
+#modalTablero75 .grid-75 {
+    max-height: 55vh;
+    overflow-y: auto;
+}
