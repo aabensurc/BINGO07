@@ -188,31 +188,34 @@
                     <div class="arcade-ribbon rojo">SALA DE ESPERA</div>
                     <button id="btnSalirLobby" class="btn-arcade-close" title="Salir de la sala">✕</button>
 
-                    <div id="lobbySalaConfigHost" class="lobby-sala-meta-row oculto">
-                        <input type="text" id="inputNombreSalaLobby" class="lobby-nombre-sala-input"
-                            maxlength="24" placeholder="Nombre de sala" title="Edita el nombre de la sala">
-                        <button type="button" id="btnGuardarNombreSala" class="btn-confirm-mini"
-                            title="Guardar nombre">✓</button>
-                        <button type="button" id="btnTogglePrivacidadSala" class="btn-privacidad-sala"
-                            title="Cambiar entre Privada y Pública">🔒 Privada</button>
-                    </div>
-                    <div id="lobbySalaInfoJugador" class="lobby-sala-info-jugador oculto"></div>
+                    <span id="lobbyNumeroDisplay" class="oculto">#---</span>
+                    <span id="lobbyClave" class="oculto">---</span>
 
-                    <div id="lobbyIdYLinkRow" class="lobby-codigo-row" style="margin-top:4px;">
-                        <strong id="lobbyNumeroDisplay" class="lobby-codigo-pill" title="ID público de la sala">#---</strong>
-                        <span id="lobbyClave" class="oculto">---</span>
+                    <div id="lobbyTopActionsRow" class="lobby-top-actions-row">
+                        <button type="button" id="btnTogglePrivacidadSala" class="btn-privacidad-sala oculto"
+                            title="Cambiar entre Privada y Pública">🔒 Privada</button>
                         <button type="button" id="btnCopiarInvitacion" class="btn-copiar-link"
                             style="background:linear-gradient(180deg,#5dade2,#2980b9); border:2px solid #1f618d; box-shadow:0 3px 0 #154360;"
                             title="Copiar enlace de invitación">📋 Copiar Link</button>
                     </div>
 
-                    <div id="lobbyPasswordBox" class="lobby-password-box oculto">
-                        <span class="lobby-pass-label">CONTRASEÑA:</span>
-                        <input type="text" id="inputPasswordSalaLobby" class="lobby-pass-input"
-                            maxlength="10" autocomplete="off" placeholder="CLAVE">
-                        <button type="button" id="btnGuardarPasswordSala" class="btn-confirm-mini"
-                            title="Guardar contraseña">✓</button>
+                    <div id="lobbySalaConfigHost" class="lobby-inputs-stack oculto">
+                        <div class="lobby-field-row">
+                            <label for="inputNombreSalaLobby" class="lobby-field-label">SALA</label>
+                            <input type="text" id="inputNombreSalaLobby" class="lobby-nombre-sala-input"
+                                maxlength="24" placeholder="Nombre de sala" title="Edita el nombre de la sala">
+                            <button type="button" id="btnGuardarNombreSala" class="btn-confirm-mini"
+                                title="Guardar nombre">✓</button>
+                        </div>
+                        <div id="lobbyPasswordBox" class="lobby-field-row oculto">
+                            <label for="inputPasswordSalaLobby" class="lobby-field-label">CLAVE</label>
+                            <input type="text" id="inputPasswordSalaLobby" class="lobby-pass-input"
+                                maxlength="10" autocomplete="off" placeholder="Contraseña">
+                            <button type="button" id="btnGuardarPasswordSala" class="btn-confirm-mini"
+                                title="Guardar contraseña">✓</button>
+                        </div>
                     </div>
+                    <div id="lobbySalaInfoJugador" class="lobby-sala-info-jugador oculto"></div>
 
                     <div id="lobby-vista-anfitrion"
                         style="width: 100%; display: flex; flex-direction: column; align-items: center;">

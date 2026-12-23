@@ -223,6 +223,7 @@ function actualizarUIInfoSala(datos) {
             inputNombreSalaLobby.value = nombreSala;
         }
         if (btnTogglePrivacidadSala) {
+            btnTogglePrivacidadSala.classList.remove('oculto');
             btnTogglePrivacidadSala.textContent = salaEsPublicaActual ? '🌐 Pública' : '🔒 Privada';
             btnTogglePrivacidadSala.classList.toggle('es-publica', salaEsPublicaActual);
         }
@@ -235,6 +236,7 @@ function actualizarUIInfoSala(datos) {
     } else {
         if (lobbySalaConfigHost) lobbySalaConfigHost.classList.add('oculto');
         if (lobbyPasswordBox) lobbyPasswordBox.classList.add('oculto');
+        if (btnTogglePrivacidadSala) btnTogglePrivacidadSala.classList.add('oculto');
         if (lobbySalaInfoJugador) {
             lobbySalaInfoJugador.classList.remove('oculto');
             lobbySalaInfoJugador.textContent = salaEsPublicaActual
