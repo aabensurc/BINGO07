@@ -304,13 +304,13 @@ socket.on('estadoListos', datos => {
     if (!badgeRestantesHost || !datos) return;
     const { restantes, total } = datos;
     if (total === 0) {
-        badgeRestantesHost.textContent = '0 restantes';
+        badgeRestantesHost.textContent = '0 rest.';
         badgeRestantesHost.classList.remove('todos-listos');
     } else if (restantes === 0) {
         badgeRestantesHost.textContent = 'Listo';
         badgeRestantesHost.classList.add('todos-listos');
     } else {
-        badgeRestantesHost.textContent = `${restantes} ${restantes === 1 ? 'restante' : 'restantes'}`;
+        badgeRestantesHost.textContent = `${restantes} rest.`;
         badgeRestantesHost.classList.remove('todos-listos');
     }
 });
