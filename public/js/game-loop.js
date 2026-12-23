@@ -126,6 +126,10 @@ socket.on('partidaCreada', datos => {
     lobbyVistaJugador.style.display = 'none';
 
     if (nombreAnfitrionDisplay) nombreAnfitrionDisplay.textContent = miNombre || "Anfitrión";
+    window.salaNumeroActual = datos.numeroSala || 0;
+    window.salaPasswordActual = datos.password || datos.clave || '';
+    const numDisp = document.getElementById('lobbyNumeroDisplay');
+    if (numDisp) numDisp.textContent = datos.numeroSala ? `#${datos.numeroSala}` : `#${datos.clave}`;
     if (typeof aplicarEstadoVozSala === 'function') aplicarEstadoVozSala(datos.vozHabilitada);
     if (typeof actualizarUIInfoSala === 'function') actualizarUIInfoSala(datos);
     cambiarPantalla('pantalla-lobby');
@@ -135,6 +139,9 @@ socket.on('unionExitosa', datos => {
     soyAnfitrion = false;
     localStorage.setItem(PLAYER_ID_KEY, datos.playerId);
     lobbyClave.textContent = datos.clave;
+    window.salaNumeroActual = datos.numeroSala || 0;
+    const numDisp = document.getElementById('lobbyNumeroDisplay');
+    if (numDisp) numDisp.textContent = datos.numeroSala ? `#${datos.numeroSala}` : `#${datos.clave}`;
     const modalUnirse = document.getElementById('modalUnirseSala');
     if (modalUnirse) modalUnirse.classList.remove('visible');
 

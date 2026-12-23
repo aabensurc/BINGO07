@@ -62,9 +62,7 @@ function construirListaSalas() {
             jugadoresCount: p.jugadores.length,
             enJuego: !!p.juegoIniciado,
             esPublica: !!p.esPublica,
-            patronTexto: NOMBRES_PATRONES[p.patronJuego] || 'Línea Simple',
-            // SEGURIDAD: nunca enviamos la clave de una sala privada en la lista pública
-            clavePublica: p.esPublica ? p.clave : null
+            patronTexto: NOMBRES_PATRONES[p.patronJuego] || 'Línea Simple'
         };
     });
 }
@@ -585,6 +583,7 @@ io.on('connection', (socket) => {
         const numeroSala = ++contadorSalas;
         partidas[clave] = {
             clave: clave,
+            password: clave,
             numeroSala: numeroSala,
             nombreSala: `Sala #${numeroSala}`,
             esPublica: false,
@@ -623,6 +622,7 @@ io.on('connection', (socket) => {
         socket.join(clave);
         socket.emit('partidaCreada', {
             clave: clave,
+            password: partidas[clave].password,
             playerId: playerId,
             numeroSala: partidas[clave].numeroSala,
             nombreSala: partidas[clave].nombreSala,
@@ -635,14 +635,14 @@ io.on('connection', (socket) => {
         enviarMensajeSistema(clave, `${nombreAnfitrion} ha creado la partida. ¡Bienvenido!`, 'evento');
     });
 
-    // -- Evento: Pedir lista de salas (Públicas + Privadas sin exponer claves privadas) --
+    // -- Evento: Pedir lista de salas (Públicas + Privadas sin exponer contraseñas privadas) --
     socket.on('pedirListaSalas', () => {
         socket.emit('listaSalasActualizada', { salas: construirListaSalas() });
     });
 
-    // -- Evento: Actualizar nombre / privacidad de sala (solo Anfitrión) --
+    // -- Evento: Actualizar nombre / privacidad / contraseña de sala (solo Anfitrión) --
     socket.on('actualizarConfigSala', (datos) => {
-        const { nombreSala, esPublica } = datos || {};
+        const { nombreSala, esPublica, password } = datos || {};
         let clave = null;
         for (const k in partidas) {
             if (partidas[k].anfitrionId === socket.id) {
@@ -660,6 +660,13 @@ io.on('connection', (socket) => {
             p.esPublica = esPublica;
             p.vozHabilitada = esPublica ? PERMITIR_AUDIO_EN_SALAS_PUBLICAS : true;
         }
+        if (typeof password === 'string') {
+            const passLimpia = password.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
+            if (passLimpia.length >= 3) {
+                p.password = passLimpia;
+                socket.emit('passwordSalaActualizada', { password: p.password });
+            }
+        }
         p.ultimaActividad = Date.now();
         io.to(clave).emit('configSalaActualizada', {
             numeroSala: p.numeroSala,
@@ -670,9 +677,10 @@ io.on('connection', (socket) => {
         emitirListaSalas();
     });
 
-    // -- Evento: Unirse a Partida (MODIFICADO: Permite entrada tardía + Stats + Evita duplicados + Anti-fuerza bruta) --
+    // -- Evento: Unirse a Partida (por numeroSala o clave + contraseña si es privada) --
     socket.on('unirsePartida', (datos) => {
-        const { nombre, clave } = datos;
+        const { nombre, numeroSala, password } = datos || {};
+        let clave = datos && datos.clave ? String(datos.clave).trim().toUpperCase() : null;
 
         const st = obtenerEstadoSpam(socket.id);
         const now = Date.now();
@@ -682,13 +690,42 @@ io.on('connection', (socket) => {
             return;
         }
 
-        if (!partidas[clave]) {
+        // Resolver sala por numeroSala si fue enviado
+        let partida = null;
+        if (numeroSala !== undefined && numeroSala !== null && numeroSala !== '') {
+            const num = parseInt(numeroSala, 10);
+            const foundKey = Object.keys(partidas).find(k => partidas[k].numeroSala === num);
+            if (foundKey) {
+                clave = foundKey;
+                partida = partidas[foundKey];
+            }
+        } else if (clave && partidas[clave]) {
+            partida = partidas[clave];
+        } else if (clave) {
+            // Fallback por si un usuario escribe la contraseña directamente en un link antiguo
+            const byNum = Object.keys(partidas).find(k => String(partidas[k].numeroSala) === clave);
+            if (byNum) {
+                clave = byNum;
+                partida = partidas[byNum];
+            }
+        }
+
+        if (!partida || !clave) {
             st.badCodeTimes.push(now);
-            socket.emit('errorUnion', 'Error: Esa clave de partida no existe.');
+            socket.emit('errorUnion', 'Error: Esa sala no existe.');
             return;
         }
 
-        const partida = partidas[clave];
+        // Si es privada, verificar contraseña (o clave original)
+        if (!partida.esPublica) {
+            const esperada = String(partida.password || partida.clave).toUpperCase();
+            const recibida = String(password || datos.clave || '').trim().toUpperCase();
+            if (!recibida || recibida !== esperada) {
+                st.badCodeTimes.push(now);
+                socket.emit('errorUnion', 'Contraseña incorrecta para esta sala privada.');
+                return;
+            }
+        }
         partida.ultimaActividad = Date.now();
         const playerId = datos.playerId || generarPlayerId();
 

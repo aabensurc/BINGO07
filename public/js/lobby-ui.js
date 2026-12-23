@@ -187,12 +187,33 @@ if (checkGuardarFavoritoHost) {
 const lobbySalaConfigHost = document.getElementById('lobbySalaConfigHost');
 const lobbySalaInfoJugador = document.getElementById('lobbySalaInfoJugador');
 const inputNombreSalaLobby = document.getElementById('inputNombreSalaLobby');
+const btnGuardarNombreSala = document.getElementById('btnGuardarNombreSala');
 const btnTogglePrivacidadSala = document.getElementById('btnTogglePrivacidadSala');
+const lobbyPasswordBox = document.getElementById('lobbyPasswordBox');
+const inputPasswordSalaLobby = document.getElementById('inputPasswordSalaLobby');
+const btnGuardarPasswordSala = document.getElementById('btnGuardarPasswordSala');
 let salaEsPublicaActual = false;
+
+function flashCheckBtn(btn) {
+    if (!btn) return;
+    btn.classList.add('saved');
+    setTimeout(() => btn.classList.remove('saved'), 900);
+}
 
 function actualizarUIInfoSala(datos) {
     if (!datos) return;
     if (typeof datos.esPublica === 'boolean') salaEsPublicaActual = datos.esPublica;
+    if (datos.numeroSala) {
+        window.salaNumeroActual = datos.numeroSala;
+        const numDisp = document.getElementById('lobbyNumeroDisplay');
+        if (numDisp) numDisp.textContent = `#${datos.numeroSala}`;
+    }
+    if (datos.password) {
+        window.salaPasswordActual = datos.password;
+        if (inputPasswordSalaLobby && document.activeElement !== inputPasswordSalaLobby) {
+            inputPasswordSalaLobby.value = datos.password;
+        }
+    }
     const nombreSala = datos.nombreSala || (datos.numeroSala ? `Sala #${datos.numeroSala}` : 'Sala');
 
     if (soyAnfitrion) {
@@ -205,8 +226,15 @@ function actualizarUIInfoSala(datos) {
             btnTogglePrivacidadSala.textContent = salaEsPublicaActual ? '🌐 Pública' : '🔒 Privada';
             btnTogglePrivacidadSala.classList.toggle('es-publica', salaEsPublicaActual);
         }
+        if (lobbyPasswordBox) {
+            lobbyPasswordBox.classList.toggle('oculto', salaEsPublicaActual);
+        }
+        if (inputPasswordSalaLobby && !inputPasswordSalaLobby.value && window.salaPasswordActual) {
+            inputPasswordSalaLobby.value = window.salaPasswordActual;
+        }
     } else {
         if (lobbySalaConfigHost) lobbySalaConfigHost.classList.add('oculto');
+        if (lobbyPasswordBox) lobbyPasswordBox.classList.add('oculto');
         if (lobbySalaInfoJugador) {
             lobbySalaInfoJugador.classList.remove('oculto');
             lobbySalaInfoJugador.textContent = salaEsPublicaActual
@@ -216,19 +244,45 @@ function actualizarUIInfoSala(datos) {
     }
 }
 
+function guardarNombreSala() {
+    if (!soyAnfitrion || !inputNombreSalaLobby) return;
+    const val = inputNombreSalaLobby.value.trim();
+    if (!val) return;
+    socket.emit('actualizarConfigSala', { nombreSala: val });
+    inputNombreSalaLobby.blur();
+    flashCheckBtn(btnGuardarNombreSala);
+}
+
 if (inputNombreSalaLobby) {
-    const guardarNombreSala = () => {
-        if (!soyAnfitrion) return;
-        const val = inputNombreSalaLobby.value.trim();
-        if (val) socket.emit('actualizarConfigSala', { nombreSala: val });
-    };
-    inputNombreSalaLobby.addEventListener('change', guardarNombreSala);
     inputNombreSalaLobby.addEventListener('keydown', e => {
-        if (e.key === 'Enter') {
-            guardarNombreSala();
-            inputNombreSalaLobby.blur();
-        }
+        if (e.key === 'Enter') guardarNombreSala();
     });
+}
+if (btnGuardarNombreSala) {
+    btnGuardarNombreSala.addEventListener('click', guardarNombreSala);
+}
+
+function guardarPasswordSala() {
+    if (!soyAnfitrion || !inputPasswordSalaLobby) return;
+    const val = inputPasswordSalaLobby.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
+    if (val.length < 3) {
+        alert('La contraseña debe tener al menos 3 letras o números.');
+        return;
+    }
+    inputPasswordSalaLobby.value = val;
+    window.salaPasswordActual = val;
+    socket.emit('actualizarConfigSala', { password: val });
+    inputPasswordSalaLobby.blur();
+    flashCheckBtn(btnGuardarPasswordSala);
+}
+
+if (inputPasswordSalaLobby) {
+    inputPasswordSalaLobby.addEventListener('keydown', e => {
+        if (e.key === 'Enter') guardarPasswordSala();
+    });
+}
+if (btnGuardarPasswordSala) {
+    btnGuardarPasswordSala.addEventListener('click', guardarPasswordSala);
 }
 
 if (btnTogglePrivacidadSala) {
@@ -237,12 +291,20 @@ if (btnTogglePrivacidadSala) {
         salaEsPublicaActual = !salaEsPublicaActual;
         btnTogglePrivacidadSala.textContent = salaEsPublicaActual ? '🌐 Pública' : '🔒 Privada';
         btnTogglePrivacidadSala.classList.toggle('es-publica', salaEsPublicaActual);
+        if (lobbyPasswordBox) lobbyPasswordBox.classList.toggle('oculto', salaEsPublicaActual);
         socket.emit('actualizarConfigSala', { esPublica: salaEsPublicaActual });
     });
 }
 
 socket.on('configSalaActualizada', datos => {
     actualizarUIInfoSala(datos);
+});
+
+socket.on('passwordSalaActualizada', datos => {
+    if (datos && datos.password) {
+        window.salaPasswordActual = datos.password;
+        if (inputPasswordSalaLobby) inputPasswordSalaLobby.value = datos.password;
+    }
 });
 
 socket.on('actualizarLobby', datos => {

@@ -2876,3 +2876,64 @@ body.voz-deshabilitada .btn-mic {
     border-radius: 10px !important;
     white-space: nowrap;
 }
+
+.btn-confirm-mini {
+    width: 30px !important;
+    min-width: 30px !important;
+    height: 30px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 9px !important;
+    background: linear-gradient(180deg, #58e058 0%, #27ae60 100%) !important;
+    color: #fff !important;
+    border: 1.5px solid #1e8449 !important;
+    box-shadow: 0 2px 0 #186a3b !important;
+    font-size: 14px !important;
+    font-weight: 900 !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.btn-confirm-mini.saved {
+    transform: scale(1.1);
+    filter: brightness(1.15);
+}
+
+.lobby-password-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    margin-top: 6px;
+}
+
+.lobby-pass-label {
+    font-size: 10px;
+    font-weight: 800;
+    color: #8d6334;
+    letter-spacing: 0.6px;
+    white-space: nowrap;
+}
+
+.lobby-pass-input {
+    width: 96px !important;
+    margin: 0 !important;
+    padding: 4px 8px !important;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-family: 'Fredoka', 'Arial Rounded MT Bold', Arial, sans-serif !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    color: #4a2c0a !important;
+    background: #fffdf6 !important;
+    border: 1.5px solid #d4943a !important;
+    border-radius: 9px !important;
+}
+
+.panel-pass-privada {
+    padding: 6px 2px 2px;
+}

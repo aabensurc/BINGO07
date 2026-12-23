@@ -190,19 +190,28 @@
 
                     <div id="lobbySalaConfigHost" class="lobby-sala-meta-row oculto">
                         <input type="text" id="inputNombreSalaLobby" class="lobby-nombre-sala-input"
-                            maxlength="24" placeholder="Nombre de sala" title="Toca para editar el nombre de la sala">
+                            maxlength="24" placeholder="Nombre de sala" title="Edita el nombre de la sala">
+                        <button type="button" id="btnGuardarNombreSala" class="btn-confirm-mini"
+                            title="Guardar nombre">✓</button>
                         <button type="button" id="btnTogglePrivacidadSala" class="btn-privacidad-sala"
                             title="Cambiar entre Privada y Pública">🔒 Privada</button>
                     </div>
                     <div id="lobbySalaInfoJugador" class="lobby-sala-info-jugador oculto"></div>
 
-                    <div style="font-size:11px; font-weight:800; color:#8d6334; letter-spacing:1px; margin-top:4px; text-align:center; width:100%;">
-                        CÓDIGO DE PARTIDA</div>
-                    <div class="lobby-codigo-row">
-                        <strong id="lobbyClave" class="lobby-codigo-pill">---</strong>
+                    <div id="lobbyIdYLinkRow" class="lobby-codigo-row" style="margin-top:4px;">
+                        <strong id="lobbyNumeroDisplay" class="lobby-codigo-pill" title="ID público de la sala">#---</strong>
+                        <span id="lobbyClave" class="oculto">---</span>
                         <button type="button" id="btnCopiarInvitacion" class="btn-copiar-link"
                             style="background:linear-gradient(180deg,#5dade2,#2980b9); border:2px solid #1f618d; box-shadow:0 3px 0 #154360;"
                             title="Copiar enlace de invitación">📋 Copiar Link</button>
+                    </div>
+
+                    <div id="lobbyPasswordBox" class="lobby-password-box oculto">
+                        <span class="lobby-pass-label">CONTRASEÑA:</span>
+                        <input type="text" id="inputPasswordSalaLobby" class="lobby-pass-input"
+                            maxlength="10" autocomplete="off" placeholder="CLAVE">
+                        <button type="button" id="btnGuardarPasswordSala" class="btn-confirm-mini"
+                            title="Guardar contraseña">✓</button>
                     </div>
 
                     <div id="lobby-vista-anfitrion"
@@ -558,31 +567,38 @@
         </div>
     </div>
 
-    <!-- MODAL UNIRSE A SALA (Con código | Salas) -->
+    <!-- MODAL UNIRSE A SALA (Públicas | Privadas) -->
     <div id="modalUnirseSala" class="modal-overlay">
         <div class="modal-contenido arcade-modal-card" style="max-width: 390px !important;">
             <div class="arcade-ribbon">UNIRSE A SALA</div>
             <button type="button" id="btnCerrarUnirse" class="btn-arcade-close">✕</button>
 
             <div class="arcade-tabs unirse-tabs">
-                <button type="button" id="tabUnirseCodigo" class="tab-btn activo">🔑 Con código</button>
-                <button type="button" id="tabUnirseSalas" class="tab-btn">🏠 Salas</button>
+                <button type="button" id="tabUnirsePublicas" class="tab-btn activo">🌐 Públicas</button>
+                <button type="button" id="tabUnirsePrivadas" class="tab-btn">🔒 Privadas</button>
             </div>
 
-            <div id="panelUnirseCodigo">
-                <p id="hintUnirseCodigo" style="font-size:13px; margin:4px 0 12px; color:#6b451a;">Ingresa el código de 4 letras de la sala:</p>
-                <input type="text" id="inputClave" class="arcade-input" placeholder="EJ: 2BLF" maxlength="4"
-                    autocomplete="off" style="text-transform:uppercase; font-size:22px !important; letter-spacing:4px;">
-                <p id="errorUnirseModal" class="arcade-error oculto"></p>
-                <button type="button" id="btnUnirsePartida" class="btn-arcade btn-arcade-verde" style="margin-bottom:0;">▶
-                    ENTRAR</button>
-            </div>
-
-            <div id="panelUnirseSalas" class="oculto">
-                <div id="listaSalasDisponibles" class="lista-salas-arcade">
-                    <div class="salas-vacio">Cargando salas...</div>
+            <div id="panelUnirsePublicas">
+                <div id="listaSalasPublicas" class="lista-salas-arcade">
+                    <div class="salas-vacio">No hay salas públicas abiertas.</div>
                 </div>
                 <p id="errorUnirseSalas" class="arcade-error oculto"></p>
+            </div>
+
+            <div id="panelUnirsePrivadas" class="oculto">
+                <div id="listaSalasPrivadas" class="lista-salas-arcade">
+                    <div class="salas-vacio">No hay salas privadas activas.</div>
+                </div>
+                <div id="panelPasswordPrivada" class="panel-pass-privada oculto">
+                    <p id="hintUnirsePrivada" style="font-size:13px; margin:4px 0 8px; color:#6b451a; font-weight:700;">Ingresa la contraseña:</p>
+                    <input type="text" id="inputClave" class="arcade-input" placeholder="EJ: 2BLF" maxlength="10"
+                        autocomplete="off" style="text-transform:uppercase; font-size:20px !important; letter-spacing:3px; margin-bottom:8px;">
+                    <p id="errorUnirseModal" class="arcade-error oculto"></p>
+                    <div style="display:flex; gap:8px;">
+                        <button type="button" id="btnVolverListaPrivadas" class="btn-arcade btn-arcade-azul" style="flex:0.6; margin:0; font-size:12px;">← Volver</button>
+                        <button type="button" id="btnUnirsePartida" class="btn-arcade btn-arcade-verde" style="flex:1; margin:0;">▶ ENTRAR</button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

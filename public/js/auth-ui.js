@@ -236,83 +236,114 @@ function abrirModalPerfilLogros() {
     modalPerfilLogros.classList.add('visible');
 }
 
-// Modales de Inicio
-const tabUnirseCodigo = document.getElementById('tabUnirseCodigo');
-const tabUnirseSalas = document.getElementById('tabUnirseSalas');
-const panelUnirseCodigo = document.getElementById('panelUnirseCodigo');
-const panelUnirseSalas = document.getElementById('panelUnirseSalas');
-const hintUnirseCodigo = document.getElementById('hintUnirseCodigo');
-const listaSalasDisponibles = document.getElementById('listaSalasDisponibles');
+// Modales de Inicio (Públicas | Privadas)
+const tabUnirsePublicas = document.getElementById('tabUnirsePublicas');
+const tabUnirsePrivadas = document.getElementById('tabUnirsePrivadas');
+const panelUnirsePublicas = document.getElementById('panelUnirsePublicas');
+const panelUnirsePrivadas = document.getElementById('panelUnirsePrivadas');
+const listaSalasPublicas = document.getElementById('listaSalasPublicas');
+const listaSalasPrivadas = document.getElementById('listaSalasPrivadas');
+const panelPasswordPrivada = document.getElementById('panelPasswordPrivada');
+const hintUnirsePrivada = document.getElementById('hintUnirsePrivada');
+const btnVolverListaPrivadas = document.getElementById('btnVolverListaPrivadas');
 const errorUnirseSalas = document.getElementById('errorUnirseSalas');
+let salaPrivadaSeleccionada = null;
 
-function cambiarTabUnirse(modo) {
-    const esCodigo = modo === 'codigo';
-    if (tabUnirseCodigo) tabUnirseCodigo.classList.toggle('activo', esCodigo);
-    if (tabUnirseSalas) tabUnirseSalas.classList.toggle('activo', !esCodigo);
-    if (panelUnirseCodigo) panelUnirseCodigo.classList.toggle('oculto', !esCodigo);
-    if (panelUnirseSalas) panelUnirseSalas.classList.toggle('oculto', esCodigo);
-    if (!esCodigo) {
-        socket.emit('pedirListaSalas');
-    }
+function mostrarListaPrivadas() {
+    salaPrivadaSeleccionada = null;
+    if (listaSalasPrivadas) listaSalasPrivadas.classList.remove('oculto');
+    if (panelPasswordPrivada) panelPasswordPrivada.classList.add('oculto');
+    if (errorUnirseModal) mostrarErrorFlotante(errorUnirseModal, '', true);
 }
 
-if (tabUnirseCodigo) tabUnirseCodigo.addEventListener('click', () => {
-    if (hintUnirseCodigo) hintUnirseCodigo.textContent = 'Ingresa el código de 4 letras de la sala:';
-    cambiarTabUnirse('codigo');
-});
-if (tabUnirseSalas) tabUnirseSalas.addEventListener('click', () => cambiarTabUnirse('salas'));
+function cambiarTabUnirse(modo) {
+    const esPublicas = modo === 'publicas';
+    if (tabUnirsePublicas) tabUnirsePublicas.classList.toggle('activo', esPublicas);
+    if (tabUnirsePrivadas) tabUnirsePrivadas.classList.toggle('activo', !esPublicas);
+    if (panelUnirsePublicas) panelUnirsePublicas.classList.toggle('oculto', !esPublicas);
+    if (panelUnirsePrivadas) panelUnirsePrivadas.classList.toggle('oculto', esPublicas);
+    if (!esPublicas) mostrarListaPrivadas();
+    socket.emit('pedirListaSalas');
+}
+
+if (tabUnirsePublicas) tabUnirsePublicas.addEventListener('click', () => cambiarTabUnirse('publicas'));
+if (tabUnirsePrivadas) tabUnirsePrivadas.addEventListener('click', () => cambiarTabUnirse('privadas'));
+if (btnVolverListaPrivadas) btnVolverListaPrivadas.addEventListener('click', mostrarListaPrivadas);
 
 function escaparSalaHtml(str) {
     return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-function renderizarListaSalas(salas) {
-    if (!listaSalasDisponibles) return;
-    if (!Array.isArray(salas) || salas.length === 0) {
-        listaSalasDisponibles.innerHTML = '<div class="salas-vacio">No hay salas activas ahora mismo.<br>¡Crea una partida para empezar!</div>';
-        return;
-    }
-    listaSalasDisponibles.innerHTML = '';
-    salas.forEach(s => {
-        const row = document.createElement('div');
-        row.className = 'sala-row-arcade';
-        const icono = s.esPublica ? '🌐' : '🔒';
-        const estadoTxt = s.enJuego ? 'En juego' : 'Esperando';
-        const extra = s.esPublica ? 'Solo texto' : 'Con código';
-        const btnCls = s.esPublica ? 'btn-arcade-verde' : 'btn-arcade-naranja';
-        const btnTxt = s.esPublica ? 'ENTRAR' : '🔑 CÓDIGO';
+function crearFilaSala(s, esPublica) {
+    const row = document.createElement('div');
+    row.className = 'sala-row-arcade';
+    const icono = esPublica ? '🌐' : '🔒';
+    const estadoTxt = s.enJuego ? 'En juego' : 'Esperando';
+    const extra = esPublica ? 'Solo texto' : 'Con clave';
+    const btnCls = esPublica ? 'btn-arcade-verde' : 'btn-arcade-naranja';
+    const btnTxt = esPublica ? 'ENTRAR' : '🔑 ENTRAR';
 
-        row.innerHTML = `
-            <div class="sala-row-info">
-                <div class="sala-row-titulo">${icono} ${escaparSalaHtml(s.nombreSala)}</div>
-                <div class="sala-row-sub">${escaparSalaHtml(s.anfitrion)} · ${s.jugadoresCount} jug. · ${estadoTxt} · ${extra}</div>
-            </div>
-            <button type="button" class="btn-arcade ${btnCls} btn-entrar-sala-lista">${btnTxt}</button>
-        `;
-        const btn = row.querySelector('button');
-        btn.addEventListener('click', () => {
-            if (s.esPublica && s.clavePublica) {
-                const nombre = usuarioLogueadoNombre || (inputNombre ? inputNombre.value.trim() : '') || miNombre;
-                if (!nombre) {
-                    if (errorUnirseSalas) mostrarErrorFlotante(errorUnirseSalas, 'Primero elige tu nombre en "Cuenta / Logros".');
-                    return;
-                }
-                miNombre = nombre;
-                localStorage.setItem('bingoNombre', nombre);
-                const playerId = localStorage.getItem(PLAYER_ID_KEY);
-                if (errorUnirseSalas) mostrarErrorFlotante(errorUnirseSalas, '', true);
-                socket.emit('unirsePartida', { nombre, clave: s.clavePublica, playerId });
-            } else {
-                if (hintUnirseCodigo) hintUnirseCodigo.textContent = `🔒 "${s.nombreSala}" es privada. Ingresa su código de 4 letras:`;
-                cambiarTabUnirse('codigo');
-                if (inputClave) {
-                    inputClave.value = '';
-                    inputClave.focus();
-                }
+    row.innerHTML = `
+        <div class="sala-row-info">
+            <div class="sala-row-titulo">${icono} ${escaparSalaHtml(s.nombreSala)} <small style="opacity:0.7;">#${s.numeroSala}</small></div>
+            <div class="sala-row-sub">${escaparSalaHtml(s.anfitrion)} · ${s.jugadoresCount} jug. · ${estadoTxt} · ${extra}</div>
+        </div>
+        <button type="button" class="btn-arcade ${btnCls} btn-entrar-sala-lista">${btnTxt}</button>
+    `;
+    const btn = row.querySelector('button');
+    btn.addEventListener('click', () => {
+        if (esPublica) {
+            const nombre = usuarioLogueadoNombre || miNombre || (inputNombre ? inputNombre.value.trim() : '');
+            if (nombre.length < 2) {
+                if (errorUnirseSalas) mostrarErrorFlotante(errorUnirseSalas, 'Primero elige tu nombre en "Cuenta / Logros".');
+                return;
             }
-        });
-        listaSalasDisponibles.appendChild(row);
+            miNombre = nombre;
+            let playerId = localStorage.getItem('bingoAuthPlayerId') || localStorage.getItem(PLAYER_ID_KEY);
+            if (!playerId) {
+                playerId = Date.now().toString(36) + Math.random().toString(36).substring(2, 5);
+            }
+            localStorage.setItem(PLAYER_ID_KEY, playerId);
+            if (errorUnirseSalas) mostrarErrorFlotante(errorUnirseSalas, '', true);
+            socket.emit('unirsePartida', { nombre: miNombre, numeroSala: s.numeroSala, playerId });
+        } else {
+            salaPrivadaSeleccionada = s.numeroSala;
+            if (listaSalasPrivadas) listaSalasPrivadas.classList.add('oculto');
+            if (panelPasswordPrivada) panelPasswordPrivada.classList.remove('oculto');
+            if (hintUnirsePrivada) hintUnirsePrivada.textContent = `🔒 "${s.nombreSala}" (#${s.numeroSala}) — Ingresa la contraseña:`;
+            if (errorUnirseModal) mostrarErrorFlotante(errorUnirseModal, '', true);
+            if (btnUnirsePartida) btnUnirsePartida.disabled = false;
+            if (inputClave) {
+                inputClave.disabled = false;
+                inputClave.value = '';
+                inputClave.focus();
+            }
+        }
     });
+    return row;
+}
+
+function renderizarListaSalas(salas) {
+    const arr = Array.isArray(salas) ? salas : [];
+    const publicas = arr.filter(s => s.esPublica);
+    const privadas = arr.filter(s => !s.esPublica);
+
+    if (listaSalasPublicas) {
+        if (publicas.length === 0) {
+            listaSalasPublicas.innerHTML = '<div class="salas-vacio">No hay salas públicas abiertas.<br>¡Crea una y ponla en 🌐 Pública!</div>';
+        } else {
+            listaSalasPublicas.innerHTML = '';
+            publicas.forEach(s => listaSalasPublicas.appendChild(crearFilaSala(s, true)));
+        }
+    }
+    if (listaSalasPrivadas) {
+        if (privadas.length === 0) {
+            listaSalasPrivadas.innerHTML = '<div class="salas-vacio">No hay salas privadas activas.</div>';
+        } else {
+            listaSalasPrivadas.innerHTML = '';
+            privadas.forEach(s => listaSalasPrivadas.appendChild(crearFilaSala(s, false)));
+        }
+    }
 }
 
 socket.on('listaSalasActualizada', datos => {
@@ -327,11 +358,8 @@ if (btnAbrirUnirse && modalUnirseSala) {
         if (errorUnirseSalas) mostrarErrorFlotante(errorUnirseSalas, '', true);
         if (btnUnirsePartida) btnUnirsePartida.disabled = false;
         if (inputClave) inputClave.disabled = false;
-        if (hintUnirseCodigo) hintUnirseCodigo.textContent = 'Ingresa el código de 4 letras de la sala:';
-        cambiarTabUnirse('codigo');
+        cambiarTabUnirse('publicas');
         modalUnirseSala.classList.add('visible');
-        socket.emit('pedirListaSalas');
-        if (inputClave && !inputClave.value) inputClave.focus();
     });
 }
 if (btnCerrarUnirse && modalUnirseSala) {
@@ -431,8 +459,8 @@ if (btnUnirsePartida) {
             }
             return;
         }
-        if (clave.length !== 4) {
-            if (errorUnirseModal) mostrarErrorFlotante(errorUnirseModal, 'La clave de la sala debe ser de 4 caracteres.');
+        if (clave.length < 3) {
+            if (errorUnirseModal) mostrarErrorFlotante(errorUnirseModal, 'Ingresa la contraseña de la sala (mín. 3 caracteres).');
             return;
         }
 
@@ -443,7 +471,13 @@ if (btnUnirsePartida) {
         }
         localStorage.setItem(PLAYER_ID_KEY, playerId);
 
-        socket.emit('unirsePartida', { nombre: miNombre, clave: clave, playerId: playerId });
+        const payload = { nombre: miNombre, password: clave, playerId: playerId };
+        if (salaPrivadaSeleccionada !== null) {
+            payload.numeroSala = salaPrivadaSeleccionada;
+        } else {
+            payload.clave = clave;
+        }
+        socket.emit('unirsePartida', payload);
         btnUnirsePartida.disabled = true;
         if (inputClave) inputClave.disabled = true;
     });
@@ -649,24 +683,59 @@ socket.on('connect', () => {
     }
 });
 
-// Enlace directo ?sala=XXXX
+// Enlace directo ?sala=101 o ?sala=101&clave=2BLF
 (function initInviteLinks() {
     const params = new URLSearchParams(window.location.search);
     const salaParam = params.get('sala');
-    if (salaParam && inputClave) {
-        const clean = salaParam.trim().toUpperCase().slice(0, 4);
-        if (clean.length === 4) {
-            inputClave.value = clean;
-            if (modalUnirseSala) modalUnirseSala.classList.add('visible');
-        }
+    const claveParam = params.get('clave');
+    if (salaParam) {
+        const cleanSala = salaParam.trim();
+        const cleanClave = claveParam ? claveParam.trim().toUpperCase() : '';
+        const intentarAutoJoin = () => {
+            const nombreAUsar = usuarioLogueadoNombre || miNombre || (inputNombre ? inputNombre.value.trim() : '');
+            if (nombreAUsar.length >= 2) {
+                miNombre = nombreAUsar;
+                let playerId = localStorage.getItem('bingoAuthPlayerId') || localStorage.getItem(PLAYER_ID_KEY);
+                if (!playerId) playerId = Date.now().toString(36) + Math.random().toString(36).substring(2, 5);
+                localStorage.setItem(PLAYER_ID_KEY, playerId);
+                const payload = { nombre: miNombre, playerId };
+                if (/^\d+$/.test(cleanSala)) {
+                    payload.numeroSala = parseInt(cleanSala, 10);
+                    if (cleanClave) payload.password = cleanClave;
+                } else {
+                    payload.clave = cleanSala.toUpperCase();
+                    if (cleanClave) payload.password = cleanClave;
+                }
+                socket.emit('unirsePartida', payload);
+            } else {
+                if (modalCuenta) {
+                    cambiarModoLogin('invitado');
+                    modalCuenta.classList.add('visible');
+                    if (errorFlotanteInvitado) mostrarErrorFlotante(errorFlotanteInvitado, 'Ingresa tu nombre para entrar a la sala invitada.');
+                }
+                if (inputClave && cleanClave) inputClave.value = cleanClave;
+            }
+        };
+        setTimeout(intentarAutoJoin, 450);
     }
 
     const btnCopiar = document.getElementById('btnCopiarInvitacion');
     if (btnCopiar) {
         btnCopiar.addEventListener('click', async () => {
-            const clave = lobbyClave ? lobbyClave.textContent.trim() : '';
-            if (!clave || clave === '---') return;
-            const url = `${window.location.origin}/?sala=${encodeURIComponent(clave)}`;
+            const numSala = window.salaNumeroActual;
+            const claveFallback = lobbyClave ? lobbyClave.textContent.trim() : '';
+            const pass = window.salaPasswordActual || claveFallback;
+            let url = '';
+            if (numSala) {
+                url = `${window.location.origin}/?sala=${encodeURIComponent(numSala)}`;
+                if (!salaEsPublicaActual && pass && pass !== '---') {
+                    url += `&clave=${encodeURIComponent(pass)}`;
+                }
+            } else if (claveFallback && claveFallback !== '---') {
+                url = `${window.location.origin}/?sala=${encodeURIComponent(claveFallback)}`;
+            } else {
+                return;
+            }
             try {
                 await navigator.clipboard.writeText(url);
                 btnCopiar.textContent = '✅ Copiado';
