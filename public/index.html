@@ -188,6 +188,14 @@
                     <div class="arcade-ribbon rojo">SALA DE ESPERA</div>
                     <button id="btnSalirLobby" class="btn-arcade-close" title="Salir de la sala">✕</button>
 
+                    <div id="lobbySalaConfigHost" class="lobby-sala-meta-row oculto">
+                        <input type="text" id="inputNombreSalaLobby" class="lobby-nombre-sala-input"
+                            maxlength="24" placeholder="Nombre de sala" title="Toca para editar el nombre de la sala">
+                        <button type="button" id="btnTogglePrivacidadSala" class="btn-privacidad-sala"
+                            title="Cambiar entre Privada y Pública">🔒 Privada</button>
+                    </div>
+                    <div id="lobbySalaInfoJugador" class="lobby-sala-info-jugador oculto"></div>
+
                     <div style="font-size:11px; font-weight:800; color:#8d6334; letter-spacing:1px; margin-top:4px; text-align:center; width:100%;">
                         CÓDIGO DE PARTIDA</div>
                     <div class="lobby-codigo-row">
@@ -550,17 +558,32 @@
         </div>
     </div>
 
-    <!-- MODAL UNIRSE A SALA (FASE 1) -->
+    <!-- MODAL UNIRSE A SALA (Con código | Salas) -->
     <div id="modalUnirseSala" class="modal-overlay">
-        <div class="modal-contenido arcade-modal-card">
+        <div class="modal-contenido arcade-modal-card" style="max-width: 390px !important;">
             <div class="arcade-ribbon">UNIRSE A SALA</div>
             <button type="button" id="btnCerrarUnirse" class="btn-arcade-close">✕</button>
-            <p style="font-size:13px; margin:4px 0 12px; color:#6b451a;">Ingresa el código de 4 letras de la sala:</p>
-            <input type="text" id="inputClave" class="arcade-input" placeholder="EJ: 2BLF" maxlength="4"
-                autocomplete="off" style="text-transform:uppercase; font-size:22px !important; letter-spacing:4px;">
-            <p id="errorUnirseModal" class="arcade-error oculto"></p>
-            <button type="button" id="btnUnirsePartida" class="btn-arcade btn-arcade-verde" style="margin-bottom:0;">▶
-                ENTRAR</button>
+
+            <div class="arcade-tabs unirse-tabs">
+                <button type="button" id="tabUnirseCodigo" class="tab-btn activo">🔑 Con código</button>
+                <button type="button" id="tabUnirseSalas" class="tab-btn">🏠 Salas</button>
+            </div>
+
+            <div id="panelUnirseCodigo">
+                <p id="hintUnirseCodigo" style="font-size:13px; margin:4px 0 12px; color:#6b451a;">Ingresa el código de 4 letras de la sala:</p>
+                <input type="text" id="inputClave" class="arcade-input" placeholder="EJ: 2BLF" maxlength="4"
+                    autocomplete="off" style="text-transform:uppercase; font-size:22px !important; letter-spacing:4px;">
+                <p id="errorUnirseModal" class="arcade-error oculto"></p>
+                <button type="button" id="btnUnirsePartida" class="btn-arcade btn-arcade-verde" style="margin-bottom:0;">▶
+                    ENTRAR</button>
+            </div>
+
+            <div id="panelUnirseSalas" class="oculto">
+                <div id="listaSalasDisponibles" class="lista-salas-arcade">
+                    <div class="salas-vacio">Cargando salas...</div>
+                </div>
+                <p id="errorUnirseSalas" class="arcade-error oculto"></p>
+            </div>
         </div>
     </div>
 

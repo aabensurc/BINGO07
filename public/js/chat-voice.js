@@ -467,6 +467,26 @@ function pushFloatingBubble(data) {
     }
 }
 
+function aplicarEstadoVozSala(habilitada) {
+    const activo = habilitada !== false;
+    document.body.classList.toggle('voz-deshabilitada', !activo);
+}
+
+socket.on('configSalaActualizada', datos => {
+    if (!datos) return;
+    aplicarEstadoVozSala(datos.vozHabilitada);
+});
+
+socket.on('errorChat', msg => {
+    const targets = [chatLogModal, chatLogLobby, chatLogHost, chatLogJugador].filter(Boolean);
+    const destino = (modalChatArcade && modalChatArcade.classList.contains('visible') && chatLogModal)
+        ? chatLogModal
+        : (pantallaLobby.classList.contains('activa') ? chatLogLobby : (pantallaJuegoAnfitrion.classList.contains('activa') ? chatLogHost : chatLogJugador));
+    if (destino && targets.includes(destino)) {
+        mostrarMensajeChat(destino, { type: 'alerta', msg: `⚠️ ${msg}` }, true);
+    }
+});
+
 socket.on('systemLog', data => {
     if (data.type === 'evento' && typeof SoundFX !== 'undefined') SoundFX.playChime();
     mostrarMensajeChat(chatLogModal, data, true);

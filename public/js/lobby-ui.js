@@ -184,7 +184,72 @@ if (checkGuardarFavoritoHost) {
     });
 }
 
+const lobbySalaConfigHost = document.getElementById('lobbySalaConfigHost');
+const lobbySalaInfoJugador = document.getElementById('lobbySalaInfoJugador');
+const inputNombreSalaLobby = document.getElementById('inputNombreSalaLobby');
+const btnTogglePrivacidadSala = document.getElementById('btnTogglePrivacidadSala');
+let salaEsPublicaActual = false;
+
+function actualizarUIInfoSala(datos) {
+    if (!datos) return;
+    if (typeof datos.esPublica === 'boolean') salaEsPublicaActual = datos.esPublica;
+    const nombreSala = datos.nombreSala || (datos.numeroSala ? `Sala #${datos.numeroSala}` : 'Sala');
+
+    if (soyAnfitrion) {
+        if (lobbySalaConfigHost) lobbySalaConfigHost.classList.remove('oculto');
+        if (lobbySalaInfoJugador) lobbySalaInfoJugador.classList.add('oculto');
+        if (inputNombreSalaLobby && document.activeElement !== inputNombreSalaLobby) {
+            inputNombreSalaLobby.value = nombreSala;
+        }
+        if (btnTogglePrivacidadSala) {
+            btnTogglePrivacidadSala.textContent = salaEsPublicaActual ? '🌐 Pública' : '🔒 Privada';
+            btnTogglePrivacidadSala.classList.toggle('es-publica', salaEsPublicaActual);
+        }
+    } else {
+        if (lobbySalaConfigHost) lobbySalaConfigHost.classList.add('oculto');
+        if (lobbySalaInfoJugador) {
+            lobbySalaInfoJugador.classList.remove('oculto');
+            lobbySalaInfoJugador.textContent = salaEsPublicaActual
+                ? `🌐 ${nombreSala} · Pública (solo texto)`
+                : `🔒 ${nombreSala} · Privada`;
+        }
+    }
+}
+
+if (inputNombreSalaLobby) {
+    const guardarNombreSala = () => {
+        if (!soyAnfitrion) return;
+        const val = inputNombreSalaLobby.value.trim();
+        if (val) socket.emit('actualizarConfigSala', { nombreSala: val });
+    };
+    inputNombreSalaLobby.addEventListener('change', guardarNombreSala);
+    inputNombreSalaLobby.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+            guardarNombreSala();
+            inputNombreSalaLobby.blur();
+        }
+    });
+}
+
+if (btnTogglePrivacidadSala) {
+    btnTogglePrivacidadSala.addEventListener('click', () => {
+        if (!soyAnfitrion) return;
+        salaEsPublicaActual = !salaEsPublicaActual;
+        btnTogglePrivacidadSala.textContent = salaEsPublicaActual ? '🌐 Pública' : '🔒 Privada';
+        btnTogglePrivacidadSala.classList.toggle('es-publica', salaEsPublicaActual);
+        socket.emit('actualizarConfigSala', { esPublica: salaEsPublicaActual });
+    });
+}
+
+socket.on('configSalaActualizada', datos => {
+    actualizarUIInfoSala(datos);
+});
+
 socket.on('actualizarLobby', datos => {
+    actualizarUIInfoSala(datos);
+    if (typeof aplicarEstadoVozSala === 'function' && typeof datos.vozHabilitada === 'boolean') {
+        aplicarEstadoVozSala(datos.vozHabilitada);
+    }
     if (datos.eventoInfo && (datos.eventoInfo.tipo === 'ausente' || datos.eventoInfo.tipo === 'presente')) {
         SoundFX.playPop();
     } else {

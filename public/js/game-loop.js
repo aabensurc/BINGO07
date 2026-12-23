@@ -126,6 +126,8 @@ socket.on('partidaCreada', datos => {
     lobbyVistaJugador.style.display = 'none';
 
     if (nombreAnfitrionDisplay) nombreAnfitrionDisplay.textContent = miNombre || "Anfitrión";
+    if (typeof aplicarEstadoVozSala === 'function') aplicarEstadoVozSala(datos.vozHabilitada);
+    if (typeof actualizarUIInfoSala === 'function') actualizarUIInfoSala(datos);
     cambiarPantalla('pantalla-lobby');
 });
 
@@ -138,6 +140,8 @@ socket.on('unionExitosa', datos => {
 
     lobbyVistaAnfitrion.style.display = 'none';
     lobbyVistaJugador.style.display = 'block';
+    if (typeof aplicarEstadoVozSala === 'function') aplicarEstadoVozSala(datos.vozHabilitada);
+    if (typeof actualizarUIInfoSala === 'function') actualizarUIInfoSala(datos);
     cambiarPantalla('pantalla-lobby');
 
     const idActivo = CardManager.obtenerIdActivo();

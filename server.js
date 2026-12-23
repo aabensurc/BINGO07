@@ -38,7 +38,40 @@ function construirDatosPerfilJugador(playerId) {
 
 // --- LÓGICA DEL JUEGO ---
 
+// Switch reversible: cambia a true cuando quieras habilitar chat de voz en salas públicas
+const PERMITIR_AUDIO_EN_SALAS_PUBLICAS = false;
+let contadorSalas = 100;
+
 const partidas = {};
+const spamControl = new Map(); // socket.id -> { lastMsgAt, msgTimes[], lastMsgText, lastAudioAt, badCodeTimes[] }
+
+function obtenerEstadoSpam(socketId) {
+    if (!spamControl.has(socketId)) {
+        spamControl.set(socketId, { lastMsgAt: 0, msgTimes: [], lastMsgText: '', lastAudioAt: 0, badCodeTimes: [] });
+    }
+    return spamControl.get(socketId);
+}
+
+function construirListaSalas() {
+    return Object.values(partidas).map(p => {
+        const host = p.jugadores.find(j => j.esAnfitrion);
+        return {
+            numeroSala: p.numeroSala || 0,
+            nombreSala: p.nombreSala || `Sala #${p.numeroSala || 0}`,
+            anfitrion: host ? host.nombre : 'Anfitrión',
+            jugadoresCount: p.jugadores.length,
+            enJuego: !!p.juegoIniciado,
+            esPublica: !!p.esPublica,
+            patronTexto: NOMBRES_PATRONES[p.patronJuego] || 'Línea Simple',
+            // SEGURIDAD: nunca enviamos la clave de una sala privada en la lista pública
+            clavePublica: p.esPublica ? p.clave : null
+        };
+    });
+}
+
+function emitirListaSalas() {
+    io.emit('listaSalasActualizada', { salas: construirListaSalas() });
+}
 
 const NOMBRES_PATRONES = {
     linea: "Línea Simple",
@@ -115,8 +148,16 @@ function actualizarLobby(clave, eventoInfo = null) {
             logros: j.logros || []
         }));
 
-        io.to(clave).emit('actualizarLobby', { jugadores: listaData, eventoInfo: eventoInfo });
+        io.to(clave).emit('actualizarLobby', {
+            jugadores: listaData,
+            eventoInfo: eventoInfo,
+            numeroSala: partidas[clave].numeroSala || 0,
+            nombreSala: partidas[clave].nombreSala || `Sala #${partidas[clave].numeroSala || 0}`,
+            esPublica: !!partidas[clave].esPublica,
+            vozHabilitada: partidas[clave].vozHabilitada !== false
+        });
         if (partidas[clave].juegoIniciado) emitirEstadoListos(clave);
+        emitirListaSalas();
     }
 }
 
@@ -541,8 +582,13 @@ io.on('connection', (socket) => {
         const playerId = datos.playerId || generarPlayerId();
         const statsPrevias = construirDatosPerfilJugador(playerId);
 
+        const numeroSala = ++contadorSalas;
         partidas[clave] = {
             clave: clave,
+            numeroSala: numeroSala,
+            nombreSala: `Sala #${numeroSala}`,
+            esPublica: false,
+            vozHabilitada: true,
             anfitrionId: socket.id,
             jugadores: [],
             patronJuego: 'linea',
@@ -575,18 +621,69 @@ io.on('connection', (socket) => {
         partidas[clave].jugadores.push(anfitrion);
 
         socket.join(clave);
-        socket.emit('partidaCreada', { clave: clave, playerId: playerId });
+        socket.emit('partidaCreada', {
+            clave: clave,
+            playerId: playerId,
+            numeroSala: partidas[clave].numeroSala,
+            nombreSala: partidas[clave].nombreSala,
+            esPublica: partidas[clave].esPublica,
+            vozHabilitada: partidas[clave].vozHabilitada
+        });
         actualizarLobby(clave);
         console.log(`Partida creada por ${nombreAnfitrion} (${socket.id}). Clave: ${clave}`);
 
         enviarMensajeSistema(clave, `${nombreAnfitrion} ha creado la partida. ¡Bienvenido!`, 'evento');
     });
 
-    // -- Evento: Unirse a Partida (MODIFICADO: Permite entrada tardía + Stats + Evita duplicados) --
+    // -- Evento: Pedir lista de salas (Públicas + Privadas sin exponer claves privadas) --
+    socket.on('pedirListaSalas', () => {
+        socket.emit('listaSalasActualizada', { salas: construirListaSalas() });
+    });
+
+    // -- Evento: Actualizar nombre / privacidad de sala (solo Anfitrión) --
+    socket.on('actualizarConfigSala', (datos) => {
+        const { nombreSala, esPublica } = datos || {};
+        let clave = null;
+        for (const k in partidas) {
+            if (partidas[k].anfitrionId === socket.id) {
+                clave = k;
+                break;
+            }
+        }
+        if (!clave || !partidas[clave]) return;
+        const p = partidas[clave];
+        if (typeof nombreSala === 'string') {
+            const limpio = nombreSala.trim().slice(0, 24);
+            if (limpio) p.nombreSala = limpio;
+        }
+        if (typeof esPublica === 'boolean') {
+            p.esPublica = esPublica;
+            p.vozHabilitada = esPublica ? PERMITIR_AUDIO_EN_SALAS_PUBLICAS : true;
+        }
+        p.ultimaActividad = Date.now();
+        io.to(clave).emit('configSalaActualizada', {
+            numeroSala: p.numeroSala,
+            nombreSala: p.nombreSala,
+            esPublica: p.esPublica,
+            vozHabilitada: p.vozHabilitada
+        });
+        emitirListaSalas();
+    });
+
+    // -- Evento: Unirse a Partida (MODIFICADO: Permite entrada tardía + Stats + Evita duplicados + Anti-fuerza bruta) --
     socket.on('unirsePartida', (datos) => {
         const { nombre, clave } = datos;
 
+        const st = obtenerEstadoSpam(socket.id);
+        const now = Date.now();
+        st.badCodeTimes = st.badCodeTimes.filter(t => (now - t) < 15000);
+        if (st.badCodeTimes.length >= 5) {
+            socket.emit('errorUnion', 'Demasiados intentos. Espera unos segundos.');
+            return;
+        }
+
         if (!partidas[clave]) {
+            st.badCodeTimes.push(now);
             socket.emit('errorUnion', 'Error: Esa clave de partida no existe.');
             return;
         }
@@ -602,7 +699,14 @@ io.on('connection', (socket) => {
             existente.nombre = nombre;
             existente.estado = 'presente';
             socket.join(clave);
-            socket.emit('unionExitosa', { clave: clave, playerId: existente.playerId });
+            socket.emit('unionExitosa', {
+                clave: clave,
+                playerId: existente.playerId,
+                numeroSala: partida.numeroSala,
+                nombreSala: partida.nombreSala,
+                esPublica: !!partida.esPublica,
+                vozHabilitada: partida.vozHabilitada !== false
+            });
             actualizarLobby(clave);
             if (partida.juegoIniciado) {
                 socket.emit('partidaIniciada', {
@@ -640,7 +744,14 @@ io.on('connection', (socket) => {
 
         socket.join(clave);
 
-        socket.emit('unionExitosa', { clave: clave, playerId: playerId });
+        socket.emit('unionExitosa', {
+            clave: clave,
+            playerId: playerId,
+            numeroSala: partida.numeroSala,
+            nombreSala: partida.nombreSala,
+            esPublica: !!partida.esPublica,
+            vozHabilitada: partida.vozHabilitada !== false
+        });
         actualizarLobby(clave);
         console.log(`Jugador ${nombre} (${socket.id}) se unió a la partida ${clave}`);
         enviarMensajeSistema(clave, `${nombre} se unió a la sala.`, 'evento');
@@ -977,6 +1088,7 @@ io.on('connection', (socket) => {
                     enviarMensajeSistema(clave, `¡El anfitrión (${jugador.nombre}) ha cerrado la sala!`, 'alerta');
                     io.to(clave).emit('errorJuego', 'El anfitrión ha cerrado la sala.');
                     delete partidas[clave];
+                    emitirListaSalas();
                 } else {
                     enviarMensajeSistema(clave, `${jugador.nombre} abandonó la sala.`, 'evento');
                     // Si es jugador normal, LO BORRAMOS DE VERDAD
@@ -1023,6 +1135,7 @@ io.on('connection', (socket) => {
     // server.js (Evento disconnect MODIFICADO para persistencia del Host)
 
     socket.on('disconnect', () => {
+        spamControl.delete(socket.id);
         console.log(`Cliente desconectado (pérdida de señal/minimizado): ${socket.id}`);
 
         for (const clave in partidas) {
@@ -1050,45 +1163,78 @@ io.on('connection', (socket) => {
         }
     });
 
-    // -- Evento: Mensaje de Usuario (Chat) --
+    // -- Evento: Mensaje de Usuario (Chat con Anti-Spam) --
     socket.on('sendMessage', (datos) => {
-        const { mensaje, clave, nombre } = datos;
+        const { mensaje, clave, nombre } = datos || {};
+        if (!partidas[clave]) return;
 
-        if (partidas[clave]) {
-            const jSender = partidas[clave].jugadores.find(j => j.id === socket.id || j.nombre === nombre);
-            // Reenviamos el mensaje a todos en la sala (tipo 'usuario')
-            io.to(clave).emit('systemLog', {
-                msg: mensaje,
-                type: 'usuario',
-                nombre: nombre,
-                avatar: (jSender && jSender.avatar) ? jSender.avatar : null
-            });
+        const texto = String(mensaje || '').trim().slice(0, 160);
+        if (!texto) return;
+
+        const st = obtenerEstadoSpam(socket.id);
+        const now = Date.now();
+        st.msgTimes = st.msgTimes.filter(t => (now - t) < 10000);
+
+        if ((now - st.lastMsgAt) < 1200) {
+            socket.emit('errorChat', 'Espera un momento antes de enviar otro mensaje.');
+            return;
         }
+        if (st.msgTimes.length >= 5) {
+            socket.emit('errorChat', 'Has enviado muchos mensajes seguidos. Espera unos segundos.');
+            return;
+        }
+        if (texto.toLowerCase() === st.lastMsgText && (now - st.lastMsgAt) < 4000) {
+            socket.emit('errorChat', 'No envíes el mismo mensaje repetido.');
+            return;
+        }
+
+        st.lastMsgAt = now;
+        st.lastMsgText = texto.toLowerCase();
+        st.msgTimes.push(now);
+
+        const jSender = partidas[clave].jugadores.find(j => j.id === socket.id || j.nombre === nombre);
+        partidas[clave].ultimaActividad = now;
+        io.to(clave).emit('systemLog', {
+            msg: texto,
+            type: 'usuario',
+            nombre: nombre,
+            avatar: (jSender && jSender.avatar) ? jSender.avatar : null
+        });
     });
 
-    // -- Evento: Audio de Usuario (Chat de Voz) --
+    // -- Evento: Audio de Usuario (Chat de Voz con bloqueo reversible en públicas + Anti-Spam) --
     socket.on('sendAudio', (datos) => {
-        const { audioData, clave, nombre, duracion } = datos;
+        const { audioData, clave, nombre, duracion } = datos || {};
+        if (!partidas[clave]) return;
 
-        // Simplemente retransmitimos a la sala.
-        // No guardamos en disco (memoria efímera de Socket.io).
-        if (partidas[clave]) {
-            const jSender = partidas[clave].jugadores.find(j => j.id === socket.id || j.nombre === nombre);
-            partidas[clave].ultimaActividad = Date.now();
-            io.to(clave).emit('systemLog', {
-                audioData: audioData,
-                duracion: duracion || null,
-                type: 'audio',
-                nombre: nombre,
-                avatar: (jSender && jSender.avatar) ? jSender.avatar : null
-            });
+        if (partidas[clave].vozHabilitada === false) {
+            socket.emit('errorChat', 'El chat de voz está desactivado en salas públicas.');
+            return;
         }
+
+        const st = obtenerEstadoSpam(socket.id);
+        const now = Date.now();
+        if ((now - st.lastAudioAt) < 4000) {
+            socket.emit('errorChat', 'Espera unos segundos antes de enviar otro audio.');
+            return;
+        }
+        st.lastAudioAt = now;
+
+        const jSender = partidas[clave].jugadores.find(j => j.id === socket.id || j.nombre === nombre);
+        partidas[clave].ultimaActividad = now;
+        io.to(clave).emit('systemLog', {
+            audioData: audioData,
+            duracion: duracion || null,
+            type: 'audio',
+            nombre: nombre,
+            avatar: (jSender && jSender.avatar) ? jSender.avatar : null
+        });
     });
 
     // -- Evento: Indicador de "grabando audio..." --
     socket.on('grabandoAudio', (datos) => {
         const { clave, nombre, grabando } = datos || {};
-        if (partidas[clave]) {
+        if (partidas[clave] && partidas[clave].vozHabilitada !== false) {
             socket.to(clave).emit('estadoGrabacion', { nombre, grabando: !!grabando });
         }
     });
@@ -1150,6 +1296,7 @@ setInterval(() => {
         if (todosAusentes && inactivaMs > 30 * 60 * 1000) {
             if (p.cierreTimer) clearTimeout(p.cierreTimer);
             delete partidas[clave];
+            emitirListaSalas();
             console.log(`[CLEANUP] Sala inactiva ${clave} eliminada automáticamente.`);
         }
     }
