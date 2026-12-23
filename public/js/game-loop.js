@@ -264,6 +264,7 @@ socket.on('partidaIniciada', datos => {
 
     sincronizarToggleFavorito();
     ocultarBtnListoJugador();
+    ocultarBadgeRestantesHost();
     if (!datos.esUnionTardia) {
         setTimeout(() => hablar(`Iniciando juego. ${datos.patronTexto}`), 1000);
     }
@@ -272,6 +273,7 @@ socket.on('partidaIniciada', datos => {
 const btnListoJugador = document.getElementById('btnListoJugador');
 const badgeRestantesHost = document.getElementById('badgeRestantesHost');
 let listoRevealTimer = null;
+let hostRestantesRevealTimer = null;
 
 function ocultarBtnListoJugador() {
     if (listoRevealTimer) { clearTimeout(listoRevealTimer); listoRevealTimer = null; }
@@ -279,7 +281,7 @@ function ocultarBtnListoJugador() {
     btnListoJugador.classList.add('oculto');
     btnListoJugador.disabled = false;
     btnListoJugador.classList.remove('confirmado');
-    btnListoJugador.textContent = 'Listo';
+    btnListoJugador.textContent = '¿Listo?';
 }
 
 function programarMostrarBtnListoJugador() {
@@ -288,6 +290,20 @@ function programarMostrarBtnListoJugador() {
     // Mostrar recién al terminar la animación de caída de la bolilla (0.85s)
     listoRevealTimer = setTimeout(() => {
         btnListoJugador.classList.remove('oculto');
+    }, 900);
+}
+
+function ocultarBadgeRestantesHost() {
+    if (hostRestantesRevealTimer) { clearTimeout(hostRestantesRevealTimer); hostRestantesRevealTimer = null; }
+    if (!badgeRestantesHost) return;
+    badgeRestantesHost.classList.add('oculto');
+}
+
+function programarMostrarBadgeRestantesHost() {
+    ocultarBadgeRestantesHost();
+    if (!badgeRestantesHost) return;
+    hostRestantesRevealTimer = setTimeout(() => {
+        badgeRestantesHost.classList.remove('oculto');
     }, 900);
 }
 
@@ -339,6 +355,7 @@ socket.on('fichaAnunciada', datos => {
         if (fichaActual && ficha.letra) fichaActual.dataset.letra = ficha.letra;
         if (fichaAnterior && fichaPreviaObj && fichaPreviaObj.letra) fichaAnterior.dataset.letra = fichaPreviaObj.letra;
         dispararAnimacionBolilla('spotlightStageHost', fichaActual, fichaAnterior);
+        programarMostrarBadgeRestantesHost();
         btnSortearFicha.disabled = false;
         const letra = ficha.letra.split('').join(' ');
         hablar(`${letra} ${ficha.numero}`);
