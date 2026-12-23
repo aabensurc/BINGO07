@@ -191,6 +191,8 @@
                     <span id="lobbyNumeroDisplay" class="oculto">#---</span>
                     <span id="lobbyClave" class="oculto">---</span>
 
+                    <div id="lobbySalaInfoJugador" class="lobby-sala-info-jugador oculto"></div>
+
                     <div id="lobbyTopActionsRow" class="lobby-top-actions-row">
                         <button type="button" id="btnTogglePrivacidadSala" class="btn-privacidad-sala oculto"
                             title="Cambiar entre Privada y Pública">🔒 Privada</button>
@@ -215,7 +217,6 @@
                                 title="Guardar contraseña">✓</button>
                         </div>
                     </div>
-                    <div id="lobbySalaInfoJugador" class="lobby-sala-info-jugador oculto"></div>
 
                     <div id="lobby-vista-anfitrion"
                         style="width: 100%; display: flex; flex-direction: column; align-items: center;">
@@ -479,6 +480,18 @@
     <script src="js/auth-ui.js" defer></script>
     <script src="js/lobby-ui.js" defer></script>
     <script src="js/game-loop.js" defer></script>
+
+    <!-- MODAL CONFIRMACIÓN CAMBIO DE SALA (si ya está en otra sala) -->
+    <div id="modalCambiarSala" class="modal-overlay">
+        <div class="modal-contenido arcade-modal-card" style="max-width: 360px !important;">
+            <div class="arcade-ribbon rojo">⚠️ CAMBIAR DE SALA</div>
+            <p id="textoModalCambiarSala" style="font-size:13.5px; color:#4a2c0a; font-weight:700; line-height:1.4; margin:8px 0 14px;"></p>
+            <div style="display:flex; gap:8px;">
+                <button type="button" id="btnCancelarCambioSala" class="btn-arcade btn-arcade-azul" style="flex:1; margin:0; font-size:12.5px; padding:10px;">No, volver</button>
+                <button type="button" id="btnConfirmarCambioSala" class="btn-arcade btn-arcade-verde" style="flex:1; margin:0; font-size:12.5px; padding:10px;">Sí, cambiar</button>
+            </div>
+        </div>
+    </div>
 
     <!-- MODAL MODALIDAD / PATRÓN DE JUEGO (LOBBY HOST) -->
     <div id="modalPatronArcade" class="modal-overlay">

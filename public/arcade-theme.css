@@ -2808,9 +2808,10 @@ body.voz-deshabilitada .btn-mic {
     background: rgba(212, 148, 58, 0.14);
     border: 1px solid rgba(212, 148, 58, 0.45);
     border-radius: 999px;
-    padding: 3px 12px;
-    margin: 2px auto 6px;
-    display: inline-block;
+    padding: 4px 14px;
+    margin: 6px auto 4px;
+    display: table;
+    text-align: center;
 }
 
 /* --- LISTA DE SALAS EN MODAL UNIRSE --- */

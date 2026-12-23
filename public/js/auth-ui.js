@@ -499,6 +499,7 @@ if (btnGuardarInvitado) {
         localStorage.setItem('bingoInvitadoNombre', nom);
         actualizarTarjetaHome();
         if (modalCuenta) modalCuenta.classList.remove('visible');
+        if (typeof procesarInvitacionPendiente === 'function') procesarInvitacionPendiente();
     });
 }
 
@@ -629,6 +630,7 @@ socket.on('loginExitoso', datos => {
 
     aplicarPerfilEnUI(datos);
     if (modalCuenta) modalCuenta.classList.remove('visible');
+    if (typeof procesarInvitacionPendiente === 'function') procesarInvitacionPendiente();
 });
 
 socket.on('loginError', mensaje => {
@@ -674,7 +676,8 @@ socket.on('connect', () => {
     } else if (playerId && nombreGuardado) {
         socket.emit('obtenerPerfil', { playerId: playerId });
     }
-    if (playerId) {
+    const tieneParamSala = new URLSearchParams(window.location.search).has('sala');
+    if (playerId && !tieneParamSala) {
         isReconnecting = true;
         socket.emit('quieroReconectar', { playerId: playerId });
         setTimeout(() => {
@@ -683,7 +686,105 @@ socket.on('connect', () => {
     }
 });
 
-// Enlace directo ?sala=101 o ?sala=101&clave=2BLF
+// Enlace directo ?sala=101 o ?sala=101&clave=2BLF (con validación de existencia y cambio de sala)
+window.invitacionPendiente = null;
+
+function limpiarParametrosUrlSala() {
+    if (window.history && window.history.replaceState && window.location.search) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+    }
+}
+
+function procesarInvitacionPendiente() {
+    const inv = window.invitacionPendiente;
+    if (!inv) return;
+    const nombreAUsar = usuarioLogueadoNombre || miNombre || (inputNombre ? inputNombre.value.trim() : '');
+    if (nombreAUsar.length < 2) {
+        if (modalCuenta) {
+            cambiarModoLogin('invitado');
+            modalCuenta.classList.add('visible');
+            if (errorFlotanteInvitado) mostrarErrorFlotante(errorFlotanteInvitado, 'Ingresa tu nombre para entrar a la sala invitada.');
+        }
+        return;
+    }
+    miNombre = nombreAUsar;
+    let playerId = localStorage.getItem('bingoAuthPlayerId') || localStorage.getItem(PLAYER_ID_KEY);
+    if (!playerId) {
+        playerId = Date.now().toString(36) + Math.random().toString(36).substring(2, 5);
+        localStorage.setItem(PLAYER_ID_KEY, playerId);
+    }
+    socket.emit('verificarSalaActual', {
+        playerId,
+        numeroSala: inv.numeroSala,
+        clave: inv.clave
+    });
+}
+
+function ejecutarJoinInvitacion(inv) {
+    if (!inv) return;
+    const nombreAUsar = usuarioLogueadoNombre || miNombre || (inputNombre ? inputNombre.value.trim() : '');
+    let playerId = localStorage.getItem('bingoAuthPlayerId') || localStorage.getItem(PLAYER_ID_KEY);
+    if (!playerId) playerId = Date.now().toString(36) + Math.random().toString(36).substring(2, 5);
+    localStorage.setItem(PLAYER_ID_KEY, playerId);
+    const payload = { nombre: nombreAUsar, playerId };
+    if (inv.numeroSala !== undefined && inv.numeroSala !== null) payload.numeroSala = inv.numeroSala;
+    if (inv.clave) payload.clave = inv.clave;
+    if (inv.password) payload.password = inv.password;
+    socket.emit('unirsePartida', payload);
+    window.invitacionPendiente = null;
+    limpiarParametrosUrlSala();
+}
+
+const modalCambiarSala = document.getElementById('modalCambiarSala');
+const textoModalCambiarSala = document.getElementById('textoModalCambiarSala');
+const btnCancelarCambioSala = document.getElementById('btnCancelarCambioSala');
+const btnConfirmarCambioSala = document.getElementById('btnConfirmarCambioSala');
+
+socket.on('resultadoVerificarSala', datos => {
+    const inv = window.invitacionPendiente;
+    if (!inv) return;
+
+    if (!datos || !datos.destinoExiste) {
+        window.invitacionPendiente = null;
+        limpiarParametrosUrlSala();
+        alert('⚠️ La sala a la que fuiste invitado ya no existe o se cerró.');
+        const playerId = localStorage.getItem('bingoAuthPlayerId') || localStorage.getItem(PLAYER_ID_KEY);
+        if (playerId) socket.emit('quieroReconectar', { playerId });
+        return;
+    }
+
+    if (datos.enOtraSala && modalCambiarSala && textoModalCambiarSala) {
+        const avisoHost = datos.esAnfitrionEnActual
+            ? '<br><span style="color:#c0392b;">⚠️ Eres anfitrión: salir cerrará tu sala actual para todos.</span>'
+            : '';
+        textoModalCambiarSala.innerHTML =
+            `Estás en <strong>${escaparSalaHtml(datos.salaActualNombre || 'otra sala')}</strong>.<br>` +
+            `¿Deseas salir para entrar a <strong>${escaparSalaHtml(datos.destinoNombre || 'la nueva sala')}</strong>?` +
+            avisoHost;
+        modalCambiarSala.classList.add('visible');
+        return;
+    }
+
+    ejecutarJoinInvitacion(inv);
+});
+
+if (btnCancelarCambioSala) {
+    btnCancelarCambioSala.addEventListener('click', () => {
+        if (modalCambiarSala) modalCambiarSala.classList.remove('visible');
+        window.invitacionPendiente = null;
+        limpiarParametrosUrlSala();
+        const playerId = localStorage.getItem('bingoAuthPlayerId') || localStorage.getItem(PLAYER_ID_KEY);
+        if (playerId) socket.emit('quieroReconectar', { playerId });
+    });
+}
+
+if (btnConfirmarCambioSala) {
+    btnConfirmarCambioSala.addEventListener('click', () => {
+        if (modalCambiarSala) modalCambiarSala.classList.remove('visible');
+        ejecutarJoinInvitacion(window.invitacionPendiente);
+    });
+}
+
 (function initInviteLinks() {
     const params = new URLSearchParams(window.location.search);
     const salaParam = params.get('sala');
@@ -691,32 +792,13 @@ socket.on('connect', () => {
     if (salaParam) {
         const cleanSala = salaParam.trim();
         const cleanClave = claveParam ? claveParam.trim().toUpperCase() : '';
-        const intentarAutoJoin = () => {
-            const nombreAUsar = usuarioLogueadoNombre || miNombre || (inputNombre ? inputNombre.value.trim() : '');
-            if (nombreAUsar.length >= 2) {
-                miNombre = nombreAUsar;
-                let playerId = localStorage.getItem('bingoAuthPlayerId') || localStorage.getItem(PLAYER_ID_KEY);
-                if (!playerId) playerId = Date.now().toString(36) + Math.random().toString(36).substring(2, 5);
-                localStorage.setItem(PLAYER_ID_KEY, playerId);
-                const payload = { nombre: miNombre, playerId };
-                if (/^\d+$/.test(cleanSala)) {
-                    payload.numeroSala = parseInt(cleanSala, 10);
-                    if (cleanClave) payload.password = cleanClave;
-                } else {
-                    payload.clave = cleanSala.toUpperCase();
-                    if (cleanClave) payload.password = cleanClave;
-                }
-                socket.emit('unirsePartida', payload);
-            } else {
-                if (modalCuenta) {
-                    cambiarModoLogin('invitado');
-                    modalCuenta.classList.add('visible');
-                    if (errorFlotanteInvitado) mostrarErrorFlotante(errorFlotanteInvitado, 'Ingresa tu nombre para entrar a la sala invitada.');
-                }
-                if (inputClave && cleanClave) inputClave.value = cleanClave;
-            }
+        window.invitacionPendiente = {
+            numeroSala: /^\d+$/.test(cleanSala) ? parseInt(cleanSala, 10) : null,
+            clave: /^\d+$/.test(cleanSala) ? null : cleanSala.toUpperCase(),
+            password: cleanClave || null
         };
-        setTimeout(intentarAutoJoin, 450);
+        if (inputClave && cleanClave) inputClave.value = cleanClave;
+        setTimeout(procesarInvitacionPendiente, 450);
     }
 
     const btnCopiar = document.getElementById('btnCopiarInvitacion');

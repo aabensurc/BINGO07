@@ -67,6 +67,50 @@ function construirListaSalas() {
     });
 }
 
+function resolverSalaDestino({ numeroSala, clave }) {
+    if (numeroSala !== undefined && numeroSala !== null && numeroSala !== '') {
+        const num = parseInt(numeroSala, 10);
+        const foundKey = Object.keys(partidas).find(k => partidas[k].numeroSala === num);
+        if (foundKey) return { clave: foundKey, partida: partidas[foundKey] };
+    }
+    const clean = clave ? String(clave).trim().toUpperCase() : '';
+    if (clean && partidas[clean]) return { clave: clean, partida: partidas[clean] };
+    if (clean) {
+        const byNum = Object.keys(partidas).find(k => String(partidas[k].numeroSala) === clean);
+        if (byNum) return { clave: byNum, partida: partidas[byNum] };
+    }
+    return { clave: null, partida: null };
+}
+
+function sacarJugadorDeOtrasSalas(socket, playerId, claveDestino) {
+    let hubocambios = false;
+    for (const k of Object.keys(partidas)) {
+        if (k === claveDestino) continue;
+        const p = partidas[k];
+        const idx = p.jugadores.findIndex(j => j.id === socket.id || (playerId && j.playerId === playerId));
+        if (idx === -1) continue;
+        hubocambios = true;
+        const j = p.jugadores[idx];
+        socket.leave(k);
+        if (j.esAnfitrion) {
+            if (p.cierreTimer) { clearTimeout(p.cierreTimer); p.cierreTimer = null; }
+            io.to(k).emit('errorJuego', `El anfitrión (${j.nombre}) ha cerrado la sala.`);
+            delete partidas[k];
+        } else {
+            p.jugadores.splice(idx, 1);
+            if (p.listosSet) p.listosSet.delete(j.playerId);
+            if (p.jugadores.length === 0) {
+                if (p.cierreTimer) { clearTimeout(p.cierreTimer); p.cierreTimer = null; }
+                delete partidas[k];
+            } else {
+                enviarMensajeSistema(k, `${j.nombre} salió de la sala.`, 'evento');
+                actualizarLobby(k);
+            }
+        }
+    }
+    if (hubocambios) emitirListaSalas();
+}
+
 function emitirListaSalas() {
     io.emit('listaSalasActualizada', { salas: construirListaSalas() });
 }
@@ -677,11 +721,42 @@ io.on('connection', (socket) => {
         emitirListaSalas();
     });
 
+    // -- Evento: Verificar si una sala invitada sigue existiendo y si el jugador ya está en otra --
+    socket.on('verificarSalaActual', (datos) => {
+        const { playerId, numeroSala, clave } = datos || {};
+        const destino = resolverSalaDestino({ numeroSala, clave });
+
+        let actualKey = null;
+        let actualPlayer = null;
+        if (playerId) {
+            for (const k in partidas) {
+                const found = partidas[k].jugadores.find(j => j.playerId === playerId);
+                if (found) {
+                    actualKey = k;
+                    actualPlayer = found;
+                    break;
+                }
+            }
+        }
+
+        const enOtraSala = !!(actualKey && destino.clave && actualKey !== destino.clave);
+        socket.emit('resultadoVerificarSala', {
+            destinoExiste: !!destino.partida,
+            destinoNombre: destino.partida ? destino.partida.nombreSala : null,
+            destinoNumero: destino.partida ? destino.partida.numeroSala : null,
+            destinoEsPublica: destino.partida ? !!destino.partida.esPublica : false,
+            destinoEnJuego: destino.partida ? !!destino.partida.juegoIniciado : false,
+            enOtraSala,
+            salaActualNombre: enOtraSala ? partidas[actualKey].nombreSala : null,
+            salaActualNumero: enOtraSala ? partidas[actualKey].numeroSala : null,
+            esAnfitrionEnActual: enOtraSala ? !!actualPlayer.esAnfitrion : false,
+            salaActualEnJuego: enOtraSala ? !!partidas[actualKey].juegoIniciado : false
+        });
+    });
+
     // -- Evento: Unirse a Partida (por numeroSala o clave + contraseña si es privada) --
     socket.on('unirsePartida', (datos) => {
         const { nombre, numeroSala, password } = datos || {};
-        let clave = datos && datos.clave ? String(datos.clave).trim().toUpperCase() : null;
-
         const st = obtenerEstadoSpam(socket.id);
         const now = Date.now();
         st.badCodeTimes = st.badCodeTimes.filter(t => (now - t) < 15000);
@@ -690,44 +765,32 @@ io.on('connection', (socket) => {
             return;
         }
 
-        // Resolver sala por numeroSala si fue enviado
-        let partida = null;
-        if (numeroSala !== undefined && numeroSala !== null && numeroSala !== '') {
-            const num = parseInt(numeroSala, 10);
-            const foundKey = Object.keys(partidas).find(k => partidas[k].numeroSala === num);
-            if (foundKey) {
-                clave = foundKey;
-                partida = partidas[foundKey];
-            }
-        } else if (clave && partidas[clave]) {
-            partida = partidas[clave];
-        } else if (clave) {
-            // Fallback por si un usuario escribe la contraseña directamente en un link antiguo
-            const byNum = Object.keys(partidas).find(k => String(partidas[k].numeroSala) === clave);
-            if (byNum) {
-                clave = byNum;
-                partida = partidas[byNum];
-            }
-        }
+        const res = resolverSalaDestino({ numeroSala, clave: datos && datos.clave });
+        const clave = res.clave;
+        const partida = res.partida;
 
         if (!partida || !clave) {
             st.badCodeTimes.push(now);
-            socket.emit('errorUnion', 'Error: Esa sala no existe.');
+            socket.emit('errorUnion', 'Error: Esa sala ya no existe o se cerró.');
             return;
         }
 
-        // Si es privada, verificar contraseña (o clave original)
+        // Si es privada, verificar contraseña (o clave original) ANTES de sacarlo de otra sala
         if (!partida.esPublica) {
             const esperada = String(partida.password || partida.clave).toUpperCase();
-            const recibida = String(password || datos.clave || '').trim().toUpperCase();
+            const recibida = String(password || (datos && datos.clave) || '').trim().toUpperCase();
             if (!recibida || recibida !== esperada) {
                 st.badCodeTimes.push(now);
                 socket.emit('errorUnion', 'Contraseña incorrecta para esta sala privada.');
                 return;
             }
         }
+
+        const playerId = (datos && datos.playerId) || generarPlayerId();
+        // Seguridad: sacarlo limpiamente de cualquier otra sala en la que estuviera
+        sacarJugadorDeOtrasSalas(socket, playerId, clave);
+
         partida.ultimaActividad = Date.now();
-        const playerId = datos.playerId || generarPlayerId();
 
         // Evitar duplicados si el mismo playerId ya está en la sala
         const existente = partida.jugadores.find(j => j.playerId === playerId);
