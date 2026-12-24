@@ -385,7 +385,8 @@ if (btnCerrarCuenta && modalCuenta) {
 const btnQuickSonido = document.getElementById('btnQuickSonido');
 if (btnQuickSonido) {
     const syncSoundIcon = () => {
-        btnQuickSonido.textContent = (vozMuteada && efectosMuteados) ? '🔇' : '🔊';
+        const cls = (vozMuteada && efectosMuteados) ? 'ic-sound-off' : 'ic-sound';
+        btnQuickSonido.innerHTML = `<span class="ic-svg ${cls} ic-lg"></span>`;
     };
     syncSoundIcon();
     btnQuickSonido.addEventListener('click', () => {
@@ -708,6 +709,7 @@ function procesarInvitacionPendiente() {
     if (!inv) return;
     const nombreAUsar = usuarioLogueadoNombre || miNombre || (inputNombre ? inputNombre.value.trim() : '');
     if (nombreAUsar.length < 2) {
+        if (typeof ocultarCargando === 'function') ocultarCargando();
         if (modalCuenta) {
             cambiarModoLogin('invitado');
             modalCuenta.classList.add('visible');
@@ -764,6 +766,7 @@ socket.on('resultadoVerificarSala', datos => {
     }
 
     if (datos.enOtraSala && modalCambiarSala && textoModalCambiarSala) {
+        window.entrandoDirectoAJuego = false;
         const avisoHost = datos.esAnfitrionEnActual
             ? '<br><span style="color:#c0392b;">⚠️ Eres anfitrión: salir cerrará tu sala actual para todos.</span>'
             : '';
@@ -775,6 +778,9 @@ socket.on('resultadoVerificarSala', datos => {
         return;
     }
 
+    if (datos.destinoEnJuego) {
+        window.entrandoDirectoAJuego = true;
+    }
     ejecutarJoinInvitacion(inv);
 });
 
@@ -800,6 +806,7 @@ if (btnConfirmarCambioSala) {
     const salaParam = params.get('sala');
     const claveParam = params.get('clave');
     if (salaParam) {
+        if (typeof mostrarCargando === 'function') mostrarCargando('Entrando a la sala...');
         const cleanSala = salaParam.trim();
         const cleanClave = claveParam ? claveParam.trim().toUpperCase() : '';
         window.invitacionPendiente = {
@@ -808,7 +815,7 @@ if (btnConfirmarCambioSala) {
             password: cleanClave || null
         };
         if (inputClave && cleanClave) inputClave.value = cleanClave;
-        setTimeout(procesarInvitacionPendiente, 450);
+        setTimeout(procesarInvitacionPendiente, 250);
     }
 
     const btnCopiar = document.getElementById('btnCopiarInvitacion');
@@ -830,8 +837,8 @@ if (btnConfirmarCambioSala) {
             }
             try {
                 await navigator.clipboard.writeText(url);
-                btnCopiar.textContent = '✅ Copiado';
-                setTimeout(() => { btnCopiar.textContent = '📋 Copiar Link'; }, 2000);
+                btnCopiar.innerHTML = '✅ Copiado';
+                setTimeout(() => { btnCopiar.innerHTML = '<span class="ic-svg ic-sm ic-copy"></span> Copiar Link'; }, 2000);
             } catch {
                 prompt('Copia este enlace de invitación:', url);
             }

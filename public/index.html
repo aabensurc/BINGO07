@@ -140,9 +140,9 @@
                 </div>
 
                 <!-- 3 Botones Arcade -->
-                <button type="button" id="btnAbrirUnirse" class="btn-arcade btn-arcade-verde">▶ UNIRSE A SALA</button>
-                <button type="button" id="btnCrearPartida" class="btn-arcade btn-arcade-azul">👑 CREAR PARTIDA</button>
-                <button type="button" id="btnAbrirCuenta" class="btn-arcade btn-arcade-naranja">👤 CUENTA /
+                <button type="button" id="btnAbrirUnirse" class="btn-arcade btn-arcade-verde"><span class="ic-svg ic-play"></span> UNIRSE A SALA</button>
+                <button type="button" id="btnCrearPartida" class="btn-arcade btn-arcade-azul"><span class="ic-svg ic-crown"></span> CREAR PARTIDA</button>
+                <button type="button" id="btnAbrirCuenta" class="btn-arcade btn-arcade-naranja"><span class="ic-svg ic-user"></span> CUENTA /
                     LOGROS</button>
                 <p id="mensajeError" class="arcade-error oculto"></p>
 
@@ -150,9 +150,9 @@
                 <div class="arcade-bottom-bar" style="justify-content: center;">
                     <div class="arcade-icon-group">
                         <button type="button" id="btnQuickSonido" class="btn-arcade-icon"
-                            title="Silenciar / Activar sonido">🔊</button>
+                            title="Silenciar / Activar sonido"><span class="ic-svg ic-sound ic-lg"></span></button>
                         <button type="button" id="btnQuickLogros" class="btn-arcade-icon"
-                            title="Perfil y Logros">🏆</button>
+                            title="Perfil y Logros"><span class="ic-svg ic-trophy ic-lg"></span></button>
                     </div>
                 </div>
             </div>
@@ -198,7 +198,7 @@
                             title="Cambiar entre Privada y Pública">🔒 Privada</button>
                         <button type="button" id="btnCopiarInvitacion" class="btn-copiar-link"
                             style="background:linear-gradient(180deg,#5dade2,#2980b9); border:2px solid #1f618d; box-shadow:0 3px 0 #154360;"
-                            title="Copiar enlace de invitación">📋 Copiar Link</button>
+                            title="Copiar enlace de invitación"><span class="ic-svg ic-sm ic-copy"></span> Copiar Link</button>
                     </div>
 
                     <div id="lobbySalaConfigHost" class="lobby-inputs-stack oculto">
@@ -236,9 +236,9 @@
 
                         <div class="lobby-carton-btns" style="width:100%;">
                             <button id="btnCambiarCartonHost" class="btn-arcade btn-arcade-azul"
-                                style="font-size:12px; padding:9px;">🔄 Cambiar Cartón</button>
+                                style="font-size:12px; padding:9px;"><span class="ic-svg ic-sm ic-swap"></span> Cambiar Cartón</button>
                             <button id="btnCargarCartonHost" class="btn-arcade btn-arcade-naranja"
-                                style="font-size:12px; padding:9px;">📂 Mis Cartones</button>
+                                style="font-size:12px; padding:9px;"><span class="ic-svg ic-sm ic-folder"></span> Mis Cartones</button>
                         </div>
 
                         <button id="btnEmpezarPartida" class="btn-arcade btn-arcade-verde"
@@ -250,9 +250,9 @@
                             tu cartón!</p>
                         <div class="lobby-carton-btns">
                             <button id="btnCambiarCarton" class="btn-arcade btn-arcade-azul"
-                                style="font-size:12px; padding:9px;">🔄 Cambiar Cartón</button>
+                                style="font-size:12px; padding:9px;"><span class="ic-svg ic-sm ic-swap"></span> Cambiar Cartón</button>
                             <button id="btnCargarCartonJugador" class="btn-arcade btn-arcade-naranja"
-                                style="font-size:12px; padding:9px;">📂 Mis Cartones</button>
+                                style="font-size:12px; padding:9px;"><span class="ic-svg ic-sm ic-folder"></span> Mis Cartones</button>
                         </div>
                         <div id="mensajeCambioCarton"
                             style="font-size: 12px; color: #27ae60; font-weight:bold; min-height: 16px;"></div>
@@ -306,7 +306,7 @@
 
                 <div class="header-derecha hj-der">
                     <button type="button" class="hj-codigo-pill btn-info-sala-header" title="Ver información de la sala">
-                        🏠 <span id="displayClaveAnfitrion">#---</span>
+                        <span class="ic-svg ic-sm ic-home"></span> <span id="displayClaveAnfitrion">#---</span>
                     </button>
 
                     <div class="contenedor-ajustes-wrapper">
@@ -356,7 +356,7 @@
 
             <div class="fila-patron-tablero">
                 <span id="hostPatronTexto" class="texto-patron-juego">---</span>
-                <button type="button" class="btn-ver-tablero-75" title="Ver tablero de bolillas 1 al 75">📋
+                <button type="button" class="btn-ver-tablero-75" title="Ver tablero de bolillas 1 al 75"><span class="ic-svg ic-sm ic-board"></span>
                     1–75</button>
             </div>
             <div id="cartillaHostContainer"></div>
@@ -402,7 +402,7 @@
                 </div>
                 <div class="header-derecha hj-der">
                     <button type="button" class="hj-codigo-pill btn-info-sala-header" title="Ver información de la sala">
-                        🏠 <span id="displayClaveJugador">#---</span>
+                        <span class="ic-svg ic-sm ic-home"></span> <span id="displayClaveJugador">#---</span>
                     </button>
                     <div class="contenedor-ajustes-wrapper">
                         <button id="btnAjustes" class="btn-ajustes hj-btn-gear" title="Ajustes">
@@ -436,7 +436,7 @@
                     bolillas...</span></div>
             <div class="fila-patron-tablero">
                 <span class="texto-patron-juego">Jugando por: <span id="jugadorPatron">---</span></span>
-                <button type="button" class="btn-ver-tablero-75" title="Ver tablero de bolillas 1 al 75">📋
+                <button type="button" class="btn-ver-tablero-75" title="Ver tablero de bolillas 1 al 75"><span class="ic-svg ic-sm ic-board"></span>
                     1–75</button>
             </div>
             <div id="cartillaJugador"></div>
@@ -780,7 +780,7 @@
                 👑 NUEVA RONDA
             </button>
             <button type="button" id="btnVolverAlLobby" class="btn-arcade btn-arcade-azul" style="margin-bottom: 0;">
-                🏠 VOLVER AL LOBBY
+                <span class="ic-svg ic-sm ic-home"></span> VOLVER AL LOBBY
             </button>
         </div>
     </div>

@@ -152,6 +152,9 @@ socket.on('unionExitosa', datos => {
     if (typeof aplicarEstadoVozSala === 'function') aplicarEstadoVozSala(datos.vozHabilitada);
     if (typeof actualizarUIInfoSala === 'function') actualizarUIInfoSala(datos);
     cambiarPantalla('pantalla-lobby');
+    if (window.entrandoDirectoAJuego && typeof mostrarCargando === 'function') {
+        mostrarCargando('Entrando a la partida...');
+    }
 
     const idActivo = CardManager.obtenerIdActivo();
     if (idActivo) {
@@ -253,6 +256,7 @@ function resetBolasJugador() {
 }
 
 socket.on('partidaIniciada', datos => {
+    window.entrandoDirectoAJuego = false;
     limpiarJuegoLocal();
     resetBolasJugador();
     if (modalFinJuego) modalFinJuego.classList.remove('visible');

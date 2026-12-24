@@ -416,7 +416,7 @@ function renderFloatingBubbles() {
     if (!botonBurbujaOculto) {
         const fabHtml = `
             <div class="chat-fab-wrap">
-                <button type="button" class="chat-fab-btn" title="Abrir chat">💬</button>
+                <button type="button" class="chat-fab-btn" title="Abrir chat"><span class="ic-svg ic-lg ic-chat"></span></button>
                 <button type="button" class="chat-fab-close" title="Ocultar burbuja">✕</button>
             </div>
         `;

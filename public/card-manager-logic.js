@@ -177,7 +177,7 @@ const CardManager = {
             const btnDel = document.createElement('button');
             btnDel.type = 'button';
             btnDel.className = 'btn-trash-arcade';
-            btnDel.innerHTML = '🗑️';
+            btnDel.innerHTML = '<span class="ic-svg ic-sm ic-trash"></span>';
             btnDel.title = 'Eliminar cartón';
             btnDel.onclick = (e) => { e.stopPropagation(); this.eliminarCartonPorId(carton.id); };
 

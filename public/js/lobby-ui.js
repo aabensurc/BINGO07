@@ -360,8 +360,8 @@ if (btnCopiarLinkDesdeModalInfo) {
     btnCopiarLinkDesdeModalInfo.addEventListener('click', () => {
         const btnOrig = document.getElementById('btnCopiarInvitacion');
         if (btnOrig) btnOrig.click();
-        btnCopiarLinkDesdeModalInfo.textContent = '✅ Copiado';
-        setTimeout(() => { btnCopiarLinkDesdeModalInfo.textContent = '📋 Copiar Link'; }, 2000);
+        btnCopiarLinkDesdeModalInfo.innerHTML = '✅ Copiado';
+        setTimeout(() => { btnCopiarLinkDesdeModalInfo.innerHTML = '<span class="ic-svg ic-sm ic-copy"></span> Copiar Link'; }, 2000);
     });
 }
 
@@ -394,7 +394,7 @@ socket.on('actualizarLobby', datos => {
         if (j.esAnfitrion) {
             botonExpulsar = `<span class="badge-host-crown" title="Anfitrión"><svg viewBox="0 0 24 24" width="20" height="20" fill="#f5b82e" stroke="#8c5206" stroke-width="1.6" stroke-linejoin="round"><path d="M3 18h18l-2-10-4.5 4L12 6l-2.5 6L5 8z"/></svg></span>`;
         } else if (soyAnfitrion) {
-            botonExpulsar = `<button class="btn-expulsar" onclick="window.expulsarJugador('${j.playerId}')" title="Expulsar jugador">❌</button>`;
+            botonExpulsar = `<button class="btn-expulsar" onclick="window.expulsarJugador('${j.playerId}')" title="Expulsar jugador"><span class="ic-svg ic-sm ic-kick"></span></button>`;
         }
 
         div.innerHTML = `
