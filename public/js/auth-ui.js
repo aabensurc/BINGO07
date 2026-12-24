@@ -406,7 +406,7 @@ if (btnQuickLogros) {
 if (btnCrearPartida) {
     btnCrearPartida.addEventListener('click', () => {
         if (isReconnecting) {
-            alert('⏳ Verificando sesión anterior... espera un momento.');
+            mostrarAvisoArcade('Verificando sesión anterior... espera un momento.');
             return;
         }
         const nombreAUsar = usuarioLogueadoNombre || miNombre || (inputNombre ? inputNombre.value.trim() : '');
@@ -580,7 +580,7 @@ if (avatarPerfilClick && inputCambiarAvatar) {
             const avatar = await comprimirImagenAvatar(file);
             socket.emit('actualizarAvatar', { playerId, avatar });
         } catch {
-            alert('No se pudo procesar la imagen.');
+            mostrarAvisoArcade('No se pudo procesar la imagen.');
         }
     });
 }
@@ -599,20 +599,25 @@ if (btnConexionFavorito) {
         if (playerId) {
             socket.emit('quieroReconectar', { playerId: playerId });
         } else {
-            alert("No hay datos de partida guardados en tu navegador.");
+            mostrarAvisoArcade('No hay datos de partida guardados en tu navegador.');
         }
     });
 }
 
 if (btnLogout) {
     btnLogout.addEventListener('click', () => {
-        if (!confirm('¿Seguro que quieres cerrar tu sesión?')) return;
-        usuarioLogueadoNombre = "";
-        miNombre = "";
-        miPerfilUsuario = null;
-        localStorage.removeItem('bingoUsuarioNombre');
-        localStorage.removeItem('bingoAuthPlayerId');
-        actualizarTarjetaHome();
+        mostrarConfirmArcade(
+            '¿Seguro que quieres cerrar tu sesión?',
+            () => {
+                usuarioLogueadoNombre = "";
+                miNombre = "";
+                miPerfilUsuario = null;
+                localStorage.removeItem('bingoUsuarioNombre');
+                localStorage.removeItem('bingoAuthPlayerId');
+                actualizarTarjetaHome();
+            },
+            { titulo: 'CERRAR SESIÓN', textoOk: 'Sí, salir', claseOk: 'btn-arcade-rojo' }
+        );
     });
 }
 
@@ -663,7 +668,7 @@ socket.on('perfilActualizado', datos => {
     if (datos && datos.profile) aplicarPerfilEnUI(datos.profile);
 });
 
-socket.on('avatarError', msg => alert(msg));
+socket.on('avatarError', msg => mostrarAvisoArcade(msg));
 
 socket.on('connect', () => {
     const nombreGuardado = localStorage.getItem('bingoUsuarioNombre');
@@ -791,7 +796,7 @@ socket.on('resultadoVerificarSala', datos => {
         if (typeof ocultarCargando === 'function') ocultarCargando();
         window.invitacionPendiente = null;
         limpiarParametrosUrlSala();
-        alert('⚠️ La sala a la que fuiste invitado ya no existe o se cerró.');
+        mostrarAvisoArcade('La sala a la que fuiste invitado ya no existe o se cerró.');
         const playerId = localStorage.getItem('bingoAuthPlayerId') || localStorage.getItem(PLAYER_ID_KEY);
         if (playerId) socket.emit('quieroReconectar', { playerId });
         return;

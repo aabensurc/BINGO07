@@ -442,7 +442,6 @@ socket.on('bingoCooldown', datos => {
 
 socket.on('errorJuego', msg => {
     if (typeof ocultarCargando === 'function') ocultarCargando();
-    alert(msg);
     hablar(msg);
     if (msg && String(msg).toLowerCase().includes('cerrado la sala')) {
         if (typeof intervaloAuto !== 'undefined' && intervaloAuto) {
@@ -463,6 +462,7 @@ socket.on('errorJuego', msg => {
         if (lobbyClave) lobbyClave.textContent = '---';
         cambiarPantalla('pantalla-bienvenida');
     }
+    mostrarAvisoArcade(msg);
 });
 
 socket.on('forzarLimpieza', () => {
@@ -745,9 +745,24 @@ document.addEventListener('visibilitychange', () => {
 });
 
 socket.on('fuisteExpulsado', () => {
-    alert("Has sido expulsado de la sala por el anfitrión.");
-    localStorage.removeItem(PLAYER_ID_KEY);
-    location.reload();
+    if (typeof ocultarCargando === 'function') ocultarCargando();
+    if (typeof intervaloAuto !== 'undefined' && intervaloAuto) {
+        clearInterval(intervaloAuto);
+        intervaloAuto = null;
+    }
+    soyAnfitrion = false;
+    window.salaNumeroActual = null;
+    window.salaPasswordActual = '';
+    window.salaNombreActual = '';
+    if (modalFinJuego) modalFinJuego.classList.remove('visible');
+    if (typeof ocultarBtnListoJugador === 'function') ocultarBtnListoJugador();
+    if (typeof ocultarBadgeRestantesHost === 'function') ocultarBadgeRestantesHost();
+    if (typeof limpiarJuegoLocal === 'function') limpiarJuegoLocal();
+    if (typeof resetBolasJugador === 'function') resetBolasJugador();
+    if (lobbyClave) lobbyClave.textContent = '---';
+    if (!usuarioLogueadoNombre) localStorage.removeItem(PLAYER_ID_KEY);
+    cambiarPantalla('pantalla-bienvenida');
+    mostrarAvisoArcade('Has sido expulsado de la sala por el anfitrión.', null, 'EXPULSADO');
 });
 
 socket.on('sesionDesplazada', msg => {
@@ -760,7 +775,7 @@ socket.on('sesionDesplazada', msg => {
     if (typeof ocultarBtnListoJugador === 'function') ocultarBtnListoJugador();
     if (typeof ocultarBadgeRestantesHost === 'function') ocultarBadgeRestantesHost();
     cambiarPantalla('pantalla-bienvenida');
-    alert(msg || 'Tu cuenta se abrió en otro dispositivo o pestaña.');
+    mostrarAvisoArcade(msg || 'Tu cuenta se abrió en otro dispositivo o pestaña.', null, 'SESIÓN ABIERTA');
 });
 
 // Modal Tablero 1–75 (Anfitrión y Jugador)

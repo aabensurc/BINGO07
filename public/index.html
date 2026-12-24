@@ -643,6 +643,18 @@
         </div>
     </div>
 
+    <!-- MODAL DIÁLOGO REUTILIZABLE ARCADE (reemplaza alert/confirm nativos) -->
+    <div id="modalDialogoArcade" class="modal-overlay" style="z-index: 10050;">
+        <div class="modal-contenido arcade-modal-card" style="max-width: 340px !important; text-align: center;">
+            <div id="tituloDialogoArcade" class="arcade-ribbon">AVISO</div>
+            <p id="textoDialogoArcade" style="font-size:14px; font-weight:700; color:#4a2c0a; margin:12px 0 18px; line-height:1.45; white-space:pre-line;"></p>
+            <div style="display:flex; gap:10px; justify-content:center;">
+                <button type="button" id="btnDialogoCancelar" class="btn-arcade btn-arcade-naranja oculto" style="flex:1; margin:0; font-size:13px; padding:10px 12px;">Cancelar</button>
+                <button type="button" id="btnDialogoAceptar" class="btn-arcade btn-arcade-verde" style="flex:1; margin:0; font-size:13px; padding:10px 12px;">Aceptar</button>
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL TABLERO 1-75 (Disponible para Anfitrión y Jugador) -->
     <div id="modalTablero75" class="modal-overlay">
         <div class="modal-contenido arcade-modal-card"

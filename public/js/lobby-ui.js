@@ -25,7 +25,6 @@ function sincronizarToggleFavorito() {
 }
 
 if (btnSalirLobby) btnSalirLobby.addEventListener('click', () => {
-    if (typeof mostrarCargando === 'function') mostrarCargando('Saliendo...');
     salirDelJuegoTotalmente();
 });
 if (btnSalirPartidaJugador) {
@@ -33,14 +32,17 @@ if (btnSalirPartidaJugador) {
         const modalAjustes = document.getElementById('modalAjustesArcade');
         if (modalAjustes) modalAjustes.classList.remove('visible');
         if (soyAnfitrion) {
-            if (confirm("⚠️ ¿Estás seguro de cerrar la sala?\n\nEsto terminará la partida para TODOS los jugadores.")) {
-                if (typeof mostrarCargando === 'function') mostrarCargando('Cerrando sala...');
-                socket.emit('abandonarPartida');
-                if (!usuarioLogueadoNombre) localStorage.removeItem(PLAYER_ID_KEY);
-                location.reload();
-            }
+            mostrarConfirmArcade(
+                '¿Estás seguro de cerrar la sala?\n\nEsto terminará la partida para TODOS los jugadores.',
+                () => {
+                    if (typeof mostrarCargando === 'function') mostrarCargando('Cerrando sala...');
+                    socket.emit('abandonarPartida');
+                    if (!usuarioLogueadoNombre) localStorage.removeItem(PLAYER_ID_KEY);
+                    location.reload();
+                },
+                { titulo: 'CERRAR SALA', textoOk: 'Sí, cerrar', claseOk: 'btn-arcade-rojo' }
+            );
         } else {
-            if (typeof mostrarCargando === 'function') mostrarCargando('Saliendo...');
             salirDelJuegoTotalmente();
         }
     });
@@ -279,7 +281,7 @@ function guardarPasswordSala() {
     if (!soyAnfitrion || !inputPasswordSalaLobby) return;
     const val = inputPasswordSalaLobby.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
     if (val.length < 3) {
-        alert('La contraseña debe tener al menos 3 letras o números.');
+        mostrarAvisoArcade('La contraseña debe tener al menos 3 letras o números.');
         return;
     }
     inputPasswordSalaLobby.value = val;
@@ -421,12 +423,23 @@ socket.on('actualizarLobby', datos => {
     if (typeof actualizarModalGestion === 'function') {
         actualizarModalGestion(datos.jugadores);
     }
+
+    if (window._pendingKickPlayerId && Array.isArray(datos.jugadores)) {
+        const sigueEnSala = datos.jugadores.some(j => j.playerId === window._pendingKickPlayerId);
+        if (!sigueEnSala && typeof _cerrarDialogoArcade === 'function') {
+            _cerrarDialogoArcade(null);
+        }
+    }
 });
 
 window.expulsarJugador = function (playerId) {
-    if (confirm("¿Estás seguro de expulsar a este jugador?")) {
-        socket.emit('expulsarJugador', { playerId });
-    }
+    mostrarConfirmArcade(
+        '¿Estás seguro de expulsar a este jugador?',
+        () => {
+            socket.emit('expulsarJugador', { playerId });
+        },
+        { titulo: 'EXPULSAR', textoOk: 'Sí, expulsar', claseOk: 'btn-arcade-rojo', esKickPlayerId: playerId }
+    );
 };
 
 const modalGestionJugadores = document.getElementById('modalGestionJugadores');

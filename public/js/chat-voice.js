@@ -242,9 +242,9 @@ function setupAudioRecording(btnElement, getClave) {
         if (!isRecording) {
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
                 if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
-                    alert("⚠️ La grabación de voz requiere una conexión segura (HTTPS).");
+                    mostrarAvisoArcade('La grabación de voz requiere una conexión segura (HTTPS).');
                 } else {
-                    alert("Tu navegador no soporta grabación de audio o bloqueó el permiso.");
+                    mostrarAvisoArcade('Tu navegador no soporta grabación de audio o bloqueó el permiso.');
                 }
                 return;
             }
@@ -312,7 +312,7 @@ function setupAudioRecording(btnElement, getClave) {
                 }, 10000);
             } catch (err) {
                 console.error("Error al acceder al micrófono:", err);
-                alert("Permiso de micrófono denegado.");
+                mostrarAvisoArcade('Permiso de micrófono denegado.');
             }
         } else if (mediaRecorder && mediaRecorder.state !== 'inactive') {
             mediaRecorder.stop();
@@ -643,7 +643,7 @@ function agregarFraseDesdeInput() {
     if (!txt) return;
     const actual = obtenerFrasesRapidas();
     if (actual.length >= 8) {
-        alert('Máximo 8 frases rápidas. Borra una primero.');
+        mostrarAvisoArcade('Máximo 8 frases rápidas. Borra una primero.');
         return;
     }
     actual.unshift(txt);

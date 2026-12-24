@@ -141,11 +141,90 @@ function ocultarCargando() {
 }
 
 function cerrarModalesSecundarios() {
-    ['modalChatArcade', 'modalAjustesArcade', 'modalTablero75', 'modalGestionJugadores', 'modalGestorCartones', 'modalPatronArcade', 'modalApuestaArcade', 'modalFrasesRapidas', 'modalCambiarSala', 'modalInfoSala'].forEach(id => {
+    window._pendingKickPlayerId = null;
+    window._dialogoArcadeCallbacks = null;
+    ['modalChatArcade', 'modalAjustesArcade', 'modalTablero75', 'modalGestionJugadores', 'modalGestorCartones', 'modalPatronArcade', 'modalApuestaArcade', 'modalFrasesRapidas', 'modalCambiarSala', 'modalInfoSala', 'modalDialogoArcade'].forEach(id => {
         const m = document.getElementById(id);
         if (m) m.classList.remove('visible');
     });
 }
+
+// --- DIÁLOGO REUTILIZABLE ARCADE (reemplaza alert() y confirm() nativos) ---
+window._dialogoArcadeCallbacks = null;
+window._pendingKickPlayerId = null;
+
+function _cerrarDialogoArcade(ejecutarTipo = null) {
+    const modal = document.getElementById('modalDialogoArcade');
+    const cbs = window._dialogoArcadeCallbacks;
+    window._dialogoArcadeCallbacks = null;
+    window._pendingKickPlayerId = null;
+    if (modal) modal.classList.remove('visible');
+    if (cbs) {
+        if (ejecutarTipo === 'ok' && typeof cbs.onOk === 'function') cbs.onOk();
+        if (ejecutarTipo === 'cancel' && typeof cbs.onCancel === 'function') cbs.onCancel();
+    }
+}
+
+function mostrarAvisoArcade(mensaje, onOk = null, titulo = 'AVISO') {
+    const modal = document.getElementById('modalDialogoArcade');
+    const elTitulo = document.getElementById('tituloDialogoArcade');
+    const elTexto = document.getElementById('textoDialogoArcade');
+    const btnCancel = document.getElementById('btnDialogoCancelar');
+    const btnOk = document.getElementById('btnDialogoAceptar');
+    if (!modal || !elTexto || !btnOk) {
+        if (typeof onOk === 'function') onOk();
+        return;
+    }
+    if (elTitulo) elTitulo.textContent = titulo;
+    elTexto.textContent = String(mensaje || '');
+    if (btnCancel) btnCancel.classList.add('oculto');
+    btnOk.textContent = 'Aceptar';
+    btnOk.className = 'btn-arcade btn-arcade-verde';
+    window._pendingKickPlayerId = null;
+    window._dialogoArcadeCallbacks = { onOk, onCancel: null, esConfirm: false };
+    modal.classList.add('visible');
+}
+
+function mostrarConfirmArcade(mensaje, onConfirm, opciones = {}) {
+    const modal = document.getElementById('modalDialogoArcade');
+    const elTitulo = document.getElementById('tituloDialogoArcade');
+    const elTexto = document.getElementById('textoDialogoArcade');
+    const btnCancel = document.getElementById('btnDialogoCancelar');
+    const btnOk = document.getElementById('btnDialogoAceptar');
+    if (!modal || !elTexto || !btnOk) return;
+
+    if (elTitulo) elTitulo.textContent = opciones.titulo || 'CONFIRMAR';
+    elTexto.textContent = String(mensaje || '');
+    if (btnCancel) {
+        btnCancel.textContent = opciones.textoCancelar || 'Cancelar';
+        btnCancel.classList.remove('oculto');
+    }
+    btnOk.textContent = opciones.textoOk || 'Confirmar';
+    btnOk.className = `btn-arcade ${opciones.claseOk || 'btn-arcade-rojo'}`;
+    window._pendingKickPlayerId = opciones.esKickPlayerId || null;
+    window._dialogoArcadeCallbacks = {
+        onOk: onConfirm,
+        onCancel: opciones.onCancel || null,
+        esConfirm: true
+    };
+    modal.classList.add('visible');
+}
+
+(function inicializarDialogoArcade() {
+    const modal = document.getElementById('modalDialogoArcade');
+    const btnCancel = document.getElementById('btnDialogoCancelar');
+    const btnOk = document.getElementById('btnDialogoAceptar');
+    if (btnOk) btnOk.addEventListener('click', () => _cerrarDialogoArcade('ok'));
+    if (btnCancel) btnCancel.addEventListener('click', () => _cerrarDialogoArcade('cancel'));
+    if (modal) {
+        modal.addEventListener('click', e => {
+            if (e.target === modal) {
+                const esConfirm = window._dialogoArcadeCallbacks && window._dialogoArcadeCallbacks.esConfirm;
+                _cerrarDialogoArcade(esConfirm ? 'cancel' : 'ok');
+            }
+        });
+    }
+})();
 
 function cambiarPantalla(idSiguientePantalla) {
     ocultarCargando();
@@ -251,14 +330,19 @@ function mostrarErrorFlotante(elementoError, mensaje, limpiar = false) {
 }
 
 function salirDelJuegoTotalmente() {
-    if (confirm("¿Seguro que quieres salir?")) {
-        socket.emit('abandonarPartida');
-        // Si es invitado, limpiar su ID temporal; si está logueado, conservar su sesión y perfil
-        if (!usuarioLogueadoNombre) {
-            localStorage.removeItem(PLAYER_ID_KEY);
-        }
-        location.reload();
-    }
+    mostrarConfirmArcade(
+        '¿Seguro que quieres salir de la sala?',
+        () => {
+            if (typeof mostrarCargando === 'function') mostrarCargando('Saliendo...');
+            socket.emit('abandonarPartida');
+            // Si es invitado, limpiar su ID temporal; si está logueado, conservar su sesión y perfil
+            if (!usuarioLogueadoNombre) {
+                localStorage.removeItem(PLAYER_ID_KEY);
+            }
+            location.reload();
+        },
+        { titulo: 'SALIR', textoOk: 'Sí, salir', claseOk: 'btn-arcade-rojo' }
+    );
 }
 
 function limpiarJuegoLocal(borrarMemoria = true) {
