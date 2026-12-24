@@ -967,6 +967,39 @@ io.on('connection', (socket) => {
             existente.nombre = nombre;
             existente.estado = 'presente';
             socket.join(clave);
+
+            if (existente.esAnfitrion) {
+                partida.anfitrionId = socket.id;
+                const datosReconexionHost = {
+                    esAnfitrion: true,
+                    nombre: existente.nombre,
+                    patronTexto: NOMBRES_PATRONES[partida.patronJuego],
+                    fichasHistorial: partida.fichasHistorial,
+                    juegoIniciado: partida.juegoIniciado,
+                    clave: clave,
+                    password: partida.password,
+                    numeroSala: partida.numeroSala,
+                    nombreSala: partida.nombreSala,
+                    esPublica: !!partida.esPublica,
+                    vozHabilitada: partida.vozHabilitada !== false,
+                    maxJugadores: partida.maxJugadores || DEFAULT_MAX_JUGADORES,
+                    saldo: existente.saldo,
+                    cartilla: existente.cartilla
+                };
+                if (partida.fichasHistorial.length > 0) {
+                    datosReconexionHost.ultimaFicha = partida.fichasHistorial[partida.fichasHistorial.length - 1];
+                    if (partida.fichasHistorial.length > 1) {
+                        datosReconexionHost.anteriorFicha = partida.fichasHistorial[partida.fichasHistorial.length - 2];
+                    }
+                }
+                socket.emit('reconexionExitosa', datosReconexionHost);
+                actualizarLobby(clave);
+                if (partida.autoRespaldoActivo && partida.juegoIniciado) {
+                    socket.emit('autoRespaldoPregunta');
+                }
+                return;
+            }
+
             socket.emit('unionExitosa', {
                 clave: clave,
                 playerId: existente.playerId,
