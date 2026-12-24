@@ -490,6 +490,7 @@ socket.on('reconexionExitosa', datos => {
     if (displaySaldoAnfitrion) displaySaldoAnfitrion.textContent = saldoSolo;
 
     limpiarJuegoLocal(false);
+    if (typeof actualizarUIInfoSala === 'function') actualizarUIInfoSala(datos);
 
     if (!datos.juegoIniciado) {
         const codigoSala = datos.clave || "---";
