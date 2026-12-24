@@ -840,6 +840,13 @@
 
     <div id="avisoCuentaRegresiva">¡ÚLTIMA OPORTUNIDAD! <span id="segundosRestantes">10</span>s</div>
 
+    <div id="overlayCargando" class="overlay-cargando oculto">
+        <div class="overlay-cargando-box">
+            <div class="overlay-spinner"></div>
+            <div id="textoOverlayCargando" class="overlay-cargando-texto">Cargando...</div>
+        </div>
+    </div>
+
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {

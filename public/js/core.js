@@ -117,6 +117,28 @@ function liberarWakeLock() {
     }
 }
 
+let overlayCargandoTimer = null;
+
+function mostrarCargando(texto = 'Cargando...', timeoutMs = 7000) {
+    const ov = document.getElementById('overlayCargando');
+    const txt = document.getElementById('textoOverlayCargando');
+    if (txt) txt.textContent = texto;
+    if (ov) ov.classList.remove('oculto');
+    if (overlayCargandoTimer) clearTimeout(overlayCargandoTimer);
+    overlayCargandoTimer = setTimeout(() => {
+        ocultarCargando();
+    }, timeoutMs);
+}
+
+function ocultarCargando() {
+    if (overlayCargandoTimer) {
+        clearTimeout(overlayCargandoTimer);
+        overlayCargandoTimer = null;
+    }
+    const ov = document.getElementById('overlayCargando');
+    if (ov) ov.classList.add('oculto');
+}
+
 function cerrarModalesSecundarios() {
     ['modalChatArcade', 'modalAjustesArcade', 'modalTablero75', 'modalGestionJugadores', 'modalGestorCartones', 'modalPatronArcade', 'modalApuestaArcade', 'modalFrasesRapidas', 'modalCambiarSala'].forEach(id => {
         const m = document.getElementById(id);
@@ -125,6 +147,7 @@ function cerrarModalesSecundarios() {
 }
 
 function cambiarPantalla(idSiguientePantalla) {
+    ocultarCargando();
     cerrarModalesSecundarios();
     document.querySelectorAll('.pantalla').forEach(p => {
         p.classList.remove('activa');

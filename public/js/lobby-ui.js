@@ -24,18 +24,23 @@ function sincronizarToggleFavorito() {
     if (checkGuardarFavoritoHost) checkGuardarFavoritoHost.checked = debeEstarPrendido;
 }
 
-if (btnSalirLobby) btnSalirLobby.addEventListener('click', salirDelJuegoTotalmente);
+if (btnSalirLobby) btnSalirLobby.addEventListener('click', () => {
+    if (typeof mostrarCargando === 'function') mostrarCargando('Saliendo...');
+    salirDelJuegoTotalmente();
+});
 if (btnSalirPartidaJugador) {
     btnSalirPartidaJugador.addEventListener('click', () => {
         const modalAjustes = document.getElementById('modalAjustesArcade');
         if (modalAjustes) modalAjustes.classList.remove('visible');
         if (soyAnfitrion) {
             if (confirm("⚠️ ¿Estás seguro de cerrar la sala?\n\nEsto terminará la partida para TODOS los jugadores.")) {
+                if (typeof mostrarCargando === 'function') mostrarCargando('Cerrando sala...');
                 socket.emit('abandonarPartida');
                 if (!usuarioLogueadoNombre) localStorage.removeItem(PLAYER_ID_KEY);
                 location.reload();
             }
         } else {
+            if (typeof mostrarCargando === 'function') mostrarCargando('Saliendo...');
             salirDelJuegoTotalmente();
         }
     });
@@ -129,6 +134,7 @@ if (inputMontoApuestaModal && modalApuestaArcade) {
 if (btnEmpezarPartida) {
     btnEmpezarPartida.addEventListener('click', () => {
         const monto = inputMontoApuesta ? inputMontoApuesta.value : 0;
+        if (typeof mostrarCargando === 'function') mostrarCargando('Iniciando partida...');
         socket.emit('empezarPartida', { patron: patronSeleccionado, montoApuesta: monto });
     });
 }

@@ -91,11 +91,13 @@ if (btnNuevaRondaHost) {
     btnNuevaRondaHost.addEventListener('click', () => {
         btnNuevaRondaHost.disabled = true;
         btnNuevaRondaHost.textContent = "Reiniciando...";
+        if (typeof mostrarCargando === 'function') mostrarCargando('Volviendo al lobby...');
         socket.emit('forzarReinicioLobby');
     });
 }
 
 socket.on('reiniciarLobby', () => {
+    if (typeof ocultarCargando === 'function') ocultarCargando();
     modalFinJuego.classList.remove('visible');
     if (btnNuevaRondaHost) {
         btnNuevaRondaHost.disabled = false;
@@ -168,6 +170,7 @@ socket.on('unionExitosa', datos => {
 });
 
 socket.on('errorUnion', msg => {
+    if (typeof ocultarCargando === 'function') ocultarCargando();
     const errModal = document.getElementById('errorUnirseModal');
     const btnU = document.getElementById('btnUnirsePartida');
     const inpC = document.getElementById('inputClave');
@@ -422,6 +425,7 @@ socket.on('bingoCooldown', datos => {
 });
 
 socket.on('errorJuego', msg => {
+    if (typeof ocultarCargando === 'function') ocultarCargando();
     alert(msg);
     hablar(msg);
 });

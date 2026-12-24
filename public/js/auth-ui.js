@@ -305,6 +305,7 @@ function crearFilaSala(s, esPublica) {
             }
             localStorage.setItem(PLAYER_ID_KEY, playerId);
             if (errorUnirseSalas) mostrarErrorFlotante(errorUnirseSalas, '', true);
+            if (typeof mostrarCargando === 'function') mostrarCargando('Entrando a la sala...');
             socket.emit('unirsePartida', { nombre: miNombre, numeroSala: s.numeroSala, playerId });
         } else {
             salaPrivadaSeleccionada = s.numeroSala;
@@ -431,6 +432,7 @@ if (btnCrearPartida) {
         }
         localStorage.setItem(PLAYER_ID_KEY, playerId);
 
+        if (typeof mostrarCargando === 'function') mostrarCargando('Creando sala...');
         socket.emit('crearPartida', {
             nombre: miNombre,
             playerId: playerId,
@@ -477,6 +479,7 @@ if (btnUnirsePartida) {
         } else {
             payload.clave = clave;
         }
+        if (typeof mostrarCargando === 'function') mostrarCargando('Entrando a la sala...');
         socket.emit('unirsePartida', payload);
         btnUnirsePartida.disabled = true;
         if (inputClave) inputClave.disabled = true;
@@ -512,6 +515,7 @@ if (btnLoginUsuario) {
             mostrarErrorFlotante(errorFlotanteUsuario, 'Debes ingresar usuario y contraseña.');
             return;
         }
+        if (typeof mostrarCargando === 'function') mostrarCargando('Iniciando sesión...');
         socket.emit('loginUsuario', { usuario, contrasena });
         btnLoginUsuario.disabled = true;
         btnLoginUsuario.textContent = 'Iniciando...';
@@ -547,6 +551,7 @@ if (btnRegistrarUsuario) {
         }
         btnRegistrarUsuario.disabled = true;
         btnRegistrarUsuario.textContent = 'Creando...';
+        if (typeof mostrarCargando === 'function') mostrarCargando('Creando cuenta...');
         socket.emit('registrarUsuario', { nombre, usuario, contrasena, avatar: registroAvatarBase64 });
     });
 }
@@ -612,6 +617,7 @@ if (btnLogout) {
 
 // Eventos Socket Auth
 socket.on('loginExitoso', datos => {
+    if (typeof ocultarCargando === 'function') ocultarCargando();
     if (btnLoginUsuario) {
         btnLoginUsuario.disabled = false;
         btnLoginUsuario.textContent = 'Iniciar Sesión';
@@ -634,6 +640,7 @@ socket.on('loginExitoso', datos => {
 });
 
 socket.on('loginError', mensaje => {
+    if (typeof ocultarCargando === 'function') ocultarCargando();
     if (btnLoginUsuario) {
         btnLoginUsuario.disabled = false;
         btnLoginUsuario.textContent = 'Iniciar Sesión';
@@ -642,6 +649,7 @@ socket.on('loginError', mensaje => {
 });
 
 socket.on('registroError', mensaje => {
+    if (typeof ocultarCargando === 'function') ocultarCargando();
     if (btnRegistrarUsuario) {
         btnRegistrarUsuario.disabled = false;
         btnRegistrarUsuario.textContent = 'Crear Cuenta';
@@ -713,6 +721,7 @@ function procesarInvitacionPendiente() {
         playerId = Date.now().toString(36) + Math.random().toString(36).substring(2, 5);
         localStorage.setItem(PLAYER_ID_KEY, playerId);
     }
+    if (typeof mostrarCargando === 'function') mostrarCargando('Verificando sala...');
     socket.emit('verificarSalaActual', {
         playerId,
         numeroSala: inv.numeroSala,
@@ -741,6 +750,7 @@ const btnCancelarCambioSala = document.getElementById('btnCancelarCambioSala');
 const btnConfirmarCambioSala = document.getElementById('btnConfirmarCambioSala');
 
 socket.on('resultadoVerificarSala', datos => {
+    if (typeof ocultarCargando === 'function') ocultarCargando();
     const inv = window.invitacionPendiente;
     if (!inv) return;
 
