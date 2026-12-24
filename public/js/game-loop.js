@@ -525,6 +525,7 @@ socket.on('reconexionExitosa', datos => {
             }
         }
         if (checkAutomatico) checkAutomatico.checked = false;
+        if (hostPatronTexto && datos.patronTexto) hostPatronTexto.textContent = "Jugando por: " + datos.patronTexto;
         if (displayClaveAnfitrion) displayClaveAnfitrion.textContent = window.salaNumeroActual ? `#${window.salaNumeroActual}` : `#${datos.clave}`;
         if (datos.cartilla && typeof dibujarCartillaModerna === 'function') dibujarCartillaModerna(miCartilla, cartillaHostContainer);
         if (savedMarks.length > 0) {
