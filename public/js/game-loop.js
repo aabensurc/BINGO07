@@ -707,6 +707,19 @@ socket.on('fuisteExpulsado', () => {
     location.reload();
 });
 
+socket.on('sesionDesplazada', msg => {
+    if (typeof intervaloAuto !== 'undefined' && intervaloAuto) {
+        clearInterval(intervaloAuto);
+        intervaloAuto = null;
+    }
+    if (checkAutomatico) checkAutomatico.checked = false;
+    soyAnfitrion = false;
+    if (typeof ocultarBtnListoJugador === 'function') ocultarBtnListoJugador();
+    if (typeof ocultarBadgeRestantesHost === 'function') ocultarBadgeRestantesHost();
+    cambiarPantalla('pantalla-bienvenida');
+    alert(msg || 'Tu cuenta se abrió en otro dispositivo o pestaña.');
+});
+
 // Modal Tablero 1–75 (Anfitrión y Jugador)
 const modalTablero75 = document.getElementById('modalTablero75');
 const btnCerrarTablero75 = document.getElementById('btnCerrarTablero75');

@@ -44,6 +44,22 @@ let contadorSalas = 100;
 
 const partidas = {};
 const spamControl = new Map(); // socket.id -> { lastMsgAt, msgTimes[], lastMsgText, lastAudioAt, badCodeTimes[] }
+const activeSessionSockets = new Map(); // playerId -> socket.id
+
+function registrarSesionUnica(socket, playerId) {
+    if (!playerId || !socket) return;
+    const oldSocketId = activeSessionSockets.get(playerId);
+    if (oldSocketId && oldSocketId !== socket.id) {
+        const oldSocket = io.sockets.sockets.get(oldSocketId);
+        if (oldSocket && oldSocket.connected) {
+            for (const r of Array.from(oldSocket.rooms)) {
+                if (r !== oldSocket.id) oldSocket.leave(r);
+            }
+            oldSocket.emit('sesionDesplazada', 'Tu cuenta se abrió en otro dispositivo o pestaña.');
+        }
+    }
+    activeSessionSockets.set(playerId, socket.id);
+}
 
 function obtenerEstadoSpam(socketId) {
     if (!spamControl.has(socketId)) {
@@ -550,6 +566,7 @@ io.on('connection', (socket) => {
         const perfil = db.authenticateUser(usuario, contrasena);
 
         if (perfil) {
+            registrarSesionUnica(socket, perfil.playerId);
             socket.emit('loginExitoso', {
                 ...perfil,
                 catalogo: db.LOGROS_CATALOGO
@@ -568,6 +585,7 @@ io.on('connection', (socket) => {
             socket.emit('registroError', res.error);
             return;
         }
+        registrarSesionUnica(socket, res.user.playerId);
         socket.emit('loginExitoso', {
             ...res.user,
             catalogo: db.LOGROS_CATALOGO
@@ -622,6 +640,7 @@ io.on('connection', (socket) => {
 
         const clave = generarClave();
         const playerId = datos.playerId || generarPlayerId();
+        registrarSesionUnica(socket, playerId);
         const statsPrevias = construirDatosPerfilJugador(playerId);
 
         const numeroSala = ++contadorSalas;
@@ -787,6 +806,7 @@ io.on('connection', (socket) => {
         }
 
         const playerId = (datos && datos.playerId) || generarPlayerId();
+        registrarSesionUnica(socket, playerId);
         // Seguridad: sacarlo limpiamente de cualquier otra sala en la que estuviera
         sacarJugadorDeOtrasSalas(socket, playerId, clave);
 
@@ -952,6 +972,7 @@ io.on('connection', (socket) => {
 
         if (jugadorEncontrado) {
             console.log(`Jugador ${jugadorEncontrado.nombre} reconectado.`);
+            registrarSesionUnica(socket, playerId);
 
             // 1. Actualizar ID de socket y estado
             jugadorEncontrado.id = socket.id;
@@ -1236,6 +1257,9 @@ io.on('connection', (socket) => {
 
     socket.on('disconnect', () => {
         spamControl.delete(socket.id);
+        for (const [pId, sId] of activeSessionSockets.entries()) {
+            if (sId === socket.id) activeSessionSockets.delete(pId);
+        }
         console.log(`Cliente desconectado (pérdida de señal/minimizado): ${socket.id}`);
 
         for (const clave in partidas) {
