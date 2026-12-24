@@ -33,8 +33,8 @@ if (checkAutomatico) {
             inputIntervalo.disabled = true;
 
             const cicloAutomatico = () => {
-                if (!btnSortearFicha.disabled) {
-                    btnSortearFicha.disabled = true;
+                if (!cierreBingoActivo && checkAutomatico.checked) {
+                    if (btnSortearFicha) btnSortearFicha.disabled = true;
                     socket.emit('sortearFicha');
                 }
             };
