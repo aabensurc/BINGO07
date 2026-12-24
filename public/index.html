@@ -244,7 +244,7 @@
 
                     <div id="lobbyTopActionsRow" class="lobby-top-actions-row">
                         <button type="button" id="btnTogglePrivacidadSala" class="btn-privacidad-sala oculto"
-                            title="Cambiar entre Privada y Pública">🔒 Privada</button>
+                            title="Cambiar entre Privada y Pública"><span class="ic-svg ic-sm ic-lock"></span> Privada</button>
                         <button type="button" id="btnCopiarInvitacion" class="btn-copiar-link"
                             style="background:linear-gradient(180deg,#5dade2,#2980b9); border:2px solid #1f618d; box-shadow:0 3px 0 #154360;"
                             title="Copiar enlace de invitación"><span class="ic-svg ic-sm ic-copy"></span> Copiar Link</button>
@@ -318,7 +318,7 @@
 
                 <!-- Chat Expandible -->
                 <div class="chat-contenedor chat-expandible">
-                    <button type="button" class="btn-toggle-chat btn-abrir-chat-modal" title="Ver chat completo">💬</button>
+                    <button type="button" class="btn-toggle-chat btn-abrir-chat-modal" title="Ver chat completo"><span class="ic-svg ic-sm ic-chat"></span></button>
                     <div id="chatLogLobby" class="chat-log"></div>
                     <div class="chat-grabando-indicator oculto"></div>
                     <div class="chat-input-area">
@@ -419,7 +419,7 @@
                 <span class="bingo-sparkle br3"></span>
             </div>
             <div class="chat-contenedor chat-expandible">
-                <button type="button" class="btn-toggle-chat btn-abrir-chat-modal" title="Ver chat completo">💬</button>
+                <button type="button" class="btn-toggle-chat btn-abrir-chat-modal" title="Ver chat completo"><span class="ic-svg ic-sm ic-chat"></span></button>
                 <div id="chatLogHost" class="chat-log"></div>
                 <div class="chat-grabando-indicator oculto"></div>
                 <div class="chat-input-area">
@@ -499,7 +499,7 @@
                 <span class="bingo-sparkle br3"></span>
             </div>
             <div class="chat-contenedor chat-expandible">
-                <button type="button" class="btn-toggle-chat btn-abrir-chat-modal" title="Ver chat completo">💬</button>
+                <button type="button" class="btn-toggle-chat btn-abrir-chat-modal" title="Ver chat completo"><span class="ic-svg ic-sm ic-chat"></span></button>
                 <div id="chatLogJugador" class="chat-log"></div>
                 <div class="chat-grabando-indicator oculto"></div>
                 <div class="chat-input-area">
@@ -533,7 +533,7 @@
     <!-- MODAL CONFIRMACIÓN CAMBIO DE SALA (si ya está en otra sala) -->
     <div id="modalCambiarSala" class="modal-overlay">
         <div class="modal-contenido arcade-modal-card" style="max-width: 360px !important;">
-            <div class="arcade-ribbon rojo">⚠️ CAMBIAR DE SALA</div>
+            <div class="arcade-ribbon rojo"><span class="ic-svg ic-sm ic-warn"></span> CAMBIAR DE SALA</div>
             <p id="textoModalCambiarSala" style="font-size:13.5px; color:#4a2c0a; font-weight:700; line-height:1.4; margin:8px 0 14px;"></p>
             <div style="display:flex; gap:8px;">
                 <button type="button" id="btnCancelarCambioSala" class="btn-arcade btn-arcade-azul" style="flex:1; margin:0; font-size:12.5px; padding:10px;">No, volver</button>
@@ -545,7 +545,7 @@
     <!-- MODAL MODALIDAD / PATRÓN DE JUEGO (LOBBY HOST) -->
     <div id="modalPatronArcade" class="modal-overlay">
         <div class="modal-contenido arcade-modal-card" style="max-width: 400px !important;">
-            <div class="arcade-ribbon">🎯 MODALIDAD</div>
+            <div class="arcade-ribbon"><span class="ic-svg ic-sm ic-target"></span> MODALIDAD</div>
             <button type="button" id="btnCerrarPatronModalX" class="btn-arcade-close">✕</button>
             <div id="gridPatronesArcade" class="patron-grid-arcade">
                 <button type="button" class="btn-patron-opcion activo" data-value="linea" data-label="Línea Simple">Línea Simple <small>+25 XP</small></button>
@@ -576,7 +576,7 @@
     <!-- MODAL MONTO DE APUESTA (LOBBY HOST) -->
     <div id="modalApuestaArcade" class="modal-overlay">
         <div class="modal-contenido arcade-modal-card" style="max-width: 340px !important;">
-            <div class="arcade-ribbon">💰 APUESTA</div>
+            <div class="arcade-ribbon"><span class="coin-icon"></span> APUESTA</div>
             <button type="button" id="btnCerrarApuestaModalX" class="btn-arcade-close">✕</button>
             <p style="font-size:13px; color:#6b451a; font-weight:700; margin:4px 0 10px;">Ingresa el monto por jugador (<span class="coin-icon" style="width:14px;height:14px;"></span>)</p>
             <input type="number" id="inputMontoApuestaModal" class="arcade-input apuesta-input-grande" step="0.50" min="0" value="1.00" inputmode="decimal">
@@ -593,12 +593,12 @@
     <!-- MODAL CHAT COMPLETO (ESTILO ARCADE) -->
     <div id="modalChatArcade" class="modal-overlay">
         <div class="modal-contenido arcade-modal-card modal-chat-arcade">
-            <div class="arcade-ribbon">💬 CHAT DE SALA</div>
+            <div class="arcade-ribbon"><span class="ic-svg ic-sm ic-chat"></span> CHAT DE SALA</div>
             <button type="button" id="btnCerrarChatModalX" class="btn-arcade-close">✕</button>
             <div id="chatLogModal" class="chat-log-modal"></div>
             <div id="chatQuickPhrasesRow" class="chat-quick-phrases-row">
                 <div id="chatQuickPhrasesBar" class="chat-quick-phrases-bar"></div>
-                <button type="button" id="btnEditarFrasesDesdeChat" class="btn-quick-edit-mini" title="Editar frases rápidas">⚙️</button>
+                <button type="button" id="btnEditarFrasesDesdeChat" class="btn-quick-edit-mini" title="Editar frases rápidas"><span class="ic-svg ic-sm ic-gear"></span></button>
             </div>
             <div class="chat-grabando-indicator oculto"></div>
             <div class="chat-input-area chat-modal-input-area">
@@ -618,7 +618,7 @@
     <!-- MODAL INFORMACIÓN DE SALA (al tocar #101 en la cabecera) -->
     <div id="modalInfoSala" class="modal-overlay">
         <div class="modal-contenido arcade-modal-card" style="max-width: 340px !important;">
-            <div class="arcade-ribbon">🏠 INFO DE SALA</div>
+            <div class="arcade-ribbon"><span class="ic-svg ic-sm ic-home"></span> INFO DE SALA</div>
             <button type="button" id="btnCerrarInfoSalaX" class="btn-arcade-close">✕</button>
             <div class="ajustes-modal-list">
                 <div class="ajuste-modal-row">
@@ -647,7 +647,7 @@
     <div id="modalTablero75" class="modal-overlay">
         <div class="modal-contenido arcade-modal-card"
             style="max-width: 420px !important; padding: 24px 12px 16px !important;">
-            <div class="arcade-ribbon">📋 TABLERO 1–75</div>
+            <div class="arcade-ribbon"><span class="ic-svg ic-sm ic-board"></span> TABLERO 1–75</div>
             <button type="button" id="btnCerrarTablero75X" class="btn-arcade-close">✕</button>
             <div class="contenedor-tablero-control" style="margin: 6px auto 0; max-width: 100%; box-shadow: none;">
                 <div class="header-tablero-control">
@@ -671,8 +671,8 @@
             <button type="button" id="btnCerrarUnirse" class="btn-arcade-close">✕</button>
 
             <div class="arcade-tabs unirse-tabs">
-                <button type="button" id="tabUnirsePublicas" class="tab-btn activo">🌐 Públicas</button>
-                <button type="button" id="tabUnirsePrivadas" class="tab-btn">🔒 Privadas</button>
+                <button type="button" id="tabUnirsePublicas" class="tab-btn activo"><span class="ic-svg ic-sm ic-globe"></span> Públicas</button>
+                <button type="button" id="tabUnirsePrivadas" class="tab-btn"><span class="ic-svg ic-sm ic-lock"></span> Privadas</button>
             </div>
 
             <div id="panelUnirsePublicas">
@@ -703,40 +703,40 @@
     <!-- MODAL AJUSTES UNIFICADO (Anfitrión y Jugador) -->
     <div id="modalAjustesArcade" class="modal-overlay">
         <div class="modal-contenido arcade-modal-card">
-            <div class="arcade-ribbon">⚙️ AJUSTES</div>
+            <div class="arcade-ribbon"><span class="ic-svg ic-sm ic-gear"></span> AJUSTES</div>
             <button type="button" id="btnCerrarAjustesModal" class="btn-arcade-close">✕</button>
 
             <div class="ajustes-modal-list">
                 <div class="ajuste-modal-row">
-                    <span>🗣️ Voz Narrador</span>
+                    <span><span class="ic-svg ic-sm ic-voice"></span> Voz Narrador</span>
                     <label class="switch-label">
                         <input type="checkbox" id="checkVozJugador" checked>
                         <span class="slider"></span>
                     </label>
                 </div>
                 <div class="ajuste-modal-row">
-                    <span>🎵 Efectos Sonido</span>
+                    <span><span class="ic-svg ic-sm ic-music"></span> Efectos Sonido</span>
                     <label class="switch-label">
                         <input type="checkbox" id="checkEfectosJugador" checked>
                         <span class="slider"></span>
                     </label>
                 </div>
                 <div class="ajuste-modal-row">
-                    <span>📻 Auto-Audio Chat</span>
+                    <span><span class="ic-svg ic-sm ic-radio"></span> Auto-Audio Chat</span>
                     <label class="switch-label">
                         <input type="checkbox" id="checkAutoPlayJugador" checked>
                         <span class="slider"></span>
                     </label>
                 </div>
                 <div class="ajuste-modal-row">
-                    <span>💬 Burbujas Chat</span>
+                    <span><span class="ic-svg ic-sm ic-chat"></span> Burbujas Chat</span>
                     <label class="switch-label">
                         <input type="checkbox" id="checkBurbujasChat" checked>
                         <span class="slider"></span>
                     </label>
                 </div>
                 <div class="ajuste-modal-row">
-                    <span>⭐ Cartón Favorito</span>
+                    <span><span class="ic-svg ic-sm ic-star"></span> Cartón Favorito</span>
                     <label class="switch-label">
                         <input type="checkbox" id="checkGuardarFavorito">
                         <span class="slider"></span>
@@ -746,12 +746,12 @@
 
             <button type="button" id="btnGestionarJugadoresHost" class="btn-arcade btn-arcade-azul oculto"
                 style="margin-top:12px; font-size:13px; padding:10px;">
-                👥 GESTIONAR JUGADORES
+                <span class="ic-svg ic-sm ic-users"></span> GESTIONAR JUGADORES
             </button>
 
             <button type="button" id="btnSalirPartidaJugador" class="btn-arcade btn-arcade-rojo"
                 style="margin-top:10px; margin-bottom:0; font-size:14px; padding:12px;">
-                🚪 SALIR DE LA PARTIDA
+                <span class="ic-svg ic-sm ic-exit"></span> SALIR DE LA PARTIDA
             </button>
         </div>
     </div>
@@ -811,13 +811,13 @@
         <div class="modal-card arcade-modal-card modal-ganador-arcade">
             <div class="trofeo-top-wrap">
                 <div class="trofeo-glow"></div>
-                <span class="icono-trofeo-arcade">🏆</span>
+                <span class="icono-trofeo-arcade"><span class="ic-svg ic-trophy ic-xl"></span></span>
             </div>
             <div id="tituloRibbonGanador" class="arcade-ribbon rojo modal-subtitulo">¡GANADOR!</div>
 
             <div class="modal-tabs arcade-win-tabs">
-                <button type="button" class="tab-modal activo" id="tabGanadores">🏆 Ganadores</button>
-                <button type="button" class="tab-modal" id="tabOtros">👥 Otros</button>
+                <button type="button" class="tab-modal activo" id="tabGanadores"><span class="ic-svg ic-sm ic-trophy"></span> Ganadores</button>
+                <button type="button" class="tab-modal" id="tabOtros"><span class="ic-svg ic-sm ic-users"></span> Otros</button>
             </div>
 
             <div id="contenedorListaGanadores" class="lista-ganadores-scroll gestion-list-view"></div>
@@ -826,7 +826,7 @@
             <div id="contenedorCartillaGanadora" class="cartilla-ganadora-container cartilla-ganadora-arcade oculto"></div>
 
             <button type="button" id="btnNuevaRondaHost" class="btn-arcade btn-arcade-naranja" style="margin-top: 12px; margin-bottom: 10px; display: none;">
-                👑 NUEVA RONDA
+                <span class="ic-svg ic-sm ic-crown"></span> NUEVA RONDA
             </button>
             <button type="button" id="btnVolverAlLobby" class="btn-arcade btn-arcade-azul" style="margin-bottom: 0;">
                 <span class="ic-svg ic-sm ic-home"></span> VOLVER AL LOBBY
@@ -837,7 +837,7 @@
 
     <div id="modalGestorCartones" class="modal-overlay">
         <div class="modal-contenido arcade-modal-card modal-cartones-arcade">
-            <div class="arcade-ribbon">📂 MIS CARTONES</div>
+            <div class="arcade-ribbon"><span class="ic-svg ic-sm ic-folder"></span> MIS CARTONES</div>
             <button type="button" id="btnCerrarGestorX" class="btn-arcade-close"
                 onclick="document.getElementById('modalGestorCartones').classList.remove('visible')">✕</button>
             <p class="cartones-subtitulo">Elige un cartón para jugar o edita tus guardados</p>
@@ -853,7 +853,7 @@
     <!-- MODAL: GESTIÓN DE JUGADORES (ESTILO ARCADE LIST VIEW) -->
     <div id="modalGestionJugadores" class="modal-overlay">
         <div class="modal-contenido arcade-modal-card" style="max-width: 400px !important;">
-            <div class="arcade-ribbon">👥 JUGADORES</div>
+            <div class="arcade-ribbon"><span class="ic-svg ic-sm ic-users"></span> JUGADORES</div>
             <button type="button" id="btnCerrarGestionJugadoresX" class="btn-arcade-close">✕</button>
             <p style="font-size: 13px; color: #7a5228; font-weight: 700; margin: 2px 0 12px;">Administrar participantes
                 de la sala</p>
@@ -888,10 +888,10 @@
             <div id="modalPerfilStats"
                 style="display:flex; justify-content:space-around; background:#f5f6fa; padding:10px; border-radius:10px; margin-bottom:12px; font-size:13px;">
             </div>
-            <h3 style="margin:8px 0; font-size:15px; text-align:left;">🏅 Logros</h3>
+            <h3 style="margin:8px 0; font-size:15px; text-align:left;"><span class="ic-svg ic-sm ic-medal-1"></span> Logros</h3>
             <div id="modalListaLogros" class="lista-logros-grid"></div>
             <button type="button" id="btnAbrirFrasesRapidas" class="btn-arcade btn-arcade-naranja"
-                style="margin-top:12px; margin-bottom:0; font-size:13px; padding:10px;">⚡ FRASES RÁPIDAS DEL CHAT</button>
+                style="margin-top:12px; margin-bottom:0; font-size:13px; padding:10px;"><span class="ic-svg ic-sm ic-bolt"></span> FRASES RÁPIDAS DEL CHAT</button>
             <button id="btnCerrarPerfilLogros" class="btn-modal"
                 style="margin-top:10px; background:#95a5a6;">Cerrar</button>
         </div>
@@ -900,7 +900,7 @@
     <!-- MODAL GESTOR DE FRASES RÁPIDAS -->
     <div id="modalFrasesRapidas" class="modal-overlay">
         <div class="modal-contenido arcade-modal-card" style="max-width: 380px !important;">
-            <div class="arcade-ribbon">⚡ FRASES RÁPIDAS</div>
+            <div class="arcade-ribbon"><span class="ic-svg ic-sm ic-bolt"></span> FRASES RÁPIDAS</div>
             <button type="button" id="btnCerrarFrasesModalX" class="btn-arcade-close">✕</button>
             <p style="font-size:12.5px; color:#6b451a; font-weight:700; margin:4px 0 10px;">Guarda mensajes cortos para enviarlos en un toque desde el chat:</p>
             <div style="display:flex; gap:6px; margin-bottom:10px;">

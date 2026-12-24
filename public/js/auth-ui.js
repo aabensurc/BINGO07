@@ -277,11 +277,11 @@ function escaparSalaHtml(str) {
 function crearFilaSala(s, esPublica) {
     const row = document.createElement('div');
     row.className = 'sala-row-arcade';
-    const icono = esPublica ? '🌐' : '🔒';
+    const icono = esPublica ? '<span class="ic-svg ic-sm ic-globe"></span>' : '<span class="ic-svg ic-sm ic-lock"></span>';
     const estadoTxt = s.enJuego ? 'En juego' : 'Esperando';
     const extra = esPublica ? 'Solo texto' : 'Con clave';
     const btnCls = esPublica ? 'btn-arcade-verde' : 'btn-arcade-naranja';
-    const btnTxt = esPublica ? 'ENTRAR' : '🔑 ENTRAR';
+    const btnTxt = esPublica ? 'ENTRAR' : '<span class="ic-svg ic-sm ic-key"></span> ENTRAR';
 
     row.innerHTML = `
         <div class="sala-row-info">

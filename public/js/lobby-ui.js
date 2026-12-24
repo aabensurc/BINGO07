@@ -233,7 +233,9 @@ function actualizarUIInfoSala(datos) {
         }
         if (btnTogglePrivacidadSala) {
             btnTogglePrivacidadSala.classList.remove('oculto');
-            btnTogglePrivacidadSala.textContent = salaEsPublicaActual ? '🌐 Pública' : '🔒 Privada';
+            btnTogglePrivacidadSala.innerHTML = salaEsPublicaActual
+                ? '<span class="ic-svg ic-sm ic-globe"></span> Pública'
+                : '<span class="ic-svg ic-sm ic-lock"></span> Privada';
             btnTogglePrivacidadSala.classList.toggle('es-publica', salaEsPublicaActual);
         }
         if (lobbyPasswordBox) {
@@ -248,9 +250,9 @@ function actualizarUIInfoSala(datos) {
         if (btnTogglePrivacidadSala) btnTogglePrivacidadSala.classList.add('oculto');
         if (lobbySalaInfoJugador) {
             lobbySalaInfoJugador.classList.remove('oculto');
-            lobbySalaInfoJugador.textContent = salaEsPublicaActual
-                ? `🌐 ${nombreSala} · Pública (solo texto)`
-                : `🔒 ${nombreSala} · Privada`;
+            lobbySalaInfoJugador.innerHTML = salaEsPublicaActual
+                ? `<span class="ic-svg ic-sm ic-globe"></span> ${nombreSala} · Pública (solo texto)`
+                : `<span class="ic-svg ic-sm ic-lock"></span> ${nombreSala} · Privada`;
         }
     }
 }
@@ -300,7 +302,9 @@ if (btnTogglePrivacidadSala) {
     btnTogglePrivacidadSala.addEventListener('click', () => {
         if (!soyAnfitrion) return;
         salaEsPublicaActual = !salaEsPublicaActual;
-        btnTogglePrivacidadSala.textContent = salaEsPublicaActual ? '🌐 Pública' : '🔒 Privada';
+        btnTogglePrivacidadSala.innerHTML = salaEsPublicaActual
+            ? '<span class="ic-svg ic-sm ic-globe"></span> Pública'
+            : '<span class="ic-svg ic-sm ic-lock"></span> Privada';
         btnTogglePrivacidadSala.classList.toggle('es-publica', salaEsPublicaActual);
         if (lobbyPasswordBox) lobbyPasswordBox.classList.toggle('oculto', salaEsPublicaActual);
         socket.emit('actualizarConfigSala', { esPublica: salaEsPublicaActual });
@@ -333,7 +337,9 @@ function abrirModalInfoSala() {
 
     if (nom) nom.textContent = window.salaNombreActual || 'Sala';
     if (num) num.textContent = window.salaNumeroActual ? `#${window.salaNumeroActual}` : '#---';
-    if (priv) priv.textContent = salaEsPublicaActual ? '🌐 Pública' : '🔒 Privada';
+    if (priv) priv.innerHTML = salaEsPublicaActual
+        ? '<span class="ic-svg ic-sm ic-globe"></span> Pública'
+        : '<span class="ic-svg ic-sm ic-lock"></span> Privada';
 
     const mostrarPass = soyAnfitrion && !salaEsPublicaActual && window.salaPasswordActual;
     if (passRow) passRow.classList.toggle('oculto', !mostrarPass);

@@ -101,7 +101,7 @@ socket.on('reiniciarLobby', () => {
     modalFinJuego.classList.remove('visible');
     if (btnNuevaRondaHost) {
         btnNuevaRondaHost.disabled = false;
-        btnNuevaRondaHost.textContent = "👑 Nueva Ronda (Todos)";
+        btnNuevaRondaHost.innerHTML = '<span class="ic-svg ic-sm ic-crown"></span> NUEVA RONDA';
     }
     datosGanadorTemp = null;
     limpiarJuegoLocal();
@@ -186,8 +186,8 @@ socket.on('errorUnion', msg => {
 socket.on('cartonCambiado', nuevaCartilla => {
     if (nuevaCartilla) miCartilla = nuevaCartilla;
     setTimeout(() => {
-        if (btnCambiarCarton) { btnCambiarCarton.disabled = false; btnCambiarCarton.textContent = "🔄 Cambiar mi Cartón"; }
-        if (btnCambiarCartonHost) { btnCambiarCartonHost.disabled = false; btnCambiarCartonHost.textContent = "🔄 Cambiar mi Cartón"; }
+        if (btnCambiarCarton) { btnCambiarCarton.disabled = false; btnCambiarCarton.innerHTML = '<span class="ic-svg ic-sm ic-swap"></span> Cambiar Cartón'; }
+        if (btnCambiarCartonHost) { btnCambiarCartonHost.disabled = false; btnCambiarCartonHost.innerHTML = '<span class="ic-svg ic-sm ic-swap"></span> Cambiar Cartón'; }
     }, 500);
 
     if (esperandoCargaFavorito) {
@@ -617,19 +617,20 @@ socket.on('juegoTerminado', datos => {
     listaGanadoresFinal.forEach((ganador, index) => {
         const fila = document.createElement('div');
         fila.className = 'fila-ganador fila-gestion-card';
-        const medalla = index === 0 ? '🥇' : (index === 1 ? '🥈' : '🏅');
+        const medCls = index === 0 ? 'ic-medal-1' : (index === 1 ? 'ic-medal-2' : 'ic-medal-3');
+        const medalla = `<span class="ic-svg ${medCls}" style="width:24px;height:24px;"></span>`;
         const avatarInner = ganador.avatar
             ? `<img src="${ganador.avatar}" class="avatar-mini-lobby" alt="">`
-            : `<span class="avatar-fallback-mini">👤</span>`;
-        const corona = ganador.esAnfitrion ? ' 👑' : '';
+            : `<span class="ic-svg ic-user" style="width:20px;height:20px;"></span>`;
+        const corona = ganador.esAnfitrion ? ' <span class="ic-svg ic-sm ic-crown"></span>' : '';
         fila.innerHTML = `
-            <div style="font-size:20px; text-align:center;">${medalla}</div>
+            <div style="text-align:center;display:flex;justify-content:center;">${medalla}</div>
             <div class="gestion-player-info">
                 <div class="avatar-status-wrap">${avatarInner}</div>
                 <span class="gestion-name-text">${ganador.nombre}${corona}</span>
             </div>
             <div></div>
-            <button type="button" class="btn-ojo-mini btn-ojo-arcade" data-index="${index}" title="Ver cartón">👁️</button>
+            <button type="button" class="btn-ojo-mini btn-ojo-arcade" data-index="${index}" title="Ver cartón"><span class="ic-svg ic-sm ic-eye"></span></button>
         `;
         contenedorListaGanadores.appendChild(fila);
     });
@@ -669,13 +670,13 @@ socket.on('juegoTerminado', datos => {
         datos.listaNoGanadores.forEach(jugador => {
             const div = document.createElement('div');
             div.className = 'fila-no-ganador';
-            const iconoTipo = jugador.esAnfitrion ? '👑' : '👤';
+            const iconoTipo = jugador.esAnfitrion ? '<span class="ic-svg ic-sm ic-crown"></span>' : '<span class="ic-svg ic-sm ic-user"></span>';
             div.innerHTML = `
                 <span class="nombre-no-ganador">
-                    <span style="font-size:16px; margin-right:5px;">${iconoTipo}</span>
+                    <span style="display:inline-flex; margin-right:5px; vertical-align:-2px;">${iconoTipo}</span>
                     ${jugador.nombre}
                 </span>
-                <button class="btn-ojo-mini" title="Ver Cartón">👁️</button>
+                <button class="btn-ojo-mini" title="Ver Cartón"><span class="ic-svg ic-sm ic-eye"></span></button>
             `;
             const btnOjo = div.querySelector('.btn-ojo-mini');
             btnOjo.onclick = () => {
