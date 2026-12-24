@@ -2345,7 +2345,7 @@ body.fondo-juego {
     font-weight: 600;
     line-height: 1.2;
     text-align: right;
-    flex: 1;
+    width: fit-content;
     min-width: 0;
     max-width: 122px;
     box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28);
