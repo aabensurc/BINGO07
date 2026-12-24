@@ -210,6 +210,7 @@
                 style="position: relative; z-index: 2; margin-top: 18px; font-size: 13px; opacity: 0.85; color: white; letter-spacing: 1px;">
                 Creado por <strong>Alex Abensur</strong>
             </div>
+            <button type="button" id="btnAbrirPrivacidad" class="btn-link-privacidad">Privacidad · Juego sin dinero real</button>
         </section>
 
         <!-- PANTALLA 2: LOBBY (FASE 2: ESTILO ARCADE + CHAT EXPANDIBLE) -->
@@ -264,6 +265,15 @@
                                 maxlength="10" autocomplete="off" placeholder="Contraseña">
                             <button type="button" id="btnGuardarPasswordSala" class="btn-confirm-mini"
                                 title="Guardar contraseña">✓</button>
+                        </div>
+                        <div id="lobbyMaxJugBox" class="lobby-field-row">
+                            <span class="lobby-field-label">MÁX.</span>
+                            <div id="selectorMaxJugadores" class="lobby-max-jug-group">
+                                <button type="button" class="btn-max-jug" data-max="10">10</button>
+                                <button type="button" class="btn-max-jug" data-max="15">15</button>
+                                <button type="button" class="btn-max-jug activo" data-max="20">20</button>
+                                <button type="button" class="btn-max-jug" data-max="30">30</button>
+                            </div>
                         </div>
                     </div>
 
@@ -652,6 +662,21 @@
                 <button type="button" id="btnDialogoCancelar" class="btn-arcade btn-arcade-naranja oculto" style="flex:1; margin:0; font-size:13px; padding:10px 12px;">Cancelar</button>
                 <button type="button" id="btnDialogoAceptar" class="btn-arcade btn-arcade-verde" style="flex:1; margin:0; font-size:13px; padding:10px 12px;">Aceptar</button>
             </div>
+        </div>
+    </div>
+
+    <!-- MODAL PRIVACIDAD Y AVISO LEGAL DISCRETO -->
+    <div id="modalPrivacidad" class="modal-overlay" style="z-index: 10020;">
+        <div class="modal-contenido arcade-modal-card" style="max-width: 360px !important; text-align: left;">
+            <div class="arcade-ribbon">PRIVACIDAD</div>
+            <button type="button" id="btnCerrarPrivacidadX" class="btn-arcade-close">✕</button>
+            <ul class="privacidad-lista">
+                <li><strong>Solo entretenimiento:</strong> este juego no usa dinero real ni apuestas reales. Las monedas y pozos son únicamente marcadores de sesión.</li>
+                <li><strong>Datos mínimos:</strong> si creas una cuenta, guardamos tu usuario, contraseña encriptada, foto opcional, nivel y logros.</li>
+                <li><strong>Sin terceros:</strong> no vendemos ni compartimos tu información personal.</li>
+                <li><strong>Control local:</strong> tus cartones guardados y frases rápidas se almacenan solo en tu navegador.</li>
+            </ul>
+            <button type="button" id="btnCerrarPrivacidad" class="btn-arcade btn-arcade-verde" style="margin-top:12px; margin-bottom:0; font-size:13px; padding:10px;">Entendido</button>
         </div>
     </div>
 

@@ -178,7 +178,15 @@ function abrirModalPerfilLogros() {
     const mStats = document.getElementById('modalPerfilStats');
     const mLogros = document.getElementById('modalListaLogros');
     if (mNombre) mNombre.textContent = p.nombre || miNombre || 'Jugador';
-    if (mNivel) mNivel.textContent = `Nivel ${p.nivel || 1} · ${p.xp || 0} XP`;
+    if (mNivel) {
+        const nv = p.nivel || 1;
+        const rango = (typeof obtenerRangoNivel === 'function') ? obtenerRangoNivel(nv) : null;
+        if (rango) {
+            mNivel.innerHTML = `<span class="rango-perfil-pill"><span class="rango-badge-svg">${rango.svg}</span>${rango.nombre}</span> · Nivel ${nv} · ${p.xp || 0} XP`;
+        } else {
+            mNivel.textContent = `Nivel ${nv} · ${p.xp || 0} XP`;
+        }
+    }
     if (mStats) {
         mStats.innerHTML = `
             <div><strong>${p.partidasJugadas || 0}</strong><br>Partidas</div>
@@ -280,17 +288,20 @@ function crearFilaSala(s, esPublica) {
     const icono = esPublica ? '<span class="ic-svg ic-sm ic-globe"></span>' : '<span class="ic-svg ic-sm ic-lock"></span>';
     const estadoTxt = s.enJuego ? 'En juego' : 'Esperando';
     const extra = esPublica ? 'Solo texto' : 'Con clave';
-    const btnCls = esPublica ? 'btn-arcade-verde' : 'btn-arcade-naranja';
-    const btnTxt = esPublica ? 'ENTRAR' : '<span class="ic-svg ic-sm ic-key"></span> ENTRAR';
+    const maxJ = s.maxJugadores || 20;
+    const estaLlena = s.jugadoresCount >= maxJ;
+    const btnCls = estaLlena ? 'btn-arcade-naranja' : (esPublica ? 'btn-arcade-verde' : 'btn-arcade-naranja');
+    const btnTxt = estaLlena ? 'LLENA' : (esPublica ? 'ENTRAR' : '<span class="ic-svg ic-sm ic-key"></span> ENTRAR');
 
     row.innerHTML = `
         <div class="sala-row-info">
             <div class="sala-row-titulo">${icono} ${escaparSalaHtml(s.nombreSala)} <small style="opacity:0.7;">#${s.numeroSala}</small></div>
-            <div class="sala-row-sub">${escaparSalaHtml(s.anfitrion)} · ${s.jugadoresCount} jug. · ${estadoTxt} · ${extra}</div>
+            <div class="sala-row-sub">${escaparSalaHtml(s.anfitrion)} · ${s.jugadoresCount}/${maxJ} jug. · ${estadoTxt} · ${extra}</div>
         </div>
-        <button type="button" class="btn-arcade ${btnCls} btn-entrar-sala-lista">${btnTxt}</button>
+        <button type="button" class="btn-arcade ${btnCls} btn-entrar-sala-lista" ${estaLlena ? 'disabled style="opacity:0.6;"' : ''}>${btnTxt}</button>
     `;
     const btn = row.querySelector('button');
+    if (estaLlena) return row;
     btn.addEventListener('click', () => {
         if (esPublica) {
             const nombre = usuarioLogueadoNombre || miNombre || (inputNombre ? inputNombre.value.trim() : '');

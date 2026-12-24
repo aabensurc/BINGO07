@@ -211,6 +211,12 @@ function flashCheckBtn(btn) {
 function actualizarUIInfoSala(datos) {
     if (!datos) return;
     if (typeof datos.esPublica === 'boolean') salaEsPublicaActual = datos.esPublica;
+    if (datos.maxJugadores) {
+        window.salaMaxJugadoresActual = datos.maxJugadores;
+        document.querySelectorAll('#selectorMaxJugadores .btn-max-jug').forEach(btn => {
+            btn.classList.toggle('activo', parseInt(btn.dataset.max, 10) === Number(datos.maxJugadores));
+        });
+    }
     if (datos.numeroSala) {
         window.salaNumeroActual = datos.numeroSala;
         const numDisp = document.getElementById('lobbyNumeroDisplay');
@@ -313,6 +319,18 @@ if (btnTogglePrivacidadSala) {
     });
 }
 
+document.querySelectorAll('#selectorMaxJugadores .btn-max-jug').forEach(btn => {
+    btn.addEventListener('click', () => {
+        if (!soyAnfitrion) return;
+        const maxVal = parseInt(btn.dataset.max, 10);
+        if (!maxVal) return;
+        document.querySelectorAll('#selectorMaxJugadores .btn-max-jug').forEach(b => b.classList.remove('activo'));
+        btn.classList.add('activo');
+        window.salaMaxJugadoresActual = maxVal;
+        socket.emit('actualizarConfigSala', { maxJugadores: maxVal });
+    });
+});
+
 socket.on('configSalaActualizada', datos => {
     actualizarUIInfoSala(datos);
 });
@@ -393,8 +411,10 @@ socket.on('actualizarLobby', datos => {
             ? `<img src="${j.avatar}" class="avatar-mini-lobby" alt="">`
             : `<span class="avatar-fallback-mini">👤</span>`;
         const nivelBadge = `<span class="badge-nivel-mini">Nv.${j.nivel || 1}</span>`;
-        const rankClass = index === 0 ? 'rank-star-1' : (index === 1 ? 'rank-star-2' : (index === 2 ? 'rank-star-3' : 'rank-star-n'));
-        const rankHtml = `<span class="rank-star-badge ${rankClass}">★${index + 1}</span>`;
+        const rangoObj = (typeof obtenerRangoNivel === 'function') ? obtenerRangoNivel(j.nivel || 1) : null;
+        const rankHtml = rangoObj
+            ? `<span class="rango-badge-svg" title="${rangoObj.nombre} (Nv.${j.nivel || 1})">${rangoObj.svg}</span>`
+            : `<span class="rank-star-badge rank-star-n">★${index + 1}</span>`;
         const claseNombre = j.esAnfitrion ? 'color:#b9770e; font-weight:900;' : 'color:#4a2c0a;';
         const claseEstado = j.estado === 'ausente' ? 'status-rojo' : 'status-verde';
 

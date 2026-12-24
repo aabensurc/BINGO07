@@ -143,11 +143,37 @@ function ocultarCargando() {
 function cerrarModalesSecundarios() {
     window._pendingKickPlayerId = null;
     window._dialogoArcadeCallbacks = null;
-    ['modalChatArcade', 'modalAjustesArcade', 'modalTablero75', 'modalGestionJugadores', 'modalGestorCartones', 'modalPatronArcade', 'modalApuestaArcade', 'modalFrasesRapidas', 'modalCambiarSala', 'modalInfoSala', 'modalDialogoArcade'].forEach(id => {
+    ['modalChatArcade', 'modalAjustesArcade', 'modalTablero75', 'modalGestionJugadores', 'modalGestorCartones', 'modalPatronArcade', 'modalApuestaArcade', 'modalFrasesRapidas', 'modalCambiarSala', 'modalInfoSala', 'modalDialogoArcade', 'modalPrivacidad'].forEach(id => {
         const m = document.getElementById(id);
         if (m) m.classList.remove('visible');
     });
 }
+
+// --- RANGOS DE NIVEL (10 insignias SVG flat estilo Arcade) ---
+function obtenerRangoNivel(nivel) {
+    const n = Math.max(1, parseInt(nivel, 10) || 1);
+    if (n <= 2) return { nombre: 'Bronce', svg: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="#cd7f32" stroke="#6e3f10" stroke-width="1.8"/><circle cx="12" cy="12" r="5.5" fill="#e6a766" stroke="#8a4f16" stroke-width="1.2"/></svg>` };
+    if (n <= 4) return { nombre: 'Cobre', svg: `<svg viewBox="0 0 24 24"><path d="M12 2.5L20 6v6c0 4.8-3.4 8.3-8 9.8C7.4 20.3 4 16.8 4 12V6z" fill="#e07a3c" stroke="#78350f" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="11.5" r="3" fill="#ffd2a6"/></svg>` };
+    if (n <= 7) return { nombre: 'Plata', svg: `<svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17l-5.8 3.1 1.1-6.5L2.6 9l6.5-.9z" fill="#dce3ea" stroke="#5a6b7c" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 5.4l1.6 3.3 3.6.5-2.6 2.5.6 3.6L12 13.6z" fill="#ffffff" fill-opacity="0.7"/></svg>` };
+    if (n <= 10) return { nombre: 'Oro', svg: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="#ffd84d" stroke="#9c640c" stroke-width="1.8"/><circle cx="12" cy="12" r="5.8" fill="#fffaf0" stroke="#c98714" stroke-width="1.2"/><text x="12" y="15" text-anchor="middle" font-family="Arial" font-weight="900" font-size="8.5" fill="#7d4c0e">B</text></svg>` };
+    if (n <= 14) return { nombre: 'Rubí', svg: `<svg viewBox="0 0 24 24"><path d="M7.5 3.5h9l5 6L12 21 2.5 9.5z" fill="#e74c3c" stroke="#78281f" stroke-width="1.7" stroke-linejoin="round"/><path d="M7.5 3.5L12 9.5l4.5-6M2.5 9.5h19" fill="none" stroke="#ff9e92" stroke-width="1.2"/></svg>` };
+    if (n <= 19) return { nombre: 'Zafiro', svg: `<svg viewBox="0 0 24 24"><path d="M12 2.2L20.2 6v6.2c0 5-3.5 8.5-8.2 10-4.7-1.5-8.2-5-8.2-10V6z" fill="#2e86de" stroke="#154360" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 6l4.2 5.5L12 17l-4.2-5.5z" fill="#74b9ff" stroke="#154360" stroke-width="1.1"/></svg>` };
+    if (n <= 25) return { nombre: 'Esmeralda', svg: `<svg viewBox="0 0 24 24"><path d="M12 2L20.5 12 12 22 3.5 12z" fill="#2ecc71" stroke="#145a32" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 5.5L17 12l-5 6.5L7 12z" fill="#a3f7bf" fill-opacity="0.7"/></svg>` };
+    if (n <= 32) return { nombre: 'Amatista', svg: `<svg viewBox="0 0 24 24"><path d="M12 2.5l3 3.5-3 3.5-3-3.5z" fill="#9b59b6" stroke="#4a235a" stroke-width="1.4"/><path d="M12 9.5v11.5M9 12.5h6M9.5 21h5" stroke="#d4943a" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="6" r="1.3" fill="#e8daef"/></svg>` };
+    if (n <= 40) return { nombre: 'Legendario', svg: `<svg viewBox="0 0 24 24"><path d="M3 18h18l-1.8-9.5L15 12.5 12 5.5l-3 7-4.2-4z" fill="#ffd84d" stroke="#8c5206" stroke-width="1.6" stroke-linejoin="round"/><rect x="4" y="18" width="16" height="3" rx="1.2" fill="#e39a16" stroke="#8c5206" stroke-width="1.3"/><circle cx="12" cy="14" r="1.4" fill="#e74c3c"/></svg>` };
+    return { nombre: 'Mítico', svg: `<svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0z" fill="#ffd84d" stroke="#8c5206" stroke-width="1.6"/><path d="M7 6H4.5a2 2 0 0 0 2 3.5H7M17 6h2.5a2 2 0 0 1-2 3.5H17" fill="none" stroke="#c98714" stroke-width="1.6"/><path d="M12 14v4M8.5 20.5h7" stroke="#8c5206" stroke-width="2" stroke-linecap="round"/><path d="M12 6.2l.9 1.8 2 .3-1.4 1.4.3 2-1.8-.9-1.8.9.3-2-1.4-1.4 2-.3z" fill="#fffaf0"/></svg>` };
+}
+
+(function inicializarModalPrivacidad() {
+    const modal = document.getElementById('modalPrivacidad');
+    const btnAbrir = document.getElementById('btnAbrirPrivacidad');
+    const btnCerrar = document.getElementById('btnCerrarPrivacidad');
+    const btnCerrarX = document.getElementById('btnCerrarPrivacidadX');
+    if (btnAbrir && modal) btnAbrir.addEventListener('click', () => modal.classList.add('visible'));
+    if (btnCerrar && modal) btnCerrar.addEventListener('click', () => modal.classList.remove('visible'));
+    if (btnCerrarX && modal) btnCerrarX.addEventListener('click', () => modal.classList.remove('visible'));
+    if (modal) modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('visible'); });
+})();
 
 // --- DIÁLOGO REUTILIZABLE ARCADE (reemplaza alert() y confirm() nativos) ---
 window._dialogoArcadeCallbacks = null;

@@ -778,6 +778,56 @@ socket.on('sesionDesplazada', msg => {
     mostrarAvisoArcade(msg || 'Tu cuenta se abrió en otro dispositivo o pestaña.', null, 'SESIÓN ABIERTA');
 });
 
+// --- AUTO-SORTEO DE RESPALDO (Anfitrión inactivo) ---
+if (inputIntervalo) {
+    const enviarIntervaloAuto = () => {
+        if (!soyAnfitrion) return;
+        const segs = Math.max(4, Math.min(30, parseInt(inputIntervalo.value, 10) || 7));
+        socket.emit('actualizarIntervaloAuto', { segundos: segs });
+    };
+    inputIntervalo.addEventListener('change', enviarIntervaloAuto);
+    inputIntervalo.addEventListener('blur', enviarIntervaloAuto);
+}
+
+socket.on('avisoInactividadHost', datos => {
+    if (!soyAnfitrion || cierreBingoActivo) return;
+    const segs = (datos && datos.segundos) ? datos.segundos : 15;
+    mostrarConfirmArcade(
+        `No has sacado bolilla hace un momento.\nEl auto-sorteo iniciará en ${segs} s.`,
+        () => {
+            socket.emit('retomarControlHost', { mantenerAuto: false });
+        },
+        {
+            titulo: 'INACTIVIDAD',
+            textoOk: 'Cancelar aviso',
+            textoCancelar: 'Dejar correr',
+            claseOk: 'btn-arcade-verde',
+            onCancel: () => {
+                socket.emit('retomarControlHost', { mantenerAuto: true });
+            }
+        }
+    );
+});
+
+socket.on('autoRespaldoPregunta', () => {
+    if (!soyAnfitrion || cierreBingoActivo) return;
+    mostrarConfirmArcade(
+        'El auto-sorteo automático está activo por inactividad.\n¿Quieres retomar el control manual?',
+        () => {
+            socket.emit('retomarControlHost', { mantenerAuto: false });
+        },
+        {
+            titulo: 'AUTO-SORTEO',
+            textoOk: 'Retomar control',
+            textoCancelar: 'Seguir en Auto',
+            claseOk: 'btn-arcade-verde',
+            onCancel: () => {
+                socket.emit('retomarControlHost', { mantenerAuto: true });
+            }
+        }
+    );
+});
+
 // Modal Tablero 1–75 (Anfitrión y Jugador)
 const modalTablero75 = document.getElementById('modalTablero75');
 const btnCerrarTablero75 = document.getElementById('btnCerrarTablero75');

@@ -3441,3 +3441,101 @@ body.voz-deshabilitada .btn-mic {
 html.entrando-por-link #overlayCargando {
     display: flex !important;
 }
+
+/* --- RANGOS DE NIVEL (SVG flat minimalistas) --- */
+.rango-badge-svg {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+}
+
+.rango-badge-svg svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.22));
+}
+
+.rango-perfil-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 800;
+    color: #5c3a0f;
+}
+
+.rango-perfil-pill .rango-badge-svg {
+    width: 20px;
+    height: 20px;
+}
+
+/* --- SELECTOR MÁX. JUGADORES EN LOBBY (HOST) --- */
+.lobby-max-jug-group {
+    display: flex;
+    gap: 6px;
+    flex: 1;
+}
+
+.btn-max-jug {
+    flex: 1;
+    padding: 5px 4px;
+    border-radius: 10px;
+    border: 2px solid #c99749;
+    background: linear-gradient(180deg, #fffdf6 0%, #f5e6c8 100%);
+    color: #5c3a0f;
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 12.5px;
+    cursor: pointer;
+    box-shadow: 0 2px 0 #b57c2e;
+    transition: transform 0.08s ease, background 0.15s ease;
+}
+
+.btn-max-jug:active {
+    transform: translateY(2px);
+    box-shadow: none;
+}
+
+.btn-max-jug.activo {
+    background: linear-gradient(180deg, #52be80 0%, #27ae60 100%);
+    border-color: #1e8449;
+    color: #fff;
+    box-shadow: 0 2px 0 #145a32;
+}
+
+/* --- ENLACE Y MODAL DE PRIVACIDAD DISCRETO --- */
+.btn-link-privacidad {
+    position: relative;
+    z-index: 2;
+    margin-top: 6px;
+    background: none;
+    border: none;
+    color: rgba(255, 255, 255, 0.72);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+    padding: 4px 8px;
+}
+
+.btn-link-privacidad:hover {
+    color: rgba(255, 255, 255, 0.95);
+}
+
+.privacidad-lista {
+    margin: 10px 0 4px;
+    padding-left: 18px;
+    color: #4a2c0a;
+    font-size: 12.5px;
+    line-height: 1.5;
+}
+
+.privacidad-lista li {
+    margin-bottom: 8px;
+}

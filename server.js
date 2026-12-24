@@ -40,6 +40,10 @@ function construirDatosPerfilJugador(playerId) {
 
 // Switch reversible: cambia a true cuando quieras habilitar chat de voz en salas públicas
 const PERMITIR_AUDIO_EN_SALAS_PUBLICAS = false;
+const MAX_JUGADORES_GLOBAL = 30;
+const DEFAULT_MAX_JUGADORES = 20;
+const INACTIVIDAD_AVISO_MS = 45000;   // Aviso a los 45 s
+const INACTIVIDAD_AUTO_MS = 60000;    // Auto-sorteo a los 60 s
 let contadorSalas = 100;
 
 const partidas = {};
@@ -76,6 +80,7 @@ function construirListaSalas() {
             nombreSala: p.nombreSala || `Sala #${p.numeroSala || 0}`,
             anfitrion: host ? host.nombre : 'Anfitrión',
             jugadoresCount: p.jugadores.length,
+            maxJugadores: p.maxJugadores || DEFAULT_MAX_JUGADORES,
             enJuego: !!p.juegoIniciado,
             esPublica: !!p.esPublica,
             patronTexto: NOMBRES_PATRONES[p.patronJuego] || 'Línea Simple'
@@ -109,6 +114,7 @@ function sacarJugadorDeOtrasSalas(socket, playerId, claveDestino) {
         const j = p.jugadores[idx];
         socket.leave(k);
         if (j.esAnfitrion) {
+            limpiarTimersAutoRespaldo(p);
             if (p.cierreTimer) { clearTimeout(p.cierreTimer); p.cierreTimer = null; }
             io.to(k).emit('errorJuego', `El anfitrión (${j.nombre}) ha cerrado la sala.`);
             delete partidas[k];
@@ -116,6 +122,7 @@ function sacarJugadorDeOtrasSalas(socket, playerId, claveDestino) {
             p.jugadores.splice(idx, 1);
             if (p.listosSet) p.listosSet.delete(j.playerId);
             if (p.jugadores.length === 0) {
+                limpiarTimersAutoRespaldo(p);
                 if (p.cierreTimer) { clearTimeout(p.cierreTimer); p.cierreTimer = null; }
                 delete partidas[k];
             } else {
@@ -212,7 +219,8 @@ function actualizarLobby(clave, eventoInfo = null) {
             numeroSala: partidas[clave].numeroSala || 0,
             nombreSala: partidas[clave].nombreSala || `Sala #${partidas[clave].numeroSala || 0}`,
             esPublica: !!partidas[clave].esPublica,
-            vozHabilitada: partidas[clave].vozHabilitada !== false
+            vozHabilitada: partidas[clave].vozHabilitada !== false,
+            maxJugadores: partidas[clave].maxJugadores || DEFAULT_MAX_JUGADORES
         });
         if (partidas[clave].juegoIniciado) emitirEstadoListos(clave);
         emitirListaSalas();
@@ -227,6 +235,112 @@ function enviarMensajeSistema(clave, mensaje, tipo = 'sistema', nombreUsuario = 
             nombre: nombreUsuario // Usado para mensajes de chat de usuario
         });
     }
+}
+
+// --- AUTO-SORTEO DE RESPALDO POR INACTIVIDAD DEL ANFITRIÓN ---
+function limpiarTimersAutoRespaldo(partida) {
+    if (!partida) return;
+    if (partida.avisoInactividadTimer) {
+        clearTimeout(partida.avisoInactividadTimer);
+        partida.avisoInactividadTimer = null;
+    }
+    if (partida.autoRespaldoTimer) {
+        clearTimeout(partida.autoRespaldoTimer);
+        partida.autoRespaldoTimer = null;
+    }
+    if (partida.autoRespaldoInterval) {
+        clearInterval(partida.autoRespaldoInterval);
+        partida.autoRespaldoInterval = null;
+    }
+    partida.avisoInactividadActivo = false;
+    partida.autoRespaldoActivo = false;
+}
+
+function ejecutarSorteoBolilla(clave, desdeRespaldo = false) {
+    const partida = partidas[clave];
+    if (!partida || !partida.juegoIniciado || partida.cierreEnCurso) {
+        if (partida) limpiarTimersAutoRespaldo(partida);
+        return false;
+    }
+    if (partida.bombo.length === 0) {
+        limpiarTimersAutoRespaldo(partida);
+        if (!desdeRespaldo && partida.anfitrionId) {
+            io.to(partida.anfitrionId).emit('errorJuego', '¡Se acabaron las fichas del bombo!');
+        } else {
+            enviarMensajeSistema(clave, '¡Se acabaron las fichas del bombo!', 'alerta');
+        }
+        return false;
+    }
+
+    const ficha = partida.bombo.pop();
+    partida.fichasSorteadasSet.add(ficha.numero);
+    partida.fichasHistorial.push(ficha);
+    partida.ultimaActividad = Date.now();
+    if (partida.listosSet) partida.listosSet.clear();
+    else partida.listosSet = new Set();
+
+    console.log(`Partida ${clave}: Salió ${ficha.ficha}${desdeRespaldo ? ' (auto-respaldo)' : ''}`);
+    io.to(clave).emit('fichaAnunciada', { ficha: ficha });
+    emitirEstadoListos(clave);
+    return true;
+}
+
+function activarAutoRespaldo(clave) {
+    const partida = partidas[clave];
+    if (!partida || !partida.juegoIniciado || partida.cierreEnCurso || partida.bombo.length === 0) {
+        if (partida) limpiarTimersAutoRespaldo(partida);
+        return;
+    }
+    limpiarTimersAutoRespaldo(partida);
+    partida.autoRespaldoActivo = true;
+    const segs = Math.max(4, Math.min(30, parseInt(partida.intervaloAutoSeg, 10) || 7));
+    enviarMensajeSistema(clave, `Auto-sorteo activado por ausencia del anfitrión (cada ${segs} s).`, 'alerta');
+    console.log(`Partida ${clave}: Auto-sorteo de respaldo activado cada ${segs}s.`);
+
+    ejecutarSorteoBolilla(clave, true);
+    if (!partida.juegoIniciado || partida.cierreEnCurso || partida.bombo.length === 0) {
+        limpiarTimersAutoRespaldo(partida);
+        return;
+    }
+    partida.autoRespaldoInterval = setInterval(() => {
+        if (!partidas[clave] || !partidas[clave].juegoIniciado || partidas[clave].cierreEnCurso) {
+            limpiarTimersAutoRespaldo(partidas[clave]);
+            return;
+        }
+        ejecutarSorteoBolilla(clave, true);
+    }, segs * 1000);
+}
+
+function reiniciarWatchdogHost(clave) {
+    const partida = partidas[clave];
+    if (!partida) return;
+    if (partida.avisoInactividadTimer) {
+        clearTimeout(partida.avisoInactividadTimer);
+        partida.avisoInactividadTimer = null;
+    }
+    if (partida.autoRespaldoTimer) {
+        clearTimeout(partida.autoRespaldoTimer);
+        partida.autoRespaldoTimer = null;
+    }
+    partida.avisoInactividadActivo = false;
+
+    if (!partida.juegoIniciado || partida.cierreEnCurso || partida.bombo.length === 0 || partida.autoRespaldoActivo) {
+        return;
+    }
+
+    partida.avisoInactividadTimer = setTimeout(() => {
+        const p = partidas[clave];
+        if (!p || !p.juegoIniciado || p.cierreEnCurso || p.bombo.length === 0 || p.autoRespaldoActivo) return;
+        p.avisoInactividadActivo = true;
+        enviarMensajeSistema(clave, 'Anfitrión inactivo… auto-sorteo en 15 s.', 'alerta');
+        if (p.anfitrionId) {
+            io.to(p.anfitrionId).emit('avisoInactividadHost', { segundos: 15 });
+        }
+    }, INACTIVIDAD_AVISO_MS);
+
+    partida.autoRespaldoTimer = setTimeout(() => {
+        activarAutoRespaldo(clave);
+    }, INACTIVIDAD_AUTO_MS);
 }
 
 function generarNumeroColumna(columna, numerosUsados) {
@@ -544,6 +658,7 @@ function terminarJuego(clave) {
     });
 
     // 5. RESET DE ESTADO DE LA PARTIDA
+    limpiarTimersAutoRespaldo(partida);
     partida.juegoIniciado = false;
     partida.cierreEnCurso = false;
     partida.ganadoresTemp = null;
@@ -651,6 +766,13 @@ io.on('connection', (socket) => {
             nombreSala: `Sala #${numeroSala}`,
             esPublica: false,
             vozHabilitada: true,
+            maxJugadores: DEFAULT_MAX_JUGADORES,
+            intervaloAutoSeg: 7,
+            autoRespaldoActivo: false,
+            avisoInactividadActivo: false,
+            avisoInactividadTimer: null,
+            autoRespaldoTimer: null,
+            autoRespaldoInterval: null,
             anfitrionId: socket.id,
             jugadores: [],
             patronJuego: 'linea',
@@ -690,7 +812,8 @@ io.on('connection', (socket) => {
             numeroSala: partidas[clave].numeroSala,
             nombreSala: partidas[clave].nombreSala,
             esPublica: partidas[clave].esPublica,
-            vozHabilitada: partidas[clave].vozHabilitada
+            vozHabilitada: partidas[clave].vozHabilitada,
+            maxJugadores: partidas[clave].maxJugadores
         });
         actualizarLobby(clave);
         console.log(`Partida creada por ${nombreAnfitrion} (${socket.id}). Clave: ${clave}`);
@@ -703,9 +826,9 @@ io.on('connection', (socket) => {
         socket.emit('listaSalasActualizada', { salas: construirListaSalas() });
     });
 
-    // -- Evento: Actualizar nombre / privacidad / contraseña de sala (solo Anfitrión) --
+    // -- Evento: Actualizar nombre / privacidad / contraseña / límite de sala (solo Anfitrión) --
     socket.on('actualizarConfigSala', (datos) => {
-        const { nombreSala, esPublica, password } = datos || {};
+        const { nombreSala, esPublica, password, maxJugadores } = datos || {};
         let clave = null;
         for (const k in partidas) {
             if (partidas[k].anfitrionId === socket.id) {
@@ -723,6 +846,12 @@ io.on('connection', (socket) => {
             p.esPublica = esPublica;
             p.vozHabilitada = esPublica ? PERMITIR_AUDIO_EN_SALAS_PUBLICAS : true;
         }
+        if (maxJugadores !== undefined && maxJugadores !== null) {
+            const parsedMax = parseInt(maxJugadores, 10);
+            if (!isNaN(parsedMax)) {
+                p.maxJugadores = Math.max(2, Math.min(MAX_JUGADORES_GLOBAL, parsedMax));
+            }
+        }
         if (typeof password === 'string') {
             const passLimpia = password.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
             if (passLimpia.length >= 3) {
@@ -735,7 +864,8 @@ io.on('connection', (socket) => {
             numeroSala: p.numeroSala,
             nombreSala: p.nombreSala,
             esPublica: p.esPublica,
-            vozHabilitada: p.vozHabilitada
+            vozHabilitada: p.vozHabilitada,
+            maxJugadores: p.maxJugadores || DEFAULT_MAX_JUGADORES
         });
         emitirListaSalas();
     });
@@ -814,6 +944,13 @@ io.on('connection', (socket) => {
 
         // Evitar duplicados si el mismo playerId ya está en la sala
         const existente = partida.jugadores.find(j => j.playerId === playerId);
+        if (!existente) {
+            const limiteSala = Math.min(MAX_JUGADORES_GLOBAL, partida.maxJugadores || DEFAULT_MAX_JUGADORES);
+            if (partida.jugadores.length >= limiteSala) {
+                socket.emit('errorUnion', `Esta sala está llena (${partida.jugadores.length}/${limiteSala} jugadores).`);
+                return;
+            }
+        }
         if (existente) {
             existente.id = socket.id;
             existente.nombre = nombre;
@@ -1014,6 +1151,9 @@ io.on('connection', (socket) => {
 
             socket.emit('reconexionExitosa', datosReconexion);
             actualizarLobby(claveEncontrada);
+            if (jugadorEncontrado.esAnfitrion && partidaEncontrada.autoRespaldoActivo && partidaEncontrada.juegoIniciado) {
+                socket.emit('autoRespaldoPregunta');
+            }
 
         } else {
             // Si no se encuentra (ej: reinicio de servidor), limpiar cliente
@@ -1057,6 +1197,8 @@ io.on('connection', (socket) => {
             socketJugador.emit('partidaIniciada', datosPartida);
         });
         emitirEstadoListos(clave);
+        limpiarTimersAutoRespaldo(partida);
+        reiniciarWatchdogHost(clave);
     });
 
     // -- Evento: Sortear Ficha --
@@ -1069,21 +1211,49 @@ io.on('connection', (socket) => {
         // PROTECCIÓN: Si ya hay un Bingo (cierreEnCurso), NO dejar sacar más fichas.
         if (partida.cierreEnCurso) return;
 
-        if (partida.bombo.length === 0) {
-            socket.emit('errorJuego', '¡Se acabaron las fichas del bombo!');
-            return;
+        // Si el anfitrión sortea manualmente mientras el respaldo estaba activo, retoma el control
+        if (partida.autoRespaldoActivo) {
+            limpiarTimersAutoRespaldo(partida);
+            enviarMensajeSistema(clave, 'El anfitrión retomó el control del sorteo.', 'evento');
         }
 
-        const ficha = partida.bombo.pop();
+        if (ejecutarSorteoBolilla(clave, false)) {
+            reiniciarWatchdogHost(clave);
+        }
+    });
 
-        partida.fichasSorteadasSet.add(ficha.numero);
-        partida.fichasHistorial.push(ficha); // ¡NUEVO! Guardamos la ficha completa
-        if (partida.listosSet) partida.listosSet.clear();
-        else partida.listosSet = new Set();
+    // -- Evento: Host sincroniza intervalo de Auto-sorteo --
+    socket.on('actualizarIntervaloAuto', (datos) => {
+        const segs = parseInt((datos && datos.segundos), 10);
+        if (isNaN(segs)) return;
+        for (const k in partidas) {
+            if (partidas[k].anfitrionId === socket.id) {
+                partidas[k].intervaloAutoSeg = Math.max(4, Math.min(30, segs));
+                break;
+            }
+        }
+    });
 
-        console.log(`Partida ${clave}: Salió ${ficha.ficha}`);
-        io.to(clave).emit('fichaAnunciada', { ficha: ficha });
-        emitirEstadoListos(clave);
+    // -- Evento: Host responde al aviso de inactividad o al modal de auto-respaldo --
+    socket.on('retomarControlHost', (datos) => {
+        const mantenerAuto = !!(datos && datos.mantenerAuto);
+        for (const k in partidas) {
+            const p = partidas[k];
+            if (p.anfitrionId === socket.id) {
+                if (mantenerAuto) {
+                    // Sigue en auto-respaldo sin interrumpir
+                    p.avisoInactividadActivo = false;
+                } else {
+                    const estabaEnRespaldo = !!p.autoRespaldoActivo;
+                    limpiarTimersAutoRespaldo(p);
+                    if (estabaEnRespaldo) {
+                        enviarMensajeSistema(k, 'El anfitrión retomó el control del sorteo.', 'evento');
+                    }
+                    reiniciarWatchdogHost(k);
+                }
+                break;
+            }
+        }
     });
 
     // -- Evento: Jugador confirma "Listo" para la siguiente bolilla (informativo para host) --
@@ -1151,6 +1321,7 @@ io.on('connection', (socket) => {
             // Si es el PRIMER ganador detectado
             if (!partida.cierreEnCurso) {
                 partida.cierreEnCurso = true; // Activamos modo "Cierre"
+                limpiarTimersAutoRespaldo(partida);
                 partida.ganadoresTemp = [];   // Iniciamos lista vacía
 
                 // Avisamos a todos que empezó la cuenta regresiva
@@ -1202,6 +1373,7 @@ io.on('connection', (socket) => {
 
                 // Si es anfitrión, cerramos la sala (igual que antes)
                 if (jugador.esAnfitrion) {
+                    limpiarTimersAutoRespaldo(partida);
                     if (partida.cierreTimer) {
                         clearTimeout(partida.cierreTimer);
                         partida.cierreTimer = null;
@@ -1238,6 +1410,7 @@ io.on('connection', (socket) => {
 
             // 2. Asegurar que el estado de juego sea falso y cancelar cierres pendientes
             if (partidas[clave]) {
+                limpiarTimersAutoRespaldo(partidas[clave]);
                 if (partidas[clave].cierreTimer) {
                     clearTimeout(partidas[clave].cierreTimer);
                     partidas[clave].cierreTimer = null;
@@ -1385,6 +1558,9 @@ io.on('connection', (socket) => {
                 jugador.estado = 'presente';
                 enviarMensajeSistema(clave, `🟢 ${jugador.nombre} ha vuelto a la partida.`, 'alerta');
                 actualizarLobby(clave, { tipo: 'presente', jugador: jugador.nombre });
+                if (jugador.esAnfitrion && partida.autoRespaldoActivo && partida.juegoIniciado) {
+                    socket.emit('autoRespaldoPregunta');
+                }
                 break;
             }
         }
@@ -1418,6 +1594,7 @@ setInterval(() => {
         const todosAusentes = p.jugadores.length === 0 || p.jugadores.every(j => j.estado === 'ausente');
         const inactivaMs = ahora - (p.ultimaActividad || ahora);
         if (todosAusentes && inactivaMs > 30 * 60 * 1000) {
+            limpiarTimersAutoRespaldo(p);
             if (p.cierreTimer) clearTimeout(p.cierreTimer);
             delete partidas[clave];
             emitirListaSalas();
