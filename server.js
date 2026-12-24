@@ -213,8 +213,17 @@ function actualizarLobby(clave, eventoInfo = null) {
             logros: j.logros || []
         }));
 
+        const expulsadosLista = partidas[clave].expulsados
+            ? Array.from(partidas[clave].expulsados.entries()).map(([playerId, info]) => ({
+                playerId,
+                nombre: info.nombre || 'Jugador',
+                avatar: info.avatar || null
+            }))
+            : [];
+
         io.to(clave).emit('actualizarLobby', {
             jugadores: listaData,
+            expulsados: expulsadosLista,
             eventoInfo: eventoInfo,
             numeroSala: partidas[clave].numeroSala || 0,
             nombreSala: partidas[clave].nombreSala || `Sala #${partidas[clave].numeroSala || 0}`,
@@ -784,6 +793,7 @@ io.on('connection', (socket) => {
             fichasSorteadasSet: new Set(),
             fichasHistorial: [],
             montoApuesta: 0,
+            expulsados: new Map(),
             cierreTimer: null,
             ultimaActividad: Date.now()
         };
@@ -895,6 +905,7 @@ io.on('connection', (socket) => {
         const destMax = destino.partida ? Math.min(MAX_JUGADORES_GLOBAL, destino.partida.maxJugadores || DEFAULT_MAX_JUGADORES) : DEFAULT_MAX_JUGADORES;
         const destCount = destino.partida ? destino.partida.jugadores.length : 0;
         const yaEnDestino = !!(destino.partida && playerId && destino.partida.jugadores.some(j => j.playerId === playerId));
+        const estaExpulsado = !!(destino.partida && playerId && destino.partida.expulsados && destino.partida.expulsados.has(playerId));
         socket.emit('resultadoVerificarSala', {
             destinoExiste: !!destino.partida,
             destinoNombre: destino.partida ? destino.partida.nombreSala : null,
@@ -902,6 +913,7 @@ io.on('connection', (socket) => {
             destinoEsPublica: destino.partida ? !!destino.partida.esPublica : false,
             destinoEnJuego: destino.partida ? !!destino.partida.juegoIniciado : false,
             destinoLlena: !!(destino.partida && !yaEnDestino && destCount >= destMax),
+            destinoExpulsado: estaExpulsado,
             destinoJugadores: destCount,
             destinoMaxJugadores: destMax,
             enOtraSala,
@@ -945,6 +957,11 @@ io.on('connection', (socket) => {
         }
 
         const playerId = (datos && datos.playerId) || generarPlayerId();
+        // Bloquear reingreso de jugadores expulsados por el anfitrión (solo por playerId)
+        if (partida.expulsados && partida.expulsados.has(playerId)) {
+            socket.emit('errorUnion', 'Fuiste expulsado de esta sala y no puedes volver a entrar.');
+            return;
+        }
         const existente = partida.jugadores.find(j => j.playerId === playerId);
         // Validar cupo ANTES de sacarlo de su sala actual o desplazar sesión
         if (!existente) {
@@ -1611,16 +1628,38 @@ io.on('connection', (socket) => {
     });
 
     socket.on('expulsarJugador', (datos) => {
-        const { playerId } = datos;
+        const { playerId } = datos || {};
         for (const clave in partidas) {
             const partida = partidas[clave];
             if (partida.anfitrionId === socket.id) {
-                const indice = partida.jugadores.findIndex(j => j.playerId === playerId);
+                const indice = partida.jugadores.findIndex(j => j.playerId === playerId && !j.esAnfitrion);
                 if (indice !== -1) {
                     const jugadorExpulsado = partida.jugadores[indice];
+                    if (!partida.expulsados) partida.expulsados = new Map();
+                    partida.expulsados.set(jugadorExpulsado.playerId, {
+                        nombre: jugadorExpulsado.nombre,
+                        avatar: jugadorExpulsado.avatar || null
+                    });
                     partida.jugadores.splice(indice, 1);
                     enviarMensajeSistema(clave, `${jugadorExpulsado.nombre} fue expulsado de la sala.`, 'alerta');
                     io.to(jugadorExpulsado.id).emit('fuisteExpulsado');
+                    actualizarLobby(clave);
+                }
+                break;
+            }
+        }
+    });
+
+    socket.on('desbloquearJugador', (datos) => {
+        const { playerId } = datos || {};
+        if (!playerId) return;
+        for (const clave in partidas) {
+            const partida = partidas[clave];
+            if (partida.anfitrionId === socket.id) {
+                if (partida.expulsados && partida.expulsados.has(playerId)) {
+                    const info = partida.expulsados.get(playerId);
+                    partida.expulsados.delete(playerId);
+                    enviarMensajeSistema(clave, `${info.nombre || 'Jugador'} fue desbloqueado y puede volver a entrar.`, 'evento');
                     actualizarLobby(clave);
                 }
                 break;

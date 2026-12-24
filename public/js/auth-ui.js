@@ -820,6 +820,20 @@ socket.on('resultadoVerificarSala', datos => {
         return;
     }
 
+    if (datos.destinoExpulsado) {
+        if (typeof ocultarCargando === 'function') ocultarCargando();
+        window.invitacionPendiente = null;
+        limpiarParametrosUrlSala();
+        mostrarAvisoArcade(
+            'Fuiste expulsado de esta sala y no puedes volver a entrar.',
+            null,
+            'ACCESO BLOQUEADO'
+        );
+        const playerId = localStorage.getItem('bingoAuthPlayerId') || localStorage.getItem(PLAYER_ID_KEY);
+        if (playerId) socket.emit('quieroReconectar', { playerId });
+        return;
+    }
+
     if (datos.destinoLlena) {
         if (typeof ocultarCargando === 'function') ocultarCargando();
         window.invitacionPendiente = null;

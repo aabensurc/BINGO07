@@ -441,7 +441,7 @@ socket.on('actualizarLobby', datos => {
     });
 
     if (typeof actualizarModalGestion === 'function') {
-        actualizarModalGestion(datos.jugadores);
+        actualizarModalGestion(datos.jugadores, datos.expulsados || []);
     }
 
     if (window._pendingKickPlayerId && Array.isArray(datos.jugadores)) {
@@ -482,7 +482,11 @@ if (btnCerrarGestionJugadoresX && modalGestionJugadores) {
     btnCerrarGestionJugadoresX.addEventListener('click', () => modalGestionJugadores.classList.remove('visible'));
 }
 
-window.actualizarModalGestion = function (jugadores) {
+window.desbloquearJugador = function (playerId) {
+    socket.emit('desbloquearJugador', { playerId });
+};
+
+window.actualizarModalGestion = function (jugadores, expulsados = []) {
     if (!listaGestionJugadores) return;
     listaGestionJugadores.innerHTML = '';
     jugadores.forEach((j, index) => {
@@ -518,4 +522,34 @@ window.actualizarModalGestion = function (jugadores) {
         `;
         listaGestionJugadores.appendChild(div);
     });
+
+    const secExp = document.getElementById('seccionExpulsados');
+    const listaExp = document.getElementById('listaExpulsadosGestion');
+    if (secExp && listaExp) {
+        if (soyAnfitrion && Array.isArray(expulsados) && expulsados.length > 0) {
+            secExp.classList.remove('oculto');
+            listaExp.innerHTML = '';
+            expulsados.forEach(e => {
+                const row = document.createElement('div');
+                row.className = 'fila-gestion-card';
+                row.style.gridTemplateColumns = '1fr auto';
+                const avatarInner = e.avatar
+                    ? `<img src="${e.avatar}" class="avatar-mini-lobby" alt="">`
+                    : `<span class="avatar-fallback-mini">👤</span>`;
+                row.innerHTML = `
+                    <div class="gestion-player-info">
+                        <div class="avatar-status-wrap">${avatarInner}</div>
+                        <div class="gestion-name-stack">
+                            <span class="gestion-name-text">${e.nombre}</span>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-arcade btn-arcade-verde" style="margin:0; padding:5px 10px; font-size:11.5px; width:auto;" onclick="window.desbloquearJugador('${e.playerId}')">Desbloquear</button>
+                `;
+                listaExp.appendChild(row);
+            });
+        } else {
+            secExp.classList.add('oculto');
+            listaExp.innerHTML = '';
+        }
+    }
 };
