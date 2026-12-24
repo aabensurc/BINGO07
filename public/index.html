@@ -547,6 +547,10 @@
             <div class="arcade-ribbon">💬 CHAT DE SALA</div>
             <button type="button" id="btnCerrarChatModalX" class="btn-arcade-close">✕</button>
             <div id="chatLogModal" class="chat-log-modal"></div>
+            <div id="chatQuickPhrasesRow" class="chat-quick-phrases-row">
+                <div id="chatQuickPhrasesBar" class="chat-quick-phrases-bar"></div>
+                <button type="button" id="btnEditarFrasesDesdeChat" class="btn-quick-edit-mini" title="Editar frases rápidas">⚙️</button>
+            </div>
             <div class="chat-grabando-indicator oculto"></div>
             <div class="chat-input-area chat-modal-input-area">
                 <button id="btnMicModal" class="btn-mic" title="Audio">
@@ -809,8 +813,28 @@
             </div>
             <h3 style="margin:8px 0; font-size:15px; text-align:left;">🏅 Logros</h3>
             <div id="modalListaLogros" class="lista-logros-grid"></div>
+            <button type="button" id="btnAbrirFrasesRapidas" class="btn-arcade btn-arcade-naranja"
+                style="margin-top:12px; margin-bottom:0; font-size:13px; padding:10px;">⚡ FRASES RÁPIDAS DEL CHAT</button>
             <button id="btnCerrarPerfilLogros" class="btn-modal"
-                style="margin-top:16px; background:#95a5a6;">Cerrar</button>
+                style="margin-top:10px; background:#95a5a6;">Cerrar</button>
+        </div>
+    </div>
+
+    <!-- MODAL GESTOR DE FRASES RÁPIDAS -->
+    <div id="modalFrasesRapidas" class="modal-overlay">
+        <div class="modal-contenido arcade-modal-card" style="max-width: 380px !important;">
+            <div class="arcade-ribbon">⚡ FRASES RÁPIDAS</div>
+            <button type="button" id="btnCerrarFrasesModalX" class="btn-arcade-close">✕</button>
+            <p style="font-size:12.5px; color:#6b451a; font-weight:700; margin:4px 0 10px;">Guarda mensajes cortos para enviarlos en un toque desde el chat:</p>
+            <div style="display:flex; gap:6px; margin-bottom:10px;">
+                <input type="text" id="inputNuevaFraseRapida" class="arcade-input" maxlength="40"
+                    placeholder="Ej: ¡Me falta 1! 🔥" style="margin:0; flex:1; text-align:left; font-size:13px !important;">
+                <button type="button" id="btnAgregarFraseRapida" class="btn-arcade btn-arcade-verde"
+                    style="width:auto; margin:0; padding:0 14px; font-size:18px;">+</button>
+            </div>
+            <div id="listaFrasesRapidasEdit" class="lista-frases-edit"></div>
+            <button type="button" id="btnCerrarFrasesModal" class="btn-arcade btn-arcade-azul"
+                style="margin-top:12px; margin-bottom:0; padding:10px;">LISTO</button>
         </div>
     </div>
 

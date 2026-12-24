@@ -345,6 +345,7 @@ socket.on('estadoGrabacion', datos => {
 });
 
 let burbujasChatActivas = localStorage.getItem('bingoBurbujasChat') !== 'false';
+let botonBurbujaOculto = localStorage.getItem('bingoBotonBurbujaOculto') === 'true';
 const checkBurbujasChat = document.getElementById('checkBurbujasChat');
 let floatingChatQueue = [];
 let floatingCurrent = null;
@@ -355,12 +356,15 @@ if (checkBurbujasChat) {
     checkBurbujasChat.addEventListener('change', () => {
         burbujasChatActivas = checkBurbujasChat.checked;
         localStorage.setItem('bingoBurbujasChat', burbujasChatActivas ? 'true' : 'false');
-        if (!burbujasChatActivas) {
+        if (burbujasChatActivas) {
+            botonBurbujaOculto = false;
+            localStorage.setItem('bingoBotonBurbujaOculto', 'false');
+        } else {
             floatingChatQueue = [];
             floatingCurrent = null;
             if (floatingTimer) { clearTimeout(floatingTimer); floatingTimer = null; }
-            renderFloatingBubbles();
         }
+        renderFloatingBubbles();
     });
 }
 
@@ -377,34 +381,54 @@ function renderFloatingBubbles() {
         document.getElementById('chatBubblesJugador')
     ].filter(Boolean);
 
-    if (!burbujasChatActivas || !floatingCurrent) {
+    if (!burbujasChatActivas) {
         containers.forEach(c => { c.innerHTML = ''; });
         return;
     }
 
-    const item = floatingCurrent;
-    const inicial = escapeBubbleHtml((item.nombre || '?').trim().charAt(0).toUpperCase());
-    const avatarHtml = item.avatar
-        ? `<img class="cbf-avatar-img" src="${item.avatar}" alt="">`
-        : `<span class="cbf-avatar-fallback">${inicial}</span>`;
+    // Si hay mensaje activo, mostramos foto + burbuja (ocultando el botón 💬 por defecto)
+    if (floatingCurrent) {
+        const item = floatingCurrent;
+        const inicial = escapeBubbleHtml((item.nombre || '?').trim().charAt(0).toUpperCase());
+        const avatarHtml = item.avatar
+            ? `<img class="cbf-avatar-img" src="${item.avatar}" alt="">`
+            : `<span class="cbf-avatar-fallback">${inicial}</span>`;
 
-    let bodyHtml = '';
-    if (item.type === 'audio') {
-        const durTexto = item.duracion ? `0:${String(item.duracion).padStart(2, '0')}` : 'Audio';
-        bodyHtml = `<span class="cbf-voice">🎙️ ${durTexto}</span>`;
-    } else {
-        bodyHtml = `<span class="cbf-text">${escapeBubbleHtml(item.msg)}</span>`;
+        let bodyHtml = '';
+        if (item.type === 'audio') {
+            const durTexto = item.duracion ? `0:${String(item.duracion).padStart(2, '0')}` : 'Audio';
+            bodyHtml = `<span class="cbf-voice">🎙️ ${durTexto}</span>`;
+        } else {
+            bodyHtml = `<span class="cbf-text">${escapeBubbleHtml(item.msg)}</span>`;
+        }
+
+        const html = `
+            <div class="chat-bubble-float bubble-newest">
+                <div class="cbf-avatar">${avatarHtml}</div>
+                <div class="cbf-body">${bodyHtml}</div>
+            </div>
+        `;
+        containers.forEach(c => { c.innerHTML = html; });
+        return;
     }
 
-    const html = `
-        <div class="chat-bubble-float bubble-newest">
-            <div class="cbf-avatar">${avatarHtml}</div>
-            <div class="cbf-body">${bodyHtml}</div>
-        </div>
-    `;
-
-    containers.forEach(c => { c.innerHTML = html; });
+    // Si no hay mensaje activo y no cerraron el botón, mostramos la burbuja azul rápida con ✕
+    if (!botonBurbujaOculto) {
+        const fabHtml = `
+            <div class="chat-fab-wrap">
+                <button type="button" class="chat-fab-btn" title="Abrir chat">💬</button>
+                <button type="button" class="chat-fab-close" title="Ocultar burbuja">✕</button>
+            </div>
+        `;
+        containers.forEach(c => { c.innerHTML = fabHtml; });
+    } else {
+        containers.forEach(c => { c.innerHTML = ''; });
+    }
 }
+
+document.addEventListener('DOMContentLoaded', () => {
+    renderFloatingBubbles();
+});
 
 function abrirModalChat() {
     if (!modalChatArcade) return;
@@ -503,7 +527,7 @@ socket.on('systemLog', data => {
     }
 });
 
-// Abrir modal de chat al tocar el botón 💬 de cualquier caja o la burbuja flotante
+// Abrir modal de chat al tocar el botón 💬 de cualquier caja, la burbuja flotante o el botón azul flotante
 document.querySelectorAll('.btn-toggle-chat').forEach(btn => {
     btn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -515,7 +539,123 @@ document.querySelectorAll('.btn-toggle-chat').forEach(btn => {
     if (el) {
         el.addEventListener('click', (e) => {
             e.stopPropagation();
+            if (e.target && e.target.closest('.chat-fab-close')) {
+                botonBurbujaOculto = true;
+                localStorage.setItem('bingoBotonBurbujaOculto', 'true');
+                renderFloatingBubbles();
+                return;
+            }
             abrirModalChat();
         });
     }
 });
+
+// --- FRASES RÁPIDAS DEL CHAT (guardadas en localStorage) ---
+const FRASES_RAPIDAS_KEY = 'bingoFrasesRapidas';
+const FRASES_RAPIDAS_DEFAULT = ['¡Me falta 1! 🔥', '¡Suerte a todos! 🍀', '¡Casi! 😅', '¡Vamos! 🎉'];
+
+function obtenerFrasesRapidas() {
+    try {
+        const raw = localStorage.getItem(FRASES_RAPIDAS_KEY);
+        if (!raw) return [...FRASES_RAPIDAS_DEFAULT];
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? arr : [...FRASES_RAPIDAS_DEFAULT];
+    } catch {
+        return [...FRASES_RAPIDAS_DEFAULT];
+    }
+}
+
+function guardarFrasesRapidas(lista) {
+    localStorage.setItem(FRASES_RAPIDAS_KEY, JSON.stringify(lista));
+    renderizarFrasesRapidas();
+}
+
+function renderizarFrasesRapidas() {
+    const frases = obtenerFrasesRapidas();
+    const bar = document.getElementById('chatQuickPhrasesBar');
+    if (bar) {
+        bar.innerHTML = '';
+        if (frases.length === 0) {
+            bar.innerHTML = '<span style="font-size:11px; color:#8d6334; font-weight:700;">Sin frases guardadas (toca ⚙️)</span>';
+        } else {
+            frases.forEach(txt => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'btn-quick-phrase';
+                btn.textContent = txt;
+                btn.addEventListener('click', () => {
+                    const clave = lobbyClave ? lobbyClave.textContent.trim() : '';
+                    if (!clave || clave === '---') return;
+                    socket.emit('sendMessage', { mensaje: txt, clave, nombre: miNombre });
+                    if (typeof SoundFX !== 'undefined') SoundFX.init();
+                });
+                bar.appendChild(btn);
+            });
+        }
+    }
+
+    const editList = document.getElementById('listaFrasesRapidasEdit');
+    if (editList) {
+        editList.innerHTML = '';
+        if (frases.length === 0) {
+            editList.innerHTML = '<div style="text-align:center; font-size:12px; color:#8d6334; padding:10px;">Agrega una frase arriba.</div>';
+        } else {
+            frases.forEach((txt, idx) => {
+                const row = document.createElement('div');
+                row.className = 'frase-edit-row';
+                row.innerHTML = `<span>${escapeBubbleHtml(txt)}</span><button type="button" class="btn-del-frase" title="Eliminar">✕</button>`;
+                row.querySelector('button').addEventListener('click', () => {
+                    const nueva = obtenerFrasesRapidas().filter((_, i) => i !== idx);
+                    guardarFrasesRapidas(nueva);
+                });
+                editList.appendChild(row);
+            });
+        }
+    }
+}
+
+const modalFrasesRapidas = document.getElementById('modalFrasesRapidas');
+const btnAbrirFrasesRapidas = document.getElementById('btnAbrirFrasesRapidas');
+const btnEditarFrasesDesdeChat = document.getElementById('btnEditarFrasesDesdeChat');
+const btnCerrarFrasesModalX = document.getElementById('btnCerrarFrasesModalX');
+const btnCerrarFrasesModal = document.getElementById('btnCerrarFrasesModal');
+const inputNuevaFraseRapida = document.getElementById('inputNuevaFraseRapida');
+const btnAgregarFraseRapida = document.getElementById('btnAgregarFraseRapida');
+
+function abrirModalFrasesRapidas() {
+    renderizarFrasesRapidas();
+    if (modalFrasesRapidas) modalFrasesRapidas.classList.add('visible');
+}
+
+if (btnAbrirFrasesRapidas) btnAbrirFrasesRapidas.addEventListener('click', abrirModalFrasesRapidas);
+if (btnEditarFrasesDesdeChat) btnEditarFrasesDesdeChat.addEventListener('click', abrirModalFrasesRapidas);
+if (btnCerrarFrasesModalX && modalFrasesRapidas) btnCerrarFrasesModalX.addEventListener('click', () => modalFrasesRapidas.classList.remove('visible'));
+if (btnCerrarFrasesModal && modalFrasesRapidas) btnCerrarFrasesModal.addEventListener('click', () => modalFrasesRapidas.classList.remove('visible'));
+if (modalFrasesRapidas) {
+    modalFrasesRapidas.addEventListener('click', e => {
+        if (e.target === modalFrasesRapidas) modalFrasesRapidas.classList.remove('visible');
+    });
+}
+
+function agregarFraseDesdeInput() {
+    if (!inputNuevaFraseRapida) return;
+    const txt = inputNuevaFraseRapida.value.trim().slice(0, 40);
+    if (!txt) return;
+    const actual = obtenerFrasesRapidas();
+    if (actual.length >= 8) {
+        alert('Máximo 8 frases rápidas. Borra una primero.');
+        return;
+    }
+    actual.push(txt);
+    guardarFrasesRapidas(actual);
+    inputNuevaFraseRapida.value = '';
+}
+
+if (btnAgregarFraseRapida) btnAgregarFraseRapida.addEventListener('click', agregarFraseDesdeInput);
+if (inputNuevaFraseRapida) {
+    inputNuevaFraseRapida.addEventListener('keydown', e => {
+        if (e.key === 'Enter') agregarFraseDesdeInput();
+    });
+}
+
+renderizarFrasesRapidas();
