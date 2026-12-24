@@ -174,13 +174,20 @@ socket.on('unionExitosa', datos => {
 
 socket.on('errorUnion', msg => {
     if (typeof ocultarCargando === 'function') ocultarCargando();
+    const modalUnirse = document.getElementById('modalUnirseSala');
     const errModal = document.getElementById('errorUnirseModal');
     const btnU = document.getElementById('btnUnirsePartida');
     const inpC = document.getElementById('inputClave');
     if (btnU) btnU.disabled = false;
     if (inpC) inpC.disabled = false;
-    if (errModal) mostrarErrorFlotante(errModal, msg);
-    else if (typeof mensajeError !== 'undefined' && mensajeError) mensajeError.textContent = msg;
+    const modalVisible = modalUnirse && modalUnirse.classList.contains('visible');
+    if (modalVisible && errModal) {
+        mostrarErrorFlotante(errModal, msg);
+    } else if (typeof mostrarAvisoArcade === 'function') {
+        mostrarAvisoArcade(msg, null, 'NO SE PUDO ENTRAR');
+    } else if (errModal) {
+        mostrarErrorFlotante(errModal, msg);
+    }
 });
 
 socket.on('cartonCambiado', nuevaCartilla => {
@@ -809,7 +816,7 @@ socket.on('avisoInactividadHost', datos => {
     );
 });
 
-socket.on('autoRespaldoPregunta', () => {
+function mostrarModalRetomarAutoRespaldo() {
     if (!soyAnfitrion || cierreBingoActivo) return;
     mostrarConfirmArcade(
         'El auto-sorteo automático está activo por inactividad.\n¿Quieres retomar el control manual?',
@@ -826,7 +833,10 @@ socket.on('autoRespaldoPregunta', () => {
             }
         }
     );
-});
+}
+
+socket.on('autoRespaldoActivado', mostrarModalRetomarAutoRespaldo);
+socket.on('autoRespaldoPregunta', mostrarModalRetomarAutoRespaldo);
 
 // Modal Tablero 1–75 (Anfitrión y Jugador)
 const modalTablero75 = document.getElementById('modalTablero75');

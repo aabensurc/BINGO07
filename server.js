@@ -296,6 +296,9 @@ function activarAutoRespaldo(clave) {
     const segs = Math.max(4, Math.min(30, parseInt(partida.intervaloAutoSeg, 10) || 7));
     enviarMensajeSistema(clave, `Auto-sorteo activado por ausencia del anfitrión (cada ${segs} s).`, 'alerta');
     console.log(`Partida ${clave}: Auto-sorteo de respaldo activado cada ${segs}s.`);
+    if (partida.anfitrionId) {
+        io.to(partida.anfitrionId).emit('autoRespaldoActivado');
+    }
 
     ejecutarSorteoBolilla(clave, true);
     if (!partida.juegoIniciado || partida.cierreEnCurso || partida.bombo.length === 0) {
@@ -889,12 +892,18 @@ io.on('connection', (socket) => {
         }
 
         const enOtraSala = !!(actualKey && destino.clave && actualKey !== destino.clave);
+        const destMax = destino.partida ? Math.min(MAX_JUGADORES_GLOBAL, destino.partida.maxJugadores || DEFAULT_MAX_JUGADORES) : DEFAULT_MAX_JUGADORES;
+        const destCount = destino.partida ? destino.partida.jugadores.length : 0;
+        const yaEnDestino = !!(destino.partida && playerId && destino.partida.jugadores.some(j => j.playerId === playerId));
         socket.emit('resultadoVerificarSala', {
             destinoExiste: !!destino.partida,
             destinoNombre: destino.partida ? destino.partida.nombreSala : null,
             destinoNumero: destino.partida ? destino.partida.numeroSala : null,
             destinoEsPublica: destino.partida ? !!destino.partida.esPublica : false,
             destinoEnJuego: destino.partida ? !!destino.partida.juegoIniciado : false,
+            destinoLlena: !!(destino.partida && !yaEnDestino && destCount >= destMax),
+            destinoJugadores: destCount,
+            destinoMaxJugadores: destMax,
             enOtraSala,
             salaActualNombre: enOtraSala ? partidas[actualKey].nombreSala : null,
             salaActualNumero: enOtraSala ? partidas[actualKey].numeroSala : null,
@@ -936,14 +945,8 @@ io.on('connection', (socket) => {
         }
 
         const playerId = (datos && datos.playerId) || generarPlayerId();
-        registrarSesionUnica(socket, playerId);
-        // Seguridad: sacarlo limpiamente de cualquier otra sala en la que estuviera
-        sacarJugadorDeOtrasSalas(socket, playerId, clave);
-
-        partida.ultimaActividad = Date.now();
-
-        // Evitar duplicados si el mismo playerId ya está en la sala
         const existente = partida.jugadores.find(j => j.playerId === playerId);
+        // Validar cupo ANTES de sacarlo de su sala actual o desplazar sesión
         if (!existente) {
             const limiteSala = Math.min(MAX_JUGADORES_GLOBAL, partida.maxJugadores || DEFAULT_MAX_JUGADORES);
             if (partida.jugadores.length >= limiteSala) {
@@ -951,6 +954,14 @@ io.on('connection', (socket) => {
                 return;
             }
         }
+
+        registrarSesionUnica(socket, playerId);
+        // Seguridad: sacarlo limpiamente de cualquier otra sala en la que estuviera
+        sacarJugadorDeOtrasSalas(socket, playerId, clave);
+
+        partida.ultimaActividad = Date.now();
+
+        // Evitar duplicados si el mismo playerId ya está en la sala
         if (existente) {
             existente.id = socket.id;
             existente.nombre = nombre;

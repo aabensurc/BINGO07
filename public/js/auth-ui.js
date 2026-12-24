@@ -813,6 +813,20 @@ socket.on('resultadoVerificarSala', datos => {
         return;
     }
 
+    if (datos.destinoLlena) {
+        if (typeof ocultarCargando === 'function') ocultarCargando();
+        window.invitacionPendiente = null;
+        limpiarParametrosUrlSala();
+        mostrarAvisoArcade(
+            `La sala ${datos.destinoNombre || ''} está llena (${datos.destinoJugadores}/${datos.destinoMaxJugadores} jugadores).`,
+            null,
+            'SALA LLENA'
+        );
+        const playerId = localStorage.getItem('bingoAuthPlayerId') || localStorage.getItem(PLAYER_ID_KEY);
+        if (playerId) socket.emit('quieroReconectar', { playerId });
+        return;
+    }
+
     if (datos.enOtraSala && modalCambiarSala && textoModalCambiarSala) {
         if (typeof ocultarCargando === 'function') ocultarCargando();
         window.entrandoDirectoAJuego = false;
