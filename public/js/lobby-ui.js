@@ -213,6 +213,8 @@ function actualizarUIInfoSala(datos) {
         window.salaNumeroActual = datos.numeroSala;
         const numDisp = document.getElementById('lobbyNumeroDisplay');
         if (numDisp) numDisp.textContent = `#${datos.numeroSala}`;
+        if (displayClaveAnfitrion) displayClaveAnfitrion.textContent = `#${datos.numeroSala}`;
+        if (displayClaveJugador) displayClaveJugador.textContent = `#${datos.numeroSala}`;
     }
     if (datos.password) {
         window.salaPasswordActual = datos.password;
@@ -221,6 +223,7 @@ function actualizarUIInfoSala(datos) {
         }
     }
     const nombreSala = datos.nombreSala || (datos.numeroSala ? `Sala #${datos.numeroSala}` : 'Sala');
+    window.salaNombreActual = nombreSala;
 
     if (soyAnfitrion) {
         if (lobbySalaConfigHost) lobbySalaConfigHost.classList.remove('oculto');
@@ -314,6 +317,53 @@ socket.on('passwordSalaActualizada', datos => {
         if (inputPasswordSalaLobby) inputPasswordSalaLobby.value = datos.password;
     }
 });
+
+// --- MODAL INFO DE SALA (al tocar #101 en la cabecera de juego) ---
+const modalInfoSala = document.getElementById('modalInfoSala');
+const btnCerrarInfoSalaX = document.getElementById('btnCerrarInfoSalaX');
+const btnCopiarLinkDesdeModalInfo = document.getElementById('btnCopiarLinkDesdeModalInfo');
+
+function abrirModalInfoSala() {
+    if (!modalInfoSala) return;
+    const nom = document.getElementById('infoSalaNombre');
+    const num = document.getElementById('infoSalaNumero');
+    const priv = document.getElementById('infoSalaPrivacidad');
+    const passRow = document.getElementById('infoSalaPassRow');
+    const passVal = document.getElementById('infoSalaPassword');
+
+    if (nom) nom.textContent = window.salaNombreActual || 'Sala';
+    if (num) num.textContent = window.salaNumeroActual ? `#${window.salaNumeroActual}` : '#---';
+    if (priv) priv.textContent = salaEsPublicaActual ? '🌐 Pública' : '🔒 Privada';
+
+    const mostrarPass = soyAnfitrion && !salaEsPublicaActual && window.salaPasswordActual;
+    if (passRow) passRow.classList.toggle('oculto', !mostrarPass);
+    if (passVal && mostrarPass) passVal.textContent = window.salaPasswordActual;
+
+    modalInfoSala.classList.add('visible');
+}
+
+document.querySelectorAll('.btn-info-sala-header').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        abrirModalInfoSala();
+    });
+});
+if (btnCerrarInfoSalaX && modalInfoSala) {
+    btnCerrarInfoSalaX.addEventListener('click', () => modalInfoSala.classList.remove('visible'));
+}
+if (modalInfoSala) {
+    modalInfoSala.addEventListener('click', e => {
+        if (e.target === modalInfoSala) modalInfoSala.classList.remove('visible');
+    });
+}
+if (btnCopiarLinkDesdeModalInfo) {
+    btnCopiarLinkDesdeModalInfo.addEventListener('click', () => {
+        const btnOrig = document.getElementById('btnCopiarInvitacion');
+        if (btnOrig) btnOrig.click();
+        btnCopiarLinkDesdeModalInfo.textContent = '✅ Copiado';
+        setTimeout(() => { btnCopiarLinkDesdeModalInfo.textContent = '📋 Copiar Link'; }, 2000);
+    });
+}
 
 socket.on('actualizarLobby', datos => {
     actualizarUIInfoSala(datos);

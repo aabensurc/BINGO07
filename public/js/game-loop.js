@@ -121,7 +121,7 @@ socket.on('partidaCreada', datos => {
     soyAnfitrion = true;
     localStorage.setItem(PLAYER_ID_KEY, datos.playerId);
     lobbyClave.textContent = datos.clave;
-    if (displayClaveAnfitrion) displayClaveAnfitrion.textContent = datos.clave;
+    if (displayClaveAnfitrion) displayClaveAnfitrion.textContent = datos.numeroSala ? `#${datos.numeroSala}` : `#${datos.clave}`;
 
     lobbyVistaAnfitrion.style.display = 'flex';
     lobbyVistaAnfitrion.style.flexDirection = 'column';
@@ -271,7 +271,7 @@ socket.on('partidaIniciada', datos => {
     } else {
         jugadorPatron.textContent = datos.patronTexto;
         if (nombreJugadorDisplay) nombreJugadorDisplay.textContent = miNombre || "Jugador";
-        if (displayClaveJugador) displayClaveJugador.textContent = lobbyClave.textContent;
+        if (displayClaveJugador) displayClaveJugador.textContent = window.salaNumeroActual ? `#${window.salaNumeroActual}` : `#${lobbyClave.textContent}`;
         if (typeof dibujarCartillaModerna === 'function') dibujarCartillaModerna(miCartilla, cartillaJugador);
         cambiarPantalla('pantalla-juego-jugador');
     }
@@ -502,7 +502,7 @@ socket.on('reconexionExitosa', datos => {
             }
         }
         if (checkAutomatico) checkAutomatico.checked = false;
-        if (displayClaveAnfitrion) displayClaveAnfitrion.textContent = datos.clave;
+        if (displayClaveAnfitrion) displayClaveAnfitrion.textContent = window.salaNumeroActual ? `#${window.salaNumeroActual}` : `#${datos.clave}`;
         if (datos.cartilla && typeof dibujarCartillaModerna === 'function') dibujarCartillaModerna(miCartilla, cartillaHostContainer);
         if (savedMarks.length > 0) {
             cartillaHostContainer.querySelectorAll('.celda-3d').forEach(celda => {
@@ -518,7 +518,7 @@ socket.on('reconexionExitosa', datos => {
         resetBolasJugador();
         datos.fichasHistorial.forEach(ficha => actualizarBolasJugador(ficha, false));
         jugadorPatron.textContent = datos.patronTexto;
-        if (displayClaveJugador) displayClaveJugador.textContent = datos.clave;
+        if (displayClaveJugador) displayClaveJugador.textContent = window.salaNumeroActual ? `#${window.salaNumeroActual}` : `#${datos.clave}`;
         if (typeof dibujarCartillaModerna === 'function') dibujarCartillaModerna(miCartilla, cartillaJugador);
         if (savedMarks.length > 0) {
             cartillaJugador.querySelectorAll('.celda-3d').forEach(celda => {

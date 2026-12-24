@@ -140,7 +140,7 @@ function ocultarCargando() {
 }
 
 function cerrarModalesSecundarios() {
-    ['modalChatArcade', 'modalAjustesArcade', 'modalTablero75', 'modalGestionJugadores', 'modalGestorCartones', 'modalPatronArcade', 'modalApuestaArcade', 'modalFrasesRapidas', 'modalCambiarSala'].forEach(id => {
+    ['modalChatArcade', 'modalAjustesArcade', 'modalTablero75', 'modalGestionJugadores', 'modalGestorCartones', 'modalPatronArcade', 'modalApuestaArcade', 'modalFrasesRapidas', 'modalCambiarSala', 'modalInfoSala'].forEach(id => {
         const m = document.getElementById(id);
         if (m) m.classList.remove('visible');
     });

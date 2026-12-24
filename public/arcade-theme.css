@@ -2167,6 +2167,8 @@ body.fondo-juego {
 }
 
 .hj-codigo-pill {
+    width: auto !important;
+    margin: 0 !important;
     background: linear-gradient(180deg, #fffdf6 0%, #f5e6c8 100%);
     color: #4a2c0a;
     font-weight: 900;
@@ -2176,6 +2178,7 @@ body.fondo-juego {
     border: 1.5px solid #d4943a;
     box-shadow: 0 2px 0 #a37024;
     white-space: nowrap;
+    cursor: pointer;
 }
 
 .header-jugador-arcade .hj-btn-gear {

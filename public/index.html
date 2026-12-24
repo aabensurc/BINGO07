@@ -305,9 +305,9 @@
                 </div>
 
                 <div class="header-derecha hj-der">
-                    <div class="hj-codigo-pill" title="Código de Sala">
-                        🔑 <span id="displayClaveAnfitrion">---</span>
-                    </div>
+                    <button type="button" class="hj-codigo-pill btn-info-sala-header" title="Ver información de la sala">
+                        🏠 <span id="displayClaveAnfitrion">#---</span>
+                    </button>
 
                     <div class="contenedor-ajustes-wrapper">
                         <button id="btnAjustesAnfitrion" class="btn-ajustes hj-btn-gear" title="Ajustes">
@@ -401,9 +401,9 @@
                     </div>
                 </div>
                 <div class="header-derecha hj-der">
-                    <div class="hj-codigo-pill" title="Código de Sala">
-                        🔑 <span id="displayClaveJugador">---</span>
-                    </div>
+                    <button type="button" class="hj-codigo-pill btn-info-sala-header" title="Ver información de la sala">
+                        🏠 <span id="displayClaveJugador">#---</span>
+                    </button>
                     <div class="contenedor-ajustes-wrapper">
                         <button id="btnAjustes" class="btn-ajustes hj-btn-gear" title="Ajustes">
                             <svg viewBox="0 0 24 24" width="22" height="22" fill="#fffaf0" stroke="#9c6419"
@@ -563,6 +563,34 @@
                 <input type="text" id="chatInputModal" placeholder="Escribe aquí...">
                 <button id="btnEnviarModal" class="btn-chat-enviar">Enviar</button>
             </div>
+        </div>
+    </div>
+
+    <!-- MODAL INFORMACIÓN DE SALA (al tocar #101 en la cabecera) -->
+    <div id="modalInfoSala" class="modal-overlay">
+        <div class="modal-contenido arcade-modal-card" style="max-width: 340px !important;">
+            <div class="arcade-ribbon">🏠 INFO DE SALA</div>
+            <button type="button" id="btnCerrarInfoSalaX" class="btn-arcade-close">✕</button>
+            <div class="ajustes-modal-list">
+                <div class="ajuste-modal-row">
+                    <span>Nombre</span>
+                    <strong id="infoSalaNombre" style="color:#4a2c0a;">Sala</strong>
+                </div>
+                <div class="ajuste-modal-row">
+                    <span>ID</span>
+                    <strong id="infoSalaNumero" style="color:#4a2c0a;">#---</strong>
+                </div>
+                <div class="ajuste-modal-row">
+                    <span>Tipo</span>
+                    <strong id="infoSalaPrivacidad" style="color:#4a2c0a;">🔒 Privada</strong>
+                </div>
+                <div id="infoSalaPassRow" class="ajuste-modal-row oculto">
+                    <span>Contraseña</span>
+                    <strong id="infoSalaPassword" style="color:#b9770e; letter-spacing:1.5px;">----</strong>
+                </div>
+            </div>
+            <button type="button" id="btnCopiarLinkDesdeModalInfo" class="btn-arcade btn-arcade-azul"
+                style="margin-top:12px; margin-bottom:0; font-size:13px; padding:10px;">📋 Copiar Link</button>
         </div>
     </div>
 
