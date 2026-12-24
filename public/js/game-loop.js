@@ -277,6 +277,8 @@ socket.on('partidaIniciada', datos => {
     }
 
     sincronizarToggleFavorito();
+    cierreBingoActivo = false;
+    if (sortearEnableTimer) { clearTimeout(sortearEnableTimer); sortearEnableTimer = null; }
     ocultarBtnListoJugador();
     ocultarBadgeRestantesHost();
     if (!datos.esUnionTardia) {
@@ -288,6 +290,8 @@ const btnListoJugador = document.getElementById('btnListoJugador');
 const badgeRestantesHost = document.getElementById('badgeRestantesHost');
 let listoRevealTimer = null;
 let hostRestantesRevealTimer = null;
+let sortearEnableTimer = null;
+let cierreBingoActivo = false;
 
 function ocultarBtnListoJugador() {
     if (listoRevealTimer) { clearTimeout(listoRevealTimer); listoRevealTimer = null; }
@@ -370,7 +374,15 @@ socket.on('fichaAnunciada', datos => {
         if (fichaAnterior && fichaPreviaObj && fichaPreviaObj.letra) fichaAnterior.dataset.letra = fichaPreviaObj.letra;
         dispararAnimacionBolilla('spotlightStageHost', fichaActual, fichaAnterior);
         programarMostrarBadgeRestantesHost();
-        btnSortearFicha.disabled = false;
+        if (sortearEnableTimer) clearTimeout(sortearEnableTimer);
+        if (!cierreBingoActivo) {
+            sortearEnableTimer = setTimeout(() => {
+                sortearEnableTimer = null;
+                if (!cierreBingoActivo && btnSortearFicha && (!checkAutomatico || !checkAutomatico.checked)) {
+                    btnSortearFicha.disabled = false;
+                }
+            }, 900);
+        }
         const letra = ficha.letra.split('').join(' ');
         hablar(`${letra} ${ficha.numero}`);
 
@@ -521,6 +533,8 @@ socket.on('reconexionExitosa', datos => {
 });
 
 socket.on('avisoCierreBingo', datos => {
+    cierreBingoActivo = true;
+    if (sortearEnableTimer) { clearTimeout(sortearEnableTimer); sortearEnableTimer = null; }
     const soyElGanador = (miNombre === datos.primerGanador);
     avisoCuentaRegresiva.style.display = 'block';
     if (checkAutomatico) checkAutomatico.checked = false;
