@@ -503,7 +503,7 @@ if (btnGuardarInvitado) {
         localStorage.setItem('bingoInvitadoNombre', nom);
         actualizarTarjetaHome();
         if (modalCuenta) modalCuenta.classList.remove('visible');
-        if (typeof procesarInvitacionPendiente === 'function') procesarInvitacionPendiente();
+        if (typeof procesarInvitacionPendiente === 'function') procesarInvitacionPendiente(true);
     });
 }
 
@@ -706,14 +706,33 @@ function limpiarParametrosUrlSala() {
     }
 }
 
-function procesarInvitacionPendiente() {
+function procesarInvitacionPendiente(desdeConfirmacionCuenta = false) {
     const inv = window.invitacionPendiente;
     if (!inv) return;
     // Leer siempre localStorage directo para no depender del orden de carga o de socket.on('connect')
     const savedUser = localStorage.getItem('bingoUsuarioNombre');
     const savedGuest = localStorage.getItem('bingoInvitadoNombre');
-    const nombreAUsar = usuarioLogueadoNombre || savedUser || miNombre || savedGuest || (inputNombre ? inputNombre.value.trim() : '');
     if (savedUser && !usuarioLogueadoNombre) usuarioLogueadoNombre = savedUser;
+    const esCuentaVerificada = !!(usuarioLogueadoNombre || savedUser);
+    const nombreAUsar = usuarioLogueadoNombre || savedUser || miNombre || savedGuest || (inputNombre ? inputNombre.value.trim() : '');
+
+    // Si es invitado (o no tiene nombre) y aún no confirmó el modal, mostrar Cuenta con su nombre precargado
+    if (!esCuentaVerificada && !desdeConfirmacionCuenta) {
+        if (typeof ocultarCargando === 'function') ocultarCargando();
+        if (inputNombre && savedGuest) inputNombre.value = savedGuest;
+        if (modalCuenta) {
+            cambiarModoLogin('invitado');
+            modalCuenta.classList.add('visible');
+            if (errorFlotanteInvitado) {
+                mostrarErrorFlotante(
+                    errorFlotanteInvitado,
+                    savedGuest ? 'Confirma o cambia tu nombre para entrar a la sala.' : 'Ingresa tu nombre para entrar a la sala invitada.'
+                );
+            }
+        }
+        return;
+    }
+
     if (nombreAUsar.length < 2) {
         if (typeof ocultarCargando === 'function') ocultarCargando();
         if (modalCuenta) {
