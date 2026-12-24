@@ -646,7 +646,7 @@ function agregarFraseDesdeInput() {
         alert('Máximo 8 frases rápidas. Borra una primero.');
         return;
     }
-    actual.push(txt);
+    actual.unshift(txt);
     guardarFrasesRapidas(actual);
     inputNuevaFraseRapida.value = '';
 }

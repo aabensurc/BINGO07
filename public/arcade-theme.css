@@ -2344,6 +2344,7 @@ body.fondo-juego {
     font-size: 11px;
     font-weight: 600;
     line-height: 1.2;
+    text-align: right;
     flex: 1;
     min-width: 0;
     max-width: 122px;
