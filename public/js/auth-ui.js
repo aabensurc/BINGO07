@@ -781,11 +781,14 @@ const btnCancelarCambioSala = document.getElementById('btnCancelarCambioSala');
 const btnConfirmarCambioSala = document.getElementById('btnConfirmarCambioSala');
 
 socket.on('resultadoVerificarSala', datos => {
-    if (typeof ocultarCargando === 'function') ocultarCargando();
     const inv = window.invitacionPendiente;
-    if (!inv) return;
+    if (!inv) {
+        if (typeof ocultarCargando === 'function') ocultarCargando();
+        return;
+    }
 
     if (!datos || !datos.destinoExiste) {
+        if (typeof ocultarCargando === 'function') ocultarCargando();
         window.invitacionPendiente = null;
         limpiarParametrosUrlSala();
         alert('⚠️ La sala a la que fuiste invitado ya no existe o se cerró.');
@@ -795,6 +798,7 @@ socket.on('resultadoVerificarSala', datos => {
     }
 
     if (datos.enOtraSala && modalCambiarSala && textoModalCambiarSala) {
+        if (typeof ocultarCargando === 'function') ocultarCargando();
         window.entrandoDirectoAJuego = false;
         const avisoHost = datos.esAnfitrionEnActual
             ? '<br><span style="color:#c0392b;">⚠️ Eres anfitrión: salir cerrará tu sala actual para todos.</span>'
@@ -809,6 +813,9 @@ socket.on('resultadoVerificarSala', datos => {
 
     if (datos.destinoEnJuego) {
         window.entrandoDirectoAJuego = true;
+        if (typeof mostrarCargando === 'function') mostrarCargando('Entrando a la partida...');
+    } else if (typeof mostrarCargando === 'function') {
+        mostrarCargando('Entrando a la sala...');
     }
     ejecutarJoinInvitacion(inv);
 });
