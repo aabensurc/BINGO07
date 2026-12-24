@@ -82,6 +82,7 @@ function construirListaSalas() {
             jugadoresCount: p.jugadores.length,
             maxJugadores: p.maxJugadores || DEFAULT_MAX_JUGADORES,
             enJuego: !!p.juegoIniciado,
+            permitirIngresoEnJuego: p.permitirIngresoEnJuego !== false,
             esPublica: !!p.esPublica,
             patronTexto: NOMBRES_PATRONES[p.patronJuego] || 'Línea Simple'
         };
@@ -229,7 +230,8 @@ function actualizarLobby(clave, eventoInfo = null) {
             nombreSala: partidas[clave].nombreSala || `Sala #${partidas[clave].numeroSala || 0}`,
             esPublica: !!partidas[clave].esPublica,
             vozHabilitada: partidas[clave].vozHabilitada !== false,
-            maxJugadores: partidas[clave].maxJugadores || DEFAULT_MAX_JUGADORES
+            maxJugadores: partidas[clave].maxJugadores || DEFAULT_MAX_JUGADORES,
+            permitirIngresoEnJuego: partidas[clave].permitirIngresoEnJuego !== false
         });
         if (partidas[clave].juegoIniciado) emitirEstadoListos(clave);
         emitirListaSalas();
@@ -779,6 +781,7 @@ io.on('connection', (socket) => {
             esPublica: false,
             vozHabilitada: true,
             maxJugadores: DEFAULT_MAX_JUGADORES,
+            permitirIngresoEnJuego: true,
             intervaloAutoSeg: 7,
             autoRespaldoActivo: false,
             avisoInactividadActivo: false,
@@ -826,7 +829,8 @@ io.on('connection', (socket) => {
             nombreSala: partidas[clave].nombreSala,
             esPublica: partidas[clave].esPublica,
             vozHabilitada: partidas[clave].vozHabilitada,
-            maxJugadores: partidas[clave].maxJugadores
+            maxJugadores: partidas[clave].maxJugadores,
+            permitirIngresoEnJuego: partidas[clave].permitirIngresoEnJuego !== false
         });
         actualizarLobby(clave);
         console.log(`Partida creada por ${nombreAnfitrion} (${socket.id}). Clave: ${clave}`);
@@ -841,7 +845,7 @@ io.on('connection', (socket) => {
 
     // -- Evento: Actualizar nombre / privacidad / contraseña / límite de sala (solo Anfitrión) --
     socket.on('actualizarConfigSala', (datos) => {
-        const { nombreSala, esPublica, password, maxJugadores } = datos || {};
+        const { nombreSala, esPublica, password, maxJugadores, permitirIngresoEnJuego } = datos || {};
         let clave = null;
         for (const k in partidas) {
             if (partidas[k].anfitrionId === socket.id) {
@@ -858,6 +862,9 @@ io.on('connection', (socket) => {
         if (typeof esPublica === 'boolean') {
             p.esPublica = esPublica;
             p.vozHabilitada = esPublica ? PERMITIR_AUDIO_EN_SALAS_PUBLICAS : true;
+        }
+        if (typeof permitirIngresoEnJuego === 'boolean') {
+            p.permitirIngresoEnJuego = permitirIngresoEnJuego;
         }
         if (maxJugadores !== undefined && maxJugadores !== null) {
             const parsedMax = parseInt(maxJugadores, 10);
@@ -878,7 +885,8 @@ io.on('connection', (socket) => {
             nombreSala: p.nombreSala,
             esPublica: p.esPublica,
             vozHabilitada: p.vozHabilitada,
-            maxJugadores: p.maxJugadores || DEFAULT_MAX_JUGADORES
+            maxJugadores: p.maxJugadores || DEFAULT_MAX_JUGADORES,
+            permitirIngresoEnJuego: p.permitirIngresoEnJuego !== false
         });
         emitirListaSalas();
     });
@@ -906,6 +914,7 @@ io.on('connection', (socket) => {
         const destCount = destino.partida ? destino.partida.jugadores.length : 0;
         const yaEnDestino = !!(destino.partida && playerId && destino.partida.jugadores.some(j => j.playerId === playerId));
         const estaExpulsado = !!(destino.partida && playerId && destino.partida.expulsados && destino.partida.expulsados.has(playerId));
+        const bloqueadoEnJuego = !!(destino.partida && destino.partida.juegoIniciado && destino.partida.permitirIngresoEnJuego === false && !yaEnDestino);
         socket.emit('resultadoVerificarSala', {
             destinoExiste: !!destino.partida,
             destinoNombre: destino.partida ? destino.partida.nombreSala : null,
@@ -914,6 +923,7 @@ io.on('connection', (socket) => {
             destinoEnJuego: destino.partida ? !!destino.partida.juegoIniciado : false,
             destinoLlena: !!(destino.partida && !yaEnDestino && destCount >= destMax),
             destinoExpulsado: estaExpulsado,
+            destinoBloqueadoEnJuego: bloqueadoEnJuego,
             destinoJugadores: destCount,
             destinoMaxJugadores: destMax,
             enOtraSala,
@@ -963,6 +973,11 @@ io.on('connection', (socket) => {
             return;
         }
         const existente = partida.jugadores.find(j => j.playerId === playerId);
+        // Si no permite nuevos jugadores en partida iniciada, bloquear antes de sacarlo de otra sala
+        if (!existente && partida.juegoIniciado && partida.permitirIngresoEnJuego === false) {
+            socket.emit('errorUnion', 'La partida ya comenzó y no acepta nuevos jugadores.');
+            return;
+        }
         // Validar cupo ANTES de sacarlo de su sala actual o desplazar sesión
         if (!existente) {
             const limiteSala = Math.min(MAX_JUGADORES_GLOBAL, partida.maxJugadores || DEFAULT_MAX_JUGADORES);
@@ -1000,6 +1015,7 @@ io.on('connection', (socket) => {
                     esPublica: !!partida.esPublica,
                     vozHabilitada: partida.vozHabilitada !== false,
                     maxJugadores: partida.maxJugadores || DEFAULT_MAX_JUGADORES,
+                    permitirIngresoEnJuego: partida.permitirIngresoEnJuego !== false,
                     saldo: existente.saldo,
                     cartilla: existente.cartilla
                 };
@@ -1258,6 +1274,7 @@ io.on('connection', (socket) => {
             socketJugador.emit('partidaIniciada', datosPartida);
         });
         emitirEstadoListos(clave);
+        emitirListaSalas();
         limpiarTimersAutoRespaldo(partida);
         reiniciarWatchdogHost(clave);
     });

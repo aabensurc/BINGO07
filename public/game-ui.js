@@ -122,12 +122,17 @@ function configurarBotonesAjustes() {
     const btnAjustes = document.getElementById('btnAjustes');
     const btnAjustesHost = document.getElementById('btnAjustesAnfitrion');
     const btnGestion = document.getElementById('btnGestionarJugadoresHost');
+    const rowLateJoin = document.getElementById('rowPermitirIngresoJuego');
 
     const abrirModalAjustes = (esHost) => {
         if (!modal) return;
         if (btnGestion) {
             if (esHost) btnGestion.classList.remove('oculto');
             else btnGestion.classList.add('oculto');
+        }
+        if (rowLateJoin) {
+            if (esHost) rowLateJoin.classList.remove('oculto');
+            else rowLateJoin.classList.add('oculto');
         }
         modal.classList.add('visible');
     };

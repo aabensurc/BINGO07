@@ -211,6 +211,10 @@ function flashCheckBtn(btn) {
 function actualizarUIInfoSala(datos) {
     if (!datos) return;
     if (typeof datos.esPublica === 'boolean') salaEsPublicaActual = datos.esPublica;
+    if (typeof datos.permitirIngresoEnJuego === 'boolean') {
+        const chkLate = document.getElementById('checkPermitirIngresoJuego');
+        if (chkLate) chkLate.checked = datos.permitirIngresoEnJuego;
+    }
     if (datos.maxJugadores) {
         window.salaMaxJugadoresActual = datos.maxJugadores;
         document.querySelectorAll('#selectorMaxJugadores .btn-max-jug').forEach(btn => {
@@ -330,6 +334,14 @@ document.querySelectorAll('#selectorMaxJugadores .btn-max-jug').forEach(btn => {
         socket.emit('actualizarConfigSala', { maxJugadores: maxVal });
     });
 });
+
+const checkPermitirIngresoJuego = document.getElementById('checkPermitirIngresoJuego');
+if (checkPermitirIngresoJuego) {
+    checkPermitirIngresoJuego.addEventListener('change', () => {
+        if (!soyAnfitrion) return;
+        socket.emit('actualizarConfigSala', { permitirIngresoEnJuego: checkPermitirIngresoJuego.checked });
+    });
+}
 
 socket.on('configSalaActualizada', datos => {
     actualizarUIInfoSala(datos);
