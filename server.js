@@ -1033,8 +1033,8 @@ io.on('connection', (socket) => {
         const apuesta = parseFloat(montoApuesta) || 0;
         partidas[clave].montoApuesta = apuesta;
 
-        console.log(`Partida ${clave} inicia. Patrón: ${patron}. Apuesta: S/. ${apuesta.toFixed(2)}`);
-        enviarMensajeSistema(clave, `Juego iniciado. Patrón: ${NOMBRES_PATRONES[patron]}. Pozo por jugador: S/. ${apuesta.toFixed(2)}`, 'evento');
+        console.log(`Partida ${clave} inicia. Patrón: ${patron}. Apuesta: ${apuesta.toFixed(2)}`);
+        enviarMensajeSistema(clave, `Juego iniciado. Patrón: ${NOMBRES_PATRONES[patron]}. Pozo por jugador: 🪙 ${apuesta.toFixed(2)}`, 'evento');
 
         const partida = partidas[clave];
         partida.juegoIniciado = true;

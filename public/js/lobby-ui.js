@@ -404,7 +404,7 @@ socket.on('actualizarLobby', datos => {
                 </div>
                 <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${j.nombre}</span>${nivelBadge}
             </div>
-            <div class="rank-saldo">S/. ${(j.saldo || 0).toFixed(2)}</div>
+            <div class="rank-saldo">🪙 ${(j.saldo || 0).toFixed(2)}</div>
             <div class="rank-kick">${botonExpulsar}</div>
         `;
         lobbyListaJugadores.appendChild(div);
@@ -472,7 +472,7 @@ window.actualizarModalGestion = function (jugadores) {
                     ${hostBadge}
                 </div>
             </div>
-            <div class="gestion-saldo">S/. ${(j.saldo || 0).toFixed(2)}</div>
+            <div class="gestion-saldo">🪙 ${(j.saldo || 0).toFixed(2)}</div>
             <div style="text-align:center;">${botonExpulsar}</div>
         `;
         listaGestionJugadores.appendChild(div);
