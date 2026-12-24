@@ -139,7 +139,7 @@ const CardManager = {
         const idActivo = this.obtenerIdActivo();
 
         if (coleccion.length === 0) {
-            contenedor.innerHTML = '<p style="text-align:center; width:100%; color:#888;">No tienes cartones guardados.</p>';
+            contenedor.innerHTML = '<div style="grid-column: 1 / -1; width: 100%; text-align: center; padding: 24px 12px; color: #7d5a34; font-weight: 700; font-size: 13.5px;">No tienes cartones guardados.</div>';
             return;
         }
 

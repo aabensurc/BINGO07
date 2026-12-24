@@ -318,11 +318,27 @@ textarea {
 }
 
 .arcade-nombre-perfil {
+    display: flex;
+    align-items: center;
+    gap: 6px;
     font-size: 20px;
     font-weight: 900;
     color: #4a2c0a;
     text-align: left;
     line-height: 1.15;
+}
+
+.rango-home-svg {
+    width: 22px;
+    height: 22px;
+}
+
+#modalPerfilNivel {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    line-height: 1.2;
 }
 
 .arcade-sub-perfil {
@@ -3465,6 +3481,7 @@ html.entrando-por-link #overlayCargando {
     gap: 5px;
     font-weight: 800;
     color: #5c3a0f;
+    line-height: 1;
 }
 
 .rango-perfil-pill .rango-badge-svg {

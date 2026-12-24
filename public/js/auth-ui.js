@@ -79,7 +79,14 @@ function actualizarTarjetaHome() {
     const acciones = document.getElementById('perfilAccionesLogin');
 
     const nombreVisible = usuarioLogueadoNombre || miNombre || (inputNombre ? inputNombre.value.trim() : '');
-    if (nombreEl) nombreEl.textContent = nombreVisible || 'Invitado';
+    if (nombreEl) {
+        if (usuarioLogueadoNombre && miPerfilUsuario && typeof obtenerRangoNivel === 'function') {
+            const rango = obtenerRangoNivel(miPerfilUsuario.nivel || 1);
+            nombreEl.innerHTML = `<span class="rango-badge-svg rango-home-svg" title="${rango.nombre}">${rango.svg}</span><span>${escaparSalaHtml(nombreVisible || 'Jugador')}</span>`;
+        } else {
+            nombreEl.textContent = nombreVisible || 'Invitado';
+        }
+    }
 
     const avatarClick = document.getElementById('avatarPerfilClick');
     if (usuarioLogueadoNombre && miPerfilUsuario) {
