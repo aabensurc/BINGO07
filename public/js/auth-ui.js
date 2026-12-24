@@ -686,7 +686,9 @@ socket.on('connect', () => {
         socket.emit('obtenerPerfil', { playerId: playerId });
     }
     const tieneParamSala = new URLSearchParams(window.location.search).has('sala');
-    if (playerId && !tieneParamSala) {
+    if (tieneParamSala && window.invitacionPendiente) {
+        procesarInvitacionPendiente();
+    } else if (playerId && !tieneParamSala) {
         isReconnecting = true;
         socket.emit('quieroReconectar', { playerId: playerId });
         setTimeout(() => {
@@ -707,7 +709,11 @@ function limpiarParametrosUrlSala() {
 function procesarInvitacionPendiente() {
     const inv = window.invitacionPendiente;
     if (!inv) return;
-    const nombreAUsar = usuarioLogueadoNombre || miNombre || (inputNombre ? inputNombre.value.trim() : '');
+    // Leer siempre localStorage directo para no depender del orden de carga o de socket.on('connect')
+    const savedUser = localStorage.getItem('bingoUsuarioNombre');
+    const savedGuest = localStorage.getItem('bingoInvitadoNombre');
+    const nombreAUsar = usuarioLogueadoNombre || savedUser || miNombre || savedGuest || (inputNombre ? inputNombre.value.trim() : '');
+    if (savedUser && !usuarioLogueadoNombre) usuarioLogueadoNombre = savedUser;
     if (nombreAUsar.length < 2) {
         if (typeof ocultarCargando === 'function') ocultarCargando();
         if (modalCuenta) {
@@ -715,6 +721,10 @@ function procesarInvitacionPendiente() {
             modalCuenta.classList.add('visible');
             if (errorFlotanteInvitado) mostrarErrorFlotante(errorFlotanteInvitado, 'Ingresa tu nombre para entrar a la sala invitada.');
         }
+        return;
+    }
+    if (!socket || !socket.connected) {
+        if (typeof mostrarCargando === 'function') mostrarCargando('Conectando a la sala...');
         return;
     }
     miNombre = nombreAUsar;
@@ -815,7 +825,9 @@ if (btnConfirmarCambioSala) {
             password: cleanClave || null
         };
         if (inputClave && cleanClave) inputClave.value = cleanClave;
-        setTimeout(procesarInvitacionPendiente, 250);
+        if (socket && socket.connected) {
+            procesarInvitacionPendiente();
+        }
     }
 
     const btnCopiar = document.getElementById('btnCopiarInvitacion');

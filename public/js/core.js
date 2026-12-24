@@ -131,6 +131,7 @@ function mostrarCargando(texto = 'Cargando...', timeoutMs = 7000) {
 }
 
 function ocultarCargando() {
+    document.documentElement.classList.remove('entrando-por-link');
     if (overlayCargandoTimer) {
         clearTimeout(overlayCargandoTimer);
         overlayCargandoTimer = null;
