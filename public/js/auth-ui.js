@@ -183,7 +183,7 @@ function abrirModalPerfilLogros() {
         mStats.innerHTML = `
             <div><strong>${p.partidasJugadas || 0}</strong><br>Partidas</div>
             <div><strong>${p.victorias || 0}</strong><br>Victorias</div>
-            <div><strong>🪙 ${Number(p.saldo || 0).toFixed(2)}</strong><br>Saldo</div>
+            <div><strong><span class="coin-icon" style="width:14px;height:14px;"></span> ${Number(p.saldo || 0).toFixed(2)}</strong><br>Saldo</div>
         `;
     }
     if (mLogros) {
@@ -222,7 +222,7 @@ function abrirModalPerfilLogros() {
                 if (l.chain && l.meta) {
                     const actual = valorActual(l.chain);
                     const pct = Math.min(100, Math.round((actual / l.meta) * 100));
-                    const txt = l.chain === 'saldo' ? `🪙 ${actual.toFixed(0)}/${l.meta}` : `${Math.min(actual, l.meta)}/${l.meta}`;
+                    const txt = l.chain === 'saldo' ? `${actual.toFixed(0)}/${l.meta} fichas` : `${Math.min(actual, l.meta)}/${l.meta}`;
                     progHtml = `<div class="logro-prog-wrap"><div class="logro-prog-fill" style="width:${pct}%"></div><span>${txt}</span></div>`;
                 }
                 return `<div class="logro-item ${ok ? 'desbloqueado' : ''}">

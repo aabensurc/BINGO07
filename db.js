@@ -45,10 +45,10 @@ const LOGROS_CATALOGO = {
     veterano_4: { id: 'veterano_4', chain: 'partidas', meta: 100, icono: '🎖️', nombre: 'Maestro', desc: 'Juega 100 partidas', xp: 400 },
 
     // Cadena: Saldo acumulado
-    millonario: { id: 'millonario', chain: 'saldo', meta: 20, icono: '💰', nombre: 'Pozo Grande I', desc: 'Acumula 🪙 20.00+ de saldo', xp: 60 },
-    millonario_2: { id: 'millonario_2', chain: 'saldo', meta: 50, icono: '💰', nombre: 'Pozo Grande II', desc: 'Acumula 🪙 50.00+ de saldo', xp: 120 },
-    millonario_3: { id: 'millonario_3', chain: 'saldo', meta: 100, icono: '💰', nombre: 'Pozo Grande III', desc: 'Acumula 🪙 100.00+ de saldo', xp: 250 },
-    millonario_4: { id: 'millonario_4', chain: 'saldo', meta: 250, icono: '💰', nombre: 'Magnate', desc: 'Acumula 🪙 250.00+ de saldo', xp: 500 }
+    millonario: { id: 'millonario', chain: 'saldo', meta: 20, icono: '💰', nombre: 'Pozo Grande I', desc: 'Acumula 20+ fichas de saldo', xp: 60 },
+    millonario_2: { id: 'millonario_2', chain: 'saldo', meta: 50, icono: '💰', nombre: 'Pozo Grande II', desc: 'Acumula 50+ fichas de saldo', xp: 120 },
+    millonario_3: { id: 'millonario_3', chain: 'saldo', meta: 100, icono: '💰', nombre: 'Pozo Grande III', desc: 'Acumula 100+ fichas de saldo', xp: 250 },
+    millonario_4: { id: 'millonario_4', chain: 'saldo', meta: 250, icono: '💰', nombre: 'Magnate', desc: 'Acumula 250+ fichas de saldo', xp: 500 }
 };
 
 function calcularNivel(xp) {

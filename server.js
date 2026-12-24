@@ -1034,7 +1034,7 @@ io.on('connection', (socket) => {
         partidas[clave].montoApuesta = apuesta;
 
         console.log(`Partida ${clave} inicia. Patrón: ${patron}. Apuesta: ${apuesta.toFixed(2)}`);
-        enviarMensajeSistema(clave, `Juego iniciado. Patrón: ${NOMBRES_PATRONES[patron]}. Pozo por jugador: 🪙 ${apuesta.toFixed(2)}`, 'evento');
+        enviarMensajeSistema(clave, `Juego iniciado. Patrón: ${NOMBRES_PATRONES[patron]}. Pozo por jugador: ${apuesta.toFixed(2)} fichas`, 'evento');
 
         const partida = partidas[clave];
         partida.juegoIniciado = true;
