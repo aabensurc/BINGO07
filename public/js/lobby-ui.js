@@ -408,10 +408,12 @@ socket.on('actualizarLobby', datos => {
     if (typeof aplicarEstadoVozSala === 'function' && typeof datos.vozHabilitada === 'boolean') {
         aplicarEstadoVozSala(datos.vozHabilitada);
     }
-    if (datos.eventoInfo && (datos.eventoInfo.tipo === 'ausente' || datos.eventoInfo.tipo === 'presente')) {
-        SoundFX.playPop();
-    } else {
-        SoundFX.playChime();
+    if (datos.eventoInfo) {
+        if (datos.eventoInfo.tipo === 'join' || datos.eventoInfo.tipo === 'presente') {
+            if (typeof SoundFX !== 'undefined' && SoundFX.playPlayerJoin) SoundFX.playPlayerJoin();
+        } else if (datos.eventoInfo.tipo === 'leave' || datos.eventoInfo.tipo === 'ausente') {
+            if (typeof SoundFX !== 'undefined' && SoundFX.playPlayerLeave) SoundFX.playPlayerLeave();
+        }
     }
 
     lobbyListaJugadores.innerHTML = '';

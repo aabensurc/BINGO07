@@ -119,6 +119,7 @@ socket.on('reiniciarLobby', () => {
 
 socket.on('partidaCreada', datos => {
     soyAnfitrion = true;
+    if (typeof SoundFX !== 'undefined' && SoundFX.playRoomCreated) SoundFX.playRoomCreated();
     localStorage.setItem(PLAYER_ID_KEY, datos.playerId);
     lobbyClave.textContent = datos.clave;
     if (displayClaveAnfitrion) displayClaveAnfitrion.textContent = datos.numeroSala ? `#${datos.numeroSala}` : `#${datos.clave}`;
@@ -264,6 +265,7 @@ function resetBolasJugador() {
 
 socket.on('partidaIniciada', datos => {
     window.entrandoDirectoAJuego = false;
+    if (typeof SoundFX !== 'undefined' && SoundFX.playGameStart) SoundFX.playGameStart();
     limpiarJuegoLocal();
     resetBolasJugador();
     if (modalFinJuego) modalFinJuego.classList.remove('visible');
@@ -609,12 +611,18 @@ socket.on('bingoRegistrado', () => {
 });
 
 socket.on('juegoTerminado', datos => {
-    SoundFX.playWin();
     if (intervaloCuenta) clearInterval(intervaloCuenta);
     avisoCuentaRegresiva.style.display = 'none';
     if (typeof detenerCronometro === 'function') detenerCronometro();
 
     listaGanadoresFinal = datos.listaGanadores;
+    const soyGanador = Array.isArray(listaGanadoresFinal) && listaGanadoresFinal.some(g => g.id === socket.id || (g.nombre && g.nombre === miNombre));
+    if (soyGanador) {
+        if (typeof SoundFX !== 'undefined' && SoundFX.playWinner) SoundFX.playWinner();
+        else SoundFX.playWin();
+    } else {
+        if (typeof SoundFX !== 'undefined' && SoundFX.playGameOver) SoundFX.playGameOver();
+    }
     const numerosSorteados = datos.numerosSorteados;
     contenedorListaGanadores.innerHTML = '';
 

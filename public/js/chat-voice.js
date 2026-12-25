@@ -464,6 +464,7 @@ function mostrarSiguienteBurbuja() {
 
     floatingCurrent = floatingChatQueue.shift();
     renderFloatingBubbles();
+    if (typeof SoundFX !== 'undefined' && SoundFX.playChatBubble) SoundFX.playChatBubble();
 
     const duracionMs = calcularDuracionBurbuja(floatingCurrent, floatingChatQueue.length > 0);
     floatingTimer = setTimeout(mostrarSiguienteBurbuja, duracionMs);

@@ -128,7 +128,7 @@ function sacarJugadorDeOtrasSalas(socket, playerId, claveDestino) {
                 delete partidas[k];
             } else {
                 enviarMensajeSistema(k, `${j.nombre} salió de la sala.`, 'evento');
-                actualizarLobby(k);
+                actualizarLobby(k, { tipo: 'leave', jugador: j.nombre });
             }
         }
     }
@@ -1084,7 +1084,7 @@ io.on('connection', (socket) => {
             esPublica: !!partida.esPublica,
             vozHabilitada: partida.vozHabilitada !== false
         });
-        actualizarLobby(clave);
+        actualizarLobby(clave, { tipo: 'join', jugador: nombre });
         console.log(`Jugador ${nombre} (${socket.id}) se unió a la partida ${clave}`);
         enviarMensajeSistema(clave, `${nombre} se unió a la sala.`, 'evento');
 
@@ -1463,7 +1463,7 @@ io.on('connection', (socket) => {
                     // Si es jugador normal, LO BORRAMOS DE VERDAD
                     partida.jugadores.splice(indice, 1);
                     console.log(`Jugador ${jugador.nombre} abandonó voluntariamente la sala ${clave}`);
-                    actualizarLobby(clave);
+                    actualizarLobby(clave, { tipo: 'leave', jugador: jugador.nombre });
                 }
                 break;
             }
@@ -1658,7 +1658,7 @@ io.on('connection', (socket) => {
                     partida.jugadores.splice(indice, 1);
                     enviarMensajeSistema(clave, `${jugadorExpulsado.nombre} fue expulsado de la sala.`, 'alerta');
                     io.to(jugadorExpulsado.id).emit('fuisteExpulsado');
-                    actualizarLobby(clave);
+                    actualizarLobby(clave, { tipo: 'leave', jugador: jugadorExpulsado.nombre });
                 }
                 break;
             }
