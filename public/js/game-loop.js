@@ -17,10 +17,68 @@ if (btnCantarBingoHost) {
 }
 
 if (btnSortearFicha) {
-    btnSortearFicha.addEventListener('click', () => {
-        if (checkAutomatico.checked) return;
-        btnSortearFicha.disabled = true;
-        socket.emit('sortearFicha');
+    let _shakePressTimer = null;
+    let _shakeActivoLocal = false;
+    let _pointerDownActivo = false;
+
+    const setBolillaShaking = (on) => {
+        if (fichaActual) fichaActual.classList.toggle('is-shaking', !!on);
+        const jAct = document.getElementById('jugadorFichaActual');
+        if (jAct) jAct.classList.toggle('is-shaking', !!on);
+    };
+
+    const finalizarPresionSortear = (sacarBola) => {
+        if (!_pointerDownActivo) return;
+        _pointerDownActivo = false;
+        if (_shakePressTimer) { clearTimeout(_shakePressTimer); _shakePressTimer = null; }
+        if (_shakeActivoLocal) {
+            _shakeActivoLocal = false;
+            setBolillaShaking(false);
+            if (typeof SoundFX !== 'undefined' && SoundFX.stopShake) SoundFX.stopShake();
+            socket.emit('agitandoBolillas', { activo: false });
+        }
+        if (sacarBola && (!checkAutomatico || !checkAutomatico.checked) && !btnSortearFicha.disabled && !cierreBingoActivo) {
+            btnSortearFicha.disabled = true;
+            socket.emit('sortearFicha');
+        }
+    };
+
+    btnSortearFicha.addEventListener('pointerdown', (e) => {
+        if (e.button && e.button !== 0) return;
+        if ((checkAutomatico && checkAutomatico.checked) || btnSortearFicha.disabled || cierreBingoActivo) return;
+        _pointerDownActivo = true;
+        // Si mantiene presionado > 150 ms, agita la bolsita para todos
+        _shakePressTimer = setTimeout(() => {
+            if (!_pointerDownActivo || btnSortearFicha.disabled || cierreBingoActivo) return;
+            _shakeActivoLocal = true;
+            setBolillaShaking(true);
+            if (typeof SoundFX !== 'undefined' && SoundFX.startShake) SoundFX.startShake();
+            socket.emit('agitandoBolillas', { activo: true });
+        }, 150);
+    });
+
+    btnSortearFicha.addEventListener('pointerup', () => finalizarPresionSortear(true));
+    btnSortearFicha.addEventListener('pointercancel', () => finalizarPresionSortear(false));
+    btnSortearFicha.addEventListener('pointerleave', () => finalizarPresionSortear(false));
+    btnSortearFicha.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    // Accesibilidad teclado (Enter/Espacio)
+    btnSortearFicha.addEventListener('click', (e) => {
+        if (e.detail === 0) {
+            if ((checkAutomatico && checkAutomatico.checked) || btnSortearFicha.disabled || cierreBingoActivo) return;
+            btnSortearFicha.disabled = true;
+            socket.emit('sortearFicha');
+        }
+    });
+
+    socket.on('agitandoBolillas', (datos) => {
+        const on = !!(datos && datos.activo);
+        setBolillaShaking(on);
+        if (on) {
+            if (typeof SoundFX !== 'undefined' && SoundFX.startShake) SoundFX.startShake();
+        } else {
+            if (typeof SoundFX !== 'undefined' && SoundFX.stopShake) SoundFX.stopShake();
+        }
     });
 }
 
@@ -568,6 +626,13 @@ socket.on('reconexionExitosa', datos => {
 
 socket.on('avisoCierreBingo', datos => {
     cierreBingoActivo = true;
+    if (typeof SoundFX !== 'undefined') {
+        if (SoundFX.stopShake) SoundFX.stopShake();
+        if (SoundFX.startDrumroll) SoundFX.startDrumroll();
+    }
+    if (fichaActual) fichaActual.classList.remove('is-shaking');
+    const jAct = document.getElementById('jugadorFichaActual');
+    if (jAct) jAct.classList.remove('is-shaking');
     if (sortearEnableTimer) { clearTimeout(sortearEnableTimer); sortearEnableTimer = null; }
     const soyElGanador = (miNombre === datos.primerGanador);
     avisoCuentaRegresiva.style.display = 'block';
@@ -611,6 +676,8 @@ socket.on('bingoRegistrado', () => {
 });
 
 socket.on('juegoTerminado', datos => {
+    if (typeof SoundFX !== 'undefined' && SoundFX.stopDrumroll) SoundFX.stopDrumroll();
+    if (typeof SoundFX !== 'undefined' && SoundFX.stopShake) SoundFX.stopShake();
     if (intervaloCuenta) clearInterval(intervaloCuenta);
     avisoCuentaRegresiva.style.display = 'none';
     if (typeof detenerCronometro === 'function') detenerCronometro();

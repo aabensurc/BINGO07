@@ -248,6 +248,19 @@ function enviarMensajeSistema(clave, mensaje, tipo = 'sistema', nombreUsuario = 
     }
 }
 
+function detenerShakeSala(clave) {
+    const p = partidas[clave];
+    if (!p) return;
+    if (p.shakeSafetyTimer) {
+        clearTimeout(p.shakeSafetyTimer);
+        p.shakeSafetyTimer = null;
+    }
+    if (p.agitandoActivo) {
+        p.agitandoActivo = false;
+        io.to(clave).emit('agitandoBolillas', { activo: false });
+    }
+}
+
 // --- AUTO-SORTEO DE RESPALDO POR INACTIVIDAD DEL ANFITRIÓN ---
 function limpiarTimersAutoRespaldo(partida) {
     if (!partida) return;
@@ -1277,6 +1290,32 @@ io.on('connection', (socket) => {
         reiniciarWatchdogHost(clave);
     });
 
+    // -- Evento: Anfitrión agita la bolsa de bolillas (mantener presionado) --
+    socket.on('agitandoBolillas', (datos) => {
+        const activo = !!(datos && datos.activo);
+        let clave = null;
+        for (const k in partidas) {
+            if (partidas[k].anfitrionId === socket.id) {
+                clave = k;
+                break;
+            }
+        }
+        if (!clave || !partidas[clave]) return;
+        const p = partidas[clave];
+        if (activo) {
+            if (!p.juegoIniciado || p.cierreEnCurso || p.bombo.length === 0) return;
+            p.agitandoActivo = true;
+            if (p.shakeSafetyTimer) clearTimeout(p.shakeSafetyTimer);
+            // Tope de seguridad de 8s si el host pierde señal mientras mantenía presionado
+            p.shakeSafetyTimer = setTimeout(() => {
+                detenerShakeSala(clave);
+            }, 8000);
+            socket.to(clave).emit('agitandoBolillas', { activo: true });
+        } else {
+            detenerShakeSala(clave);
+        }
+    });
+
     // -- Evento: Sortear Ficha --
     socket.on('sortearFicha', () => {
         const clave = Array.from(socket.rooms)[1];
@@ -1286,6 +1325,8 @@ io.on('connection', (socket) => {
 
         // PROTECCIÓN: Si ya hay un Bingo (cierreEnCurso), NO dejar sacar más fichas.
         if (partida.cierreEnCurso) return;
+
+        detenerShakeSala(clave);
 
         // Si el anfitrión sortea manualmente mientras el respaldo estaba activo, retoma el control
         if (partida.autoRespaldoActivo) {
@@ -1397,6 +1438,7 @@ io.on('connection', (socket) => {
             // Si es el PRIMER ganador detectado
             if (!partida.cierreEnCurso) {
                 partida.cierreEnCurso = true; // Activamos modo "Cierre"
+                detenerShakeSala(clave);
                 limpiarTimersAutoRespaldo(partida);
                 partida.ganadoresTemp = [];   // Iniciamos lista vacía
 
@@ -1520,6 +1562,7 @@ io.on('connection', (socket) => {
                 
                 // CASO A: Es Anfitrión
                 if (jugador.esAnfitrion) {
+                    detenerShakeSala(clave);
                     console.log(`Anfitrión desconectado momentáneamente de sala ${clave}. Esperando reconexión...`);
 
                     // AVISO SUAVE: No cerramos la sala, solo avisamos.

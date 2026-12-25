@@ -3556,3 +3556,19 @@ html.entrando-por-link #overlayCargando {
 .privacidad-lista li {
     margin-bottom: 8px;
 }
+
+/* --- ANIMACIÓN DE AGITAR BOLILLAS --- */
+@keyframes ballShakeLoop {
+    0%   { transform: translate(0, 0) rotate(0deg); }
+    15%  { transform: translate(-3px, -2px) rotate(-5deg); }
+    30%  { transform: translate(3px, 2px) rotate(5deg); }
+    45%  { transform: translate(-4px, 1px) rotate(-4deg); }
+    60%  { transform: translate(4px, -2px) rotate(4deg); }
+    75%  { transform: translate(-2px, 2px) rotate(-3deg); }
+    90%  { transform: translate(2px, -1px) rotate(3deg); }
+    100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+.bolilla-gigante.is-shaking {
+    animation: ballShakeLoop 0.24s linear infinite !important;
+}

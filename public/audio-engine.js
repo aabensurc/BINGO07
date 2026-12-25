@@ -4,6 +4,7 @@ const SoundFX = {
     unlocked: false,
     buffers: {},
     loading: {},
+    _loops: {},
     soundUrls: {
         modal_open: '/sounds/modal_open.mp3',
         chat_bubble: '/sounds/chat_bubble.mp3',
@@ -13,11 +14,14 @@ const SoundFX = {
         winner: '/sounds/winner.mp3',
         player_join: '/sounds/player_join.mp3',
         player_leave: '/sounds/player_leave.mp3',
-        room_created: '/sounds/game_start.mp3'
+        room_created: '/sounds/game_start.mp3',
+        shake_bag: '/sounds/shake_bag.mp3',
+        drumroll: '/sounds/drumroll.mp3'
     },
 
     setMute: function(isMuted) {
         this.muted = isMuted;
+        if (isMuted) this.stopAllLoops(0.05);
     },
 
     init: function() {
@@ -106,6 +110,55 @@ const SoundFX = {
     playPlayerJoin: function() { this.playFile('player_join', 0.7); },
     playPlayerLeave: function() { this.playFile('player_leave', 0.7); },
     playRoomCreated: function() { this.playFile('room_created', 0.75); },
+
+    startLoop: function(key, volume = 0.72) {
+        if (!this.canPlay()) return;
+        if (this._loops[key]) return; // Ya está sonando
+        const startWithBuffer = (buf) => {
+            if (!buf || this.muted || !this.ctx || this._loops[key]) return;
+            try {
+                const src = this.ctx.createBufferSource();
+                const gain = this.ctx.createGain();
+                src.buffer = buf;
+                src.loop = true;
+                gain.gain.setValueAtTime(0.001, this.ctx.currentTime);
+                gain.gain.linearRampToValueAtTime(volume, this.ctx.currentTime + 0.05);
+                src.connect(gain);
+                gain.connect(this.ctx.destination);
+                src.start(0);
+                this._loops[key] = { src, gain };
+            } catch (e) {}
+        };
+        if (this.buffers[key]) {
+            startWithBuffer(this.buffers[key]);
+        } else {
+            this.loadBuffer(key).then(startWithBuffer);
+        }
+    },
+
+    stopLoop: function(key, fadeSec = 0.14) {
+        const entry = this._loops[key];
+        if (!entry) return;
+        delete this._loops[key];
+        try {
+            const now = this.ctx ? this.ctx.currentTime : 0;
+            entry.gain.gain.cancelScheduledValues(now);
+            entry.gain.gain.setValueAtTime(Math.max(0.001, entry.gain.gain.value), now);
+            entry.gain.gain.exponentialRampToValueAtTime(0.001, now + fadeSec);
+            entry.src.stop(now + fadeSec + 0.02);
+        } catch (e) {
+            try { entry.src.stop(); } catch (_) {}
+        }
+    },
+
+    stopAllLoops: function(fadeSec = 0.12) {
+        Object.keys(this._loops).forEach(k => this.stopLoop(k, fadeSec));
+    },
+
+    startShake: function() { this.startLoop('shake_bag', 0.72); },
+    stopShake: function() { this.stopLoop('shake_bag', 0.15); },
+    startDrumroll: function() { this.startLoop('drumroll', 0.65); },
+    stopDrumroll: function() { this.stopLoop('drumroll', 0.18); },
 
     playPop: function() {
         if (!this.canPlay()) return;

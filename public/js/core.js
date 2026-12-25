@@ -372,6 +372,7 @@ function salirDelJuegoTotalmente() {
 }
 
 function limpiarJuegoLocal(borrarMemoria = true) {
+    if (typeof SoundFX !== 'undefined' && SoundFX.stopAllLoops) SoundFX.stopAllLoops(0.1);
     if (cartillaJugador) cartillaJugador.innerHTML = '';
     if (cartillaHostContainer) cartillaHostContainer.innerHTML = '';
     if (tableroControlAnfitrion) tableroControlAnfitrion.innerHTML = '';
