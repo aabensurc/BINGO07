@@ -255,7 +255,11 @@ const SoundFX = {
         if (!btn || btn.disabled) return;
         if (btn.id === 'btnSortearFicha' || btn.id === 'btnCantarBingo' || btn.id === 'btnCantarBingoHost') return;
         if (btn.closest('.cartilla-grid, #cartillaJugador, #cartillaHostContainer')) return;
-        SoundFX.playButtonPress();
+        if (SoundFX._btnTimer) clearTimeout(SoundFX._btnTimer);
+        SoundFX._btnTimer = setTimeout(() => {
+            SoundFX._btnTimer = null;
+            SoundFX.playButtonPress();
+        }, 35);
     }, true);
 
     // Sonido pop-up #1 al abrir cualquier modal (.modal-overlay), excepto #modalFinJuego
@@ -269,6 +273,10 @@ const SoundFX = {
                 const wasVisible = (m.oldValue || '').split(/\s+/).includes('visible');
                 const isVisible = el.classList.contains('visible');
                 if (!wasVisible && isVisible) {
+                    if (SoundFX._btnTimer) {
+                        clearTimeout(SoundFX._btnTimer);
+                        SoundFX._btnTimer = null;
+                    }
                     SoundFX.playModalOpen();
                 }
             }
