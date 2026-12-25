@@ -8,12 +8,12 @@ const SoundFX = {
         modal_open: '/sounds/modal_open.mp3',
         chat_bubble: '/sounds/chat_bubble.mp3',
         game_over: '/sounds/game_over.mp3',
-        game_start: '/sounds/game_start.mp3',
+        game_start: '/sounds/room_created.mp3',
         btn_press: '/sounds/btn_press.mp3',
         winner: '/sounds/winner.mp3',
         player_join: '/sounds/player_join.mp3',
         player_leave: '/sounds/player_leave.mp3',
-        room_created: '/sounds/room_created.mp3'
+        room_created: '/sounds/game_start.mp3'
     },
 
     setMute: function(isMuted) {
@@ -109,18 +109,33 @@ const SoundFX = {
 
     playPop: function() {
         if (!this.canPlay()) return;
+        const now = this.ctx.currentTime;
+        // Sello táctil cálido + mini clic arcade al marcar ficha
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(190, now + 0.085);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.42, now + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
         osc.connect(gain);
         gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.12);
 
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(800, this.ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(100, this.ctx.currentTime + 0.1);
-        gain.gain.setValueAtTime(0.5, this.ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.1);
-        osc.start();
-        osc.stop(this.ctx.currentTime + 0.1);
+        // Chispazo sutil de ataque (sensación de marcador/botón físico)
+        const snap = this.ctx.createOscillator();
+        const snapGain = this.ctx.createGain();
+        snap.type = 'triangle';
+        snap.frequency.setValueAtTime(1180, now);
+        snap.frequency.exponentialRampToValueAtTime(420, now + 0.03);
+        snapGain.gain.setValueAtTime(0.14, now);
+        snapGain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+        snap.connect(snapGain);
+        snapGain.connect(this.ctx.destination);
+        snap.start(now);
+        snap.stop(now + 0.04);
     },
 
     playChime: function() {
@@ -140,17 +155,33 @@ const SoundFX = {
 
     playNewBall: function() {
         if (!this.canPlay()) return;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
+        const now = this.ctx.currentTime;
+        // Rebote suave de bolilla + campanita corta dorada
+        const body = this.ctx.createOscillator();
+        const bodyGain = this.ctx.createGain();
+        body.type = 'sine';
+        body.frequency.setValueAtTime(340, now);
+        body.frequency.exponentialRampToValueAtTime(680, now + 0.09);
+        bodyGain.gain.setValueAtTime(0.001, now);
+        bodyGain.gain.linearRampToValueAtTime(0.24, now + 0.01);
+        bodyGain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        body.connect(bodyGain);
+        bodyGain.connect(this.ctx.destination);
+        body.start(now);
+        body.stop(now + 0.15);
 
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(600, this.ctx.currentTime);
-        gain.gain.setValueAtTime(0.1, this.ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.1);
-        osc.start();
-        osc.stop(this.ctx.currentTime + 0.1);
+        const ding = this.ctx.createOscillator();
+        const dingGain = this.ctx.createGain();
+        ding.type = 'triangle';
+        ding.frequency.setValueAtTime(1046.5, now + 0.06); // C6
+        ding.frequency.exponentialRampToValueAtTime(1318.5, now + 0.18); // E6
+        dingGain.gain.setValueAtTime(0.001, now + 0.06);
+        dingGain.gain.linearRampToValueAtTime(0.18, now + 0.08);
+        dingGain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        ding.connect(dingGain);
+        dingGain.connect(this.ctx.destination);
+        ding.start(now + 0.06);
+        ding.stop(now + 0.30);
     },
 
     playWin: function() {

@@ -513,7 +513,6 @@ socket.on('errorChat', msg => {
 });
 
 socket.on('systemLog', data => {
-    if (data.type === 'evento' && typeof SoundFX !== 'undefined') SoundFX.playChime();
     mostrarMensajeChat(chatLogModal, data, true);
     if (pantallaLobby.classList.contains('activa')) {
         mostrarMensajeChat(chatLogLobby, data);
