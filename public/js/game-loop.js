@@ -708,6 +708,27 @@ socket.on('bingoRegistrado', () => {
     });
 });
 
+function lanzarConfetiGanador() {
+    const prev = document.getElementById('confettiGanadorLayer');
+    if (prev) prev.remove();
+    const layer = document.createElement('div');
+    layer.id = 'confettiGanadorLayer';
+    layer.className = 'confetti-layer';
+    const colores = ['#ffd84d', '#e74c3c', '#2ecc71', '#3498db', '#f39c12', '#fff7b2', '#9b59b6'];
+    for (let i = 0; i < 36; i++) {
+        const piece = document.createElement('span');
+        piece.className = 'confetti-piece';
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.background = colores[i % colores.length];
+        piece.style.setProperty('--dur', `${1.3 + Math.random() * 0.7}s`);
+        piece.style.setProperty('--delay', `${Math.random() * 0.25}s`);
+        piece.style.setProperty('--drift', `${(Math.random() - 0.5) * 90}px`);
+        layer.appendChild(piece);
+    }
+    document.body.appendChild(layer);
+    setTimeout(() => { if (layer.parentNode) layer.remove(); }, 2200);
+}
+
 socket.on('juegoTerminado', datos => {
     if (typeof SoundFX !== 'undefined' && SoundFX.stopDrumroll) SoundFX.stopDrumroll();
     if (typeof SoundFX !== 'undefined' && SoundFX.stopShake) SoundFX.stopShake();
@@ -720,6 +741,7 @@ socket.on('juegoTerminado', datos => {
     if (soyGanador) {
         if (typeof SoundFX !== 'undefined' && SoundFX.playWinner) SoundFX.playWinner();
         else SoundFX.playWin();
+        lanzarConfetiGanador();
     } else {
         if (typeof SoundFX !== 'undefined' && SoundFX.playGameOver) SoundFX.playGameOver();
     }

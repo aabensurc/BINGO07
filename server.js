@@ -122,6 +122,7 @@ function sacarJugadorDeOtrasSalas(socket, playerId, claveDestino) {
         } else {
             p.jugadores.splice(idx, 1);
             if (p.listosSet) p.listosSet.delete(j.playerId);
+            if (p.listosLobbySet) p.listosLobbySet.delete(j.playerId);
             if (p.jugadores.length === 0) {
                 limpiarTimersAutoRespaldo(p);
                 if (p.cierreTimer) { clearTimeout(p.cierreTimer); p.cierreTimer = null; }
@@ -196,6 +197,18 @@ function emitirEstadoListos(clave) {
     });
 }
 
+function emitirEstadoListosLobby(clave) {
+    const partida = partidas[clave];
+    if (!partida) return;
+    if (!partida.listosLobbySet) partida.listosLobbySet = new Set();
+    const noHost = partida.jugadores.filter(j => !j.esAnfitrion);
+    const listosCount = noHost.filter(j => partida.listosLobbySet.has(j.playerId)).length;
+    io.to(clave).emit('estadoListosLobby', {
+        listos: listosCount,
+        total: noHost.length
+    });
+}
+
 function actualizarLobby(clave, eventoInfo = null) {
     if (partidas[clave]) {
         // Ordenamos por victorias (Descendente: el que más gana arriba)
@@ -234,6 +247,7 @@ function actualizarLobby(clave, eventoInfo = null) {
             permitirIngresoEnJuego: partidas[clave].permitirIngresoEnJuego !== false
         });
         if (partidas[clave].juegoIniciado) emitirEstadoListos(clave);
+        else emitirEstadoListosLobby(clave);
         emitirListaSalas();
     }
 }
@@ -1271,6 +1285,7 @@ io.on('connection', (socket) => {
         partida.fichasSorteadasSet.clear();
         partida.fichasHistorial = [];
         partida.listosSet = new Set();
+        if (partida.listosLobbySet) partida.listosLobbySet.clear();
 
         partida.jugadores.forEach(jugador => {
             const socketJugador = io.sockets.sockets.get(jugador.id);
@@ -1371,6 +1386,30 @@ io.on('connection', (socket) => {
                 break;
             }
         }
+    });
+
+    // -- Evento: Jugador marca/desmarca "Estoy listo" en el lobby (informativo para host) --
+    socket.on('jugadorListoLobby', () => {
+        let clave = null;
+        let jugador = null;
+        for (const k in partidas) {
+            const found = partidas[k].jugadores.find(j => j.id === socket.id);
+            if (found) {
+                clave = k;
+                jugador = found;
+                break;
+            }
+        }
+        if (!clave || !jugador || jugador.esAnfitrion) return;
+        const partida = partidas[clave];
+        if (partida.juegoIniciado) return;
+        if (!partida.listosLobbySet) partida.listosLobbySet = new Set();
+        if (partida.listosLobbySet.has(jugador.playerId)) {
+            partida.listosLobbySet.delete(jugador.playerId);
+        } else {
+            partida.listosLobbySet.add(jugador.playerId);
+        }
+        emitirEstadoListosLobby(clave);
     });
 
     // -- Evento: Jugador confirma "Listo" para la siguiente bolilla (informativo para host) --
@@ -1504,6 +1543,7 @@ io.on('connection', (socket) => {
                     enviarMensajeSistema(clave, `${jugador.nombre} abandonó la sala.`, 'evento');
                     // Si es jugador normal, LO BORRAMOS DE VERDAD
                     partida.jugadores.splice(indice, 1);
+                    if (partida.listosLobbySet) partida.listosLobbySet.delete(jugador.playerId);
                     console.log(`Jugador ${jugador.nombre} abandonó voluntariamente la sala ${clave}`);
                     actualizarLobby(clave, { tipo: 'leave', jugador: jugador.nombre });
                 }
@@ -1537,6 +1577,8 @@ io.on('connection', (socket) => {
                 partidas[clave].cierreEnCurso = false;
                 partidas[clave].ganadoresTemp = null;
                 partidas[clave].ultimaActividad = Date.now();
+                if (partidas[clave].listosLobbySet) partidas[clave].listosLobbySet.clear();
+                emitirEstadoListosLobby(clave);
             }
 
             // 3. Ordenar a TODOS (incluido host) volver al lobby
@@ -1699,6 +1741,7 @@ io.on('connection', (socket) => {
                         avatar: jugadorExpulsado.avatar || null
                     });
                     partida.jugadores.splice(indice, 1);
+                    if (partida.listosLobbySet) partida.listosLobbySet.delete(jugadorExpulsado.playerId);
                     enviarMensajeSistema(clave, `${jugadorExpulsado.nombre} fue expulsado de la sala.`, 'alerta');
                     io.to(jugadorExpulsado.id).emit('fuisteExpulsado');
                     actualizarLobby(clave, { tipo: 'leave', jugador: jugadorExpulsado.nombre });

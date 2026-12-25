@@ -240,6 +240,8 @@ function actualizarUIInfoSala(datos) {
     if (soyAnfitrion) {
         if (lobbySalaConfigHost) lobbySalaConfigHost.classList.remove('oculto');
         if (lobbySalaInfoJugador) lobbySalaInfoJugador.classList.add('oculto');
+        const bListo = document.getElementById('badgeListosLobbyHost');
+        if (bListo) bListo.classList.remove('oculto');
         if (inputNombreSalaLobby && document.activeElement !== inputNombreSalaLobby) {
             inputNombreSalaLobby.value = nombreSala;
         }
@@ -260,6 +262,8 @@ function actualizarUIInfoSala(datos) {
         if (lobbySalaConfigHost) lobbySalaConfigHost.classList.add('oculto');
         if (lobbyPasswordBox) lobbyPasswordBox.classList.add('oculto');
         if (btnTogglePrivacidadSala) btnTogglePrivacidadSala.classList.add('oculto');
+        const bListo = document.getElementById('badgeListosLobbyHost');
+        if (bListo) bListo.classList.add('oculto');
         if (lobbySalaInfoJugador) {
             lobbySalaInfoJugador.classList.remove('oculto');
             lobbySalaInfoJugador.innerHTML = salaEsPublicaActual
@@ -475,6 +479,47 @@ window.expulsarJugador = function (playerId) {
         { titulo: 'EXPULSAR', textoOk: 'Sí, expulsar', claseOk: 'btn-arcade-rojo', esKickPlayerId: playerId }
     );
 };
+
+const btnListoLobbyJugador = document.getElementById('btnListoLobbyJugador');
+const badgeListosLobbyHost = document.getElementById('badgeListosLobbyHost');
+let estoyListoLobby = false;
+
+function resetearEstadoListoLobby() {
+    estoyListoLobby = false;
+    if (btnListoLobbyJugador) {
+        btnListoLobbyJugador.classList.remove('estoy-listo');
+        btnListoLobbyJugador.textContent = '¡ESTOY LISTO!';
+    }
+}
+
+if (btnListoLobbyJugador) {
+    btnListoLobbyJugador.addEventListener('click', () => {
+        if (soyAnfitrion) return;
+        estoyListoLobby = !estoyListoLobby;
+        btnListoLobbyJugador.classList.toggle('estoy-listo', estoyListoLobby);
+        btnListoLobbyJugador.textContent = estoyListoLobby ? 'LISTO ✓' : '¡ESTOY LISTO!';
+        socket.emit('jugadorListoLobby');
+    });
+}
+
+socket.on('estadoListosLobby', datos => {
+    if (!badgeListosLobbyHost || !datos) return;
+    if (soyAnfitrion) {
+        badgeListosLobbyHost.classList.remove('oculto');
+        badgeListosLobbyHost.textContent = `✓ ${datos.listos}/${datos.total}`;
+        badgeListosLobbyHost.classList.toggle('todos-listos', datos.total > 0 && datos.listos === datos.total);
+    } else {
+        badgeListosLobbyHost.classList.add('oculto');
+    }
+});
+
+socket.on('reiniciarLobby', () => {
+    resetearEstadoListoLobby();
+});
+
+socket.on('partidaIniciada', () => {
+    resetearEstadoListoLobby();
+});
 
 const modalGestionJugadores = document.getElementById('modalGestionJugadores');
 const btnCerrarGestionJugadores = document.getElementById('btnCerrarGestionJugadores');

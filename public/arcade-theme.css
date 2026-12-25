@@ -3626,6 +3626,110 @@ html.entrando-por-link #overlayCargando {
     30%, 100% { opacity: 1; }
 }
 
+/* --- TROFEO PNG + DESTELLOS + CONFETI DE GANADOR --- */
+.trofeo-img-arcade {
+    position: relative;
+    z-index: 2;
+    width: 78px;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
+    animation: trofeoFloat 2.4s ease-in-out infinite;
+}
+
+@keyframes trofeoFloat {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50%      { transform: translateY(-4px) scale(1.04); }
+}
+
+.trofeo-sparkle {
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    background: #fff7b2;
+    clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+    z-index: 3;
+    pointer-events: none;
+    animation: sparkleTwinkle 1.6s ease-in-out infinite;
+}
+.trofeo-sparkle.ts1 { top: 4px; left: calc(50% - 54px); animation-delay: 0s; }
+.trofeo-sparkle.ts2 { top: 10px; right: calc(50% - 56px); width: 13px; height: 13px; animation-delay: 0.4s; }
+.trofeo-sparkle.ts3 { bottom: 16px; left: calc(50% - 48px); width: 9px; height: 9px; animation-delay: 0.8s; }
+.trofeo-sparkle.ts4 { bottom: 14px; right: calc(50% - 50px); animation-delay: 1.2s; }
+
+@keyframes sparkleTwinkle {
+    0%, 100% { opacity: 0.3; transform: scale(0.7); }
+    50%      { opacity: 1; transform: scale(1.2); }
+}
+
+.confetti-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 10100;
+    overflow: hidden;
+}
+
+.confetti-piece {
+    position: absolute;
+    top: -16px;
+    width: 9px;
+    height: 14px;
+    border-radius: 2px;
+    opacity: 0.95;
+    animation: confettiFall var(--dur, 1.8s) cubic-bezier(0.25, 0.46, 0.45, 0.94) var(--delay, 0s) forwards;
+}
+
+@keyframes confettiFall {
+    0%   { transform: translateY(0) translateX(0) rotate(0deg); opacity: 1; }
+    80%  { opacity: 1; }
+    100% { transform: translateY(92vh) translateX(var(--drift, 40px)) rotate(540deg); opacity: 0; }
+}
+
+/* --- BADGE LISTOS EN LOBBY (HOST) --- */
+.badge-listos-lobby {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 5px 10px;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #fffdf6 0%, #f5e6c8 100%);
+    border: 2px solid #c99749;
+    color: #5c3a0f;
+    font-size: 12px;
+    font-weight: 900;
+    line-height: 1.1;
+    box-shadow: 0 2px 0 rgba(185, 119, 14, 0.35);
+    white-space: nowrap;
+    user-select: none;
+}
+
+.badge-listos-lobby.todos-listos {
+    background: linear-gradient(180deg, #52be80 0%, #27ae60 100%);
+    border-color: #1e8449;
+    color: #fff;
+    box-shadow: 0 2px 0 #145a32;
+}
+
+.btn-listo-lobby.estoy-listo {
+    background: linear-gradient(180deg, #5dade2 0%, #2980b9 100%) !important;
+    border-color: #1f618d !important;
+    box-shadow: 0 4px 0 #154360 !important;
+}
+
+/* --- ANIMACIÓN POP SUAVE AL ABRIR MODALES --- */
+.modal-overlay.visible .arcade-modal-card {
+    animation: arcadeModalPop 0.21s cubic-bezier(0.22, 1.15, 0.36, 1) both;
+}
+
+@keyframes arcadeModalPop {
+    0%   { opacity: 0; transform: scale(0.92); }
+    65%  { opacity: 1; transform: scale(1.03); }
+    100% { opacity: 1; transform: scale(1); }
+}
+
 .bingo-bag-overlay.is-bag-shaking {
     opacity: 1;
     transform: translate(-50%, 4px) scale(1);
