@@ -267,8 +267,10 @@ function cambiarPantalla(idSiguientePantalla) {
 
     if (idSiguientePantalla === 'pantalla-bienvenida') {
         liberarWakeLock();
+        if (typeof SoundFX !== 'undefined' && SoundFX.startHomeMusic) SoundFX.startHomeMusic();
     } else {
         solicitarWakeLock();
+        if (typeof SoundFX !== 'undefined' && SoundFX.stopHomeMusic) SoundFX.stopHomeMusic(0.45);
     }
 }
 

@@ -21,7 +21,69 @@ const SoundFX = {
 
     setMute: function(isMuted) {
         this.muted = isMuted;
-        if (isMuted) this.stopAllLoops(0.05);
+        if (isMuted) {
+            this.stopAllLoops(0.05);
+            this.stopHomeMusic(0.15);
+        } else {
+            const pInicio = document.getElementById('pantalla-bienvenida');
+            if (pInicio && pInicio.classList.contains('activa')) {
+                this.startHomeMusic();
+            }
+        }
+    },
+
+    // --- MÚSICA DE FONDO EN INICIO (streaming MP3 con fade-in/out suave) ---
+    _homeAudio: null,
+    _homeFadeTimer: null,
+    _homeTargetVol: 0.28,
+
+    _ensureHomeAudio: function() {
+        if (!this._homeAudio) {
+            const a = new Audio('/sounds/home_music.mp3');
+            a.loop = true;
+            a.preload = 'none';
+            a.volume = 0;
+            this._homeAudio = a;
+        }
+        return this._homeAudio;
+    },
+
+    startHomeMusic: function() {
+        if (this.muted) return;
+        const pInicio = document.getElementById('pantalla-bienvenida');
+        if (pInicio && !pInicio.classList.contains('activa')) return;
+        const a = this._ensureHomeAudio();
+        if (this._homeFadeTimer) { clearInterval(this._homeFadeTimer); this._homeFadeTimer = null; }
+        const p = a.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+        this._homeFadeTimer = setInterval(() => {
+            if (this.muted) { this.stopHomeMusic(0.1); return; }
+            if (a.volume < this._homeTargetVol - 0.02) {
+                a.volume = Math.min(this._homeTargetVol, a.volume + 0.03);
+            } else {
+                a.volume = this._homeTargetVol;
+                clearInterval(this._homeFadeTimer);
+                this._homeFadeTimer = null;
+            }
+        }, 45);
+    },
+
+    stopHomeMusic: function(fadeSec = 0.4) {
+        const a = this._homeAudio;
+        if (!a) return;
+        if (this._homeFadeTimer) { clearInterval(this._homeFadeTimer); this._homeFadeTimer = null; }
+        const steps = Math.max(1, Math.round((fadeSec * 1000) / 40));
+        const dec = Math.max(0.02, a.volume / steps);
+        this._homeFadeTimer = setInterval(() => {
+            if (a.volume > dec) {
+                a.volume = Math.max(0, a.volume - dec);
+            } else {
+                a.volume = 0;
+                a.pause();
+                clearInterval(this._homeFadeTimer);
+                this._homeFadeTimer = null;
+            }
+        }, 40);
     },
 
     init: function() {
@@ -274,7 +336,13 @@ const SoundFX = {
 // Desbloquear y precargar en la primera interacción del usuario
 (function initSoundHooks() {
     const unlockOnce = () => {
-        if (typeof SoundFX !== 'undefined') SoundFX.init();
+        if (typeof SoundFX !== 'undefined') {
+            SoundFX.init();
+            const pInicio = document.getElementById('pantalla-bienvenida');
+            if (pInicio && pInicio.classList.contains('activa') && !SoundFX.muted) {
+                SoundFX.startHomeMusic();
+            }
+        }
         document.removeEventListener('pointerdown', unlockOnce);
     };
     document.addEventListener('pointerdown', unlockOnce, { passive: true });
