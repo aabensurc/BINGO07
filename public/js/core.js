@@ -270,7 +270,7 @@ function cambiarPantalla(idSiguientePantalla) {
         if (typeof SoundFX !== 'undefined' && SoundFX.startHomeMusic) SoundFX.startHomeMusic();
     } else {
         solicitarWakeLock();
-        if (typeof SoundFX !== 'undefined' && SoundFX.stopHomeMusic) SoundFX.stopHomeMusic(0.45);
+        if (typeof SoundFX !== 'undefined' && SoundFX.stopHomeMusic) SoundFX.stopHomeMusic(0);
     }
 }
 

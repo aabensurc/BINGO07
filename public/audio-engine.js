@@ -23,7 +23,7 @@ const SoundFX = {
         this.muted = isMuted;
         if (isMuted) {
             this.stopAllLoops(0.05);
-            this.stopHomeMusic(0.15);
+            this.stopHomeMusic(0); // iOS: pausar y mutear de inmediato
         } else {
             const pInicio = document.getElementById('pantalla-bienvenida');
             if (pInicio && pInicio.classList.contains('activa')) {
@@ -32,7 +32,7 @@ const SoundFX = {
         }
     },
 
-    // --- MÚSICA DE FONDO EN INICIO (streaming MP3 con fade-in/out suave) ---
+    // --- MÚSICA DE FONDO EN INICIO (compatible iOS Safari + Android) ---
     _homeAudio: null,
     _homeFadeTimer: null,
     _homeTargetVol: 0.28,
@@ -42,7 +42,8 @@ const SoundFX = {
             const a = new Audio('/sounds/home_music.mp3');
             a.loop = true;
             a.preload = 'none';
-            a.volume = 0;
+            a.muted = false;
+            try { a.volume = this._homeTargetVol; } catch (e) {}
             this._homeAudio = a;
         }
         return this._homeAudio;
@@ -54,32 +55,44 @@ const SoundFX = {
         if (pInicio && !pInicio.classList.contains('activa')) return;
         const a = this._ensureHomeAudio();
         if (this._homeFadeTimer) { clearInterval(this._homeFadeTimer); this._homeFadeTimer = null; }
+        a.muted = false;
+        try { a.volume = 0.05; } catch (e) {}
         const p = a.play();
         if (p && typeof p.catch === 'function') p.catch(() => {});
+        let step = 0;
+        const totalSteps = 8;
         this._homeFadeTimer = setInterval(() => {
-            if (this.muted) { this.stopHomeMusic(0.1); return; }
-            if (a.volume < this._homeTargetVol - 0.02) {
-                a.volume = Math.min(this._homeTargetVol, a.volume + 0.03);
-            } else {
-                a.volume = this._homeTargetVol;
+            if (this.muted) { this.stopHomeMusic(0); return; }
+            step++;
+            const ratio = Math.min(1, step / totalSteps);
+            try { a.volume = this._homeTargetVol * ratio; } catch (e) {}
+            if (step >= totalSteps) {
                 clearInterval(this._homeFadeTimer);
                 this._homeFadeTimer = null;
             }
         }, 45);
     },
 
-    stopHomeMusic: function(fadeSec = 0.4) {
+    stopHomeMusic: function(fadeSec = 0.35) {
         const a = this._homeAudio;
         if (!a) return;
         if (this._homeFadeTimer) { clearInterval(this._homeFadeTimer); this._homeFadeTimer = null; }
-        const steps = Math.max(1, Math.round((fadeSec * 1000) / 40));
-        const dec = Math.max(0.02, a.volume / steps);
+        if (fadeSec <= 0) {
+            a.muted = true;
+            try { a.pause(); } catch (e) {}
+            return;
+        }
+        const totalSteps = Math.max(1, Math.round((fadeSec * 1000) / 40));
+        let step = 0;
+        let startVol = this._homeTargetVol;
+        try { startVol = a.volume; } catch (e) {}
         this._homeFadeTimer = setInterval(() => {
-            if (a.volume > dec) {
-                a.volume = Math.max(0, a.volume - dec);
-            } else {
-                a.volume = 0;
-                a.pause();
+            step++;
+            const ratio = Math.max(0, 1 - step / totalSteps);
+            try { a.volume = startVol * ratio; } catch (e) {}
+            if (step >= totalSteps) {
+                a.muted = true;
+                try { a.pause(); } catch (e) {}
                 clearInterval(this._homeFadeTimer);
                 this._homeFadeTimer = null;
             }
