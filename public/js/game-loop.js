@@ -21,10 +21,42 @@ if (btnSortearFicha) {
     let _shakeActivoLocal = false;
     let _pointerDownActivo = false;
 
+    // Switch reversible: pon false para revertir al instante la animación de la bolsita
+    window.USAR_BOLSA_ANIMADA = true;
+    let _bagPourTimer = null;
+
+    const getBags = () => document.querySelectorAll('.bingo-bag-overlay');
+
     const setBolillaShaking = (on) => {
-        if (fichaActual) fichaActual.classList.toggle('is-shaking', !!on);
-        const jAct = document.getElementById('jugadorFichaActual');
-        if (jAct) jAct.classList.toggle('is-shaking', !!on);
+        if (window.USAR_BOLSA_ANIMADA) {
+            // Quitar el temblor de la bolilla actual para no marear
+            if (fichaActual) fichaActual.classList.remove('is-shaking');
+            const jAct = document.getElementById('jugadorFichaActual');
+            if (jAct) jAct.classList.remove('is-shaking');
+
+            if (_bagPourTimer) { clearTimeout(_bagPourTimer); _bagPourTimer = null; }
+            getBags().forEach(bag => {
+                if (on) {
+                    bag.classList.remove('is-bag-pour');
+                    void bag.offsetWidth;
+                    bag.classList.add('is-bag-shaking');
+                } else if (bag.classList.contains('is-bag-shaking')) {
+                    bag.classList.remove('is-bag-shaking');
+                    void bag.offsetWidth;
+                    bag.classList.add('is-bag-pour');
+                }
+            });
+            if (!on) {
+                _bagPourTimer = setTimeout(() => {
+                    getBags().forEach(b => b.classList.remove('is-bag-pour'));
+                    _bagPourTimer = null;
+                }, 620);
+            }
+        } else {
+            if (fichaActual) fichaActual.classList.toggle('is-shaking', !!on);
+            const jAct = document.getElementById('jugadorFichaActual');
+            if (jAct) jAct.classList.toggle('is-shaking', !!on);
+        }
     };
 
     const finalizarPresionSortear = (sacarBola) => {
@@ -633,6 +665,7 @@ socket.on('avisoCierreBingo', datos => {
     if (fichaActual) fichaActual.classList.remove('is-shaking');
     const jAct = document.getElementById('jugadorFichaActual');
     if (jAct) jAct.classList.remove('is-shaking');
+    document.querySelectorAll('.bingo-bag-overlay').forEach(b => b.classList.remove('is-bag-shaking', 'is-bag-pour'));
     if (sortearEnableTimer) { clearTimeout(sortearEnableTimer); sortearEnableTimer = null; }
     const soyElGanador = (miNombre === datos.primerGanador);
     avisoCuentaRegresiva.style.display = 'block';
