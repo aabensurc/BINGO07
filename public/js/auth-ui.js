@@ -195,10 +195,13 @@ function abrirModalPerfilLogros() {
         }
     }
     if (mStats) {
+        const part = p.partidasJugadas || 0;
+        const vict = p.victorias || 0;
+        const pctExito = part > 0 ? Math.round((vict / part) * 100) : 0;
         mStats.innerHTML = `
-            <div><strong>${p.partidasJugadas || 0}</strong><br>Partidas</div>
-            <div><strong>${p.victorias || 0}</strong><br>Victorias</div>
-            <div><strong><span class="coin-icon" style="width:14px;height:14px;"></span> ${Number(p.saldo || 0).toFixed(2)}</strong><br>Saldo</div>
+            <div><strong>${part}</strong><br>Partidas</div>
+            <div><strong>${vict}</strong><br>Victorias</div>
+            <div><strong>${pctExito}%</strong><br>% Éxito</div>
         `;
     }
     if (mLogros) {
@@ -226,7 +229,7 @@ function abrirModalPerfilLogros() {
             const valorActual = (chain) => {
                 if (chain === 'victorias') return p.victorias || 0;
                 if (chain === 'partidas') return p.partidasJugadas || 0;
-                if (chain === 'saldo') return Math.max(0, Number(p.saldo || 0));
+                if (chain === 'nivel') return p.nivel || 1;
                 return 0;
             };
 
@@ -237,7 +240,7 @@ function abrirModalPerfilLogros() {
                 if (l.chain && l.meta) {
                     const actual = valorActual(l.chain);
                     const pct = Math.min(100, Math.round((actual / l.meta) * 100));
-                    const txt = l.chain === 'saldo' ? `${actual.toFixed(0)}/${l.meta} fichas` : `${Math.min(actual, l.meta)}/${l.meta}`;
+                    const txt = l.chain === 'nivel' ? `Nv. ${Math.min(actual, l.meta)}/${l.meta}` : `${Math.min(actual, l.meta)}/${l.meta}`;
                     progHtml = `<div class="logro-prog-wrap"><div class="logro-prog-fill" style="width:${pct}%"></div><span>${txt}</span></div>`;
                 }
                 return `<div class="logro-item ${ok ? 'desbloqueado' : ''}">

@@ -633,15 +633,13 @@ function terminarJuego(clave) {
         const resDb = db.recordGameResult({
             playerId: jugador.playerId,
             won: esGanador,
-            patron: partida.patronJuego,
-            saldoDelta: esGanador ? gananciaNetaGanador : -perdidaPerdedor
+            patron: partida.patronJuego
         });
         if (resDb && resDb.profile) {
             jugador.nivel = resDb.profile.nivel;
             jugador.xp = resDb.profile.xp;
             jugador.logros = resDb.profile.logros;
             jugador.victorias = resDb.profile.victorias;
-            jugador.saldo = resDb.profile.saldo;
             const s = io.sockets.sockets.get(jugador.id);
             if (s) {
                 s.emit('perfilActualizado', {
@@ -810,7 +808,7 @@ io.on('connection', (socket) => {
             cartilla: cartillaInicial,
 
             victorias: statsPrevias.victorias,
-            saldo: statsPrevias.saldo,
+            saldo: 0.00,
             avatar: statsPrevias.avatar,
             nivel: statsPrevias.nivel,
             xp: statsPrevias.xp,
@@ -1066,7 +1064,7 @@ io.on('connection', (socket) => {
 
             // ¡IMPORTANTE: INICIALIZAR ESTADÍSTICAS!
             victorias: statsPrevias.victorias,
-            saldo: statsPrevias.saldo,
+            saldo: 0.00,
             avatar: statsPrevias.avatar,
             nivel: statsPrevias.nivel,
             xp: statsPrevias.xp,

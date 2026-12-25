@@ -44,11 +44,11 @@ const LOGROS_CATALOGO = {
     veterano_3: { id: 'veterano_3', chain: 'partidas', meta: 50, icono: '🎖️', nombre: 'Veterano III', desc: 'Juega 50 partidas', xp: 200 },
     veterano_4: { id: 'veterano_4', chain: 'partidas', meta: 100, icono: '🎖️', nombre: 'Maestro', desc: 'Juega 100 partidas', xp: 400 },
 
-    // Cadena: Saldo acumulado
-    millonario: { id: 'millonario', chain: 'saldo', meta: 20, icono: '💰', nombre: 'Pozo Grande I', desc: 'Acumula 20+ fichas de saldo', xp: 60 },
-    millonario_2: { id: 'millonario_2', chain: 'saldo', meta: 50, icono: '💰', nombre: 'Pozo Grande II', desc: 'Acumula 50+ fichas de saldo', xp: 120 },
-    millonario_3: { id: 'millonario_3', chain: 'saldo', meta: 100, icono: '💰', nombre: 'Pozo Grande III', desc: 'Acumula 100+ fichas de saldo', xp: 250 },
-    millonario_4: { id: 'millonario_4', chain: 'saldo', meta: 250, icono: '💰', nombre: 'Magnate', desc: 'Acumula 250+ fichas de saldo', xp: 500 }
+    // Cadena: Nivel alcanzado (reemplaza Pozo Grande para que el saldo sea solo por sala/sesión)
+    constante_1: { id: 'constante_1', chain: 'nivel', meta: 5, icono: '⭐', nombre: 'Constante I', desc: 'Alcanza el nivel 5', xp: 60 },
+    constante_2: { id: 'constante_2', chain: 'nivel', meta: 10, icono: '⭐', nombre: 'Constante II', desc: 'Alcanza el nivel 10', xp: 120 },
+    constante_3: { id: 'constante_3', chain: 'nivel', meta: 20, icono: '⭐', nombre: 'Constante III', desc: 'Alcanza el nivel 20', xp: 250 },
+    constante_4: { id: 'constante_4', chain: 'nivel', meta: 35, icono: '👑', nombre: 'Ídolo del Bingo', desc: 'Alcanza el nivel 35', xp: 500 }
 };
 
 function calcularNivel(xp) {
@@ -239,7 +239,6 @@ function recordGameResult({ playerId, won, patron, saldoDelta }) {
 
     const newVictorias = (row.victorias || 0) + (won ? 1 : 0);
     const newPartidas = (row.partidas_jugadas || 0) + 1;
-    const newSaldo = Number((Number(row.saldo || 0) + Number(saldoDelta || 0)).toFixed(2));
 
     const logros = parseLogros(row.logros);
     const nuevosLogros = [];
@@ -264,19 +263,23 @@ function recordGameResult({ playerId, won, patron, saldoDelta }) {
     if (newPartidas >= 50) grant('veterano_3');
     if (newPartidas >= 100) grant('veterano_4');
 
-    if (newSaldo >= 20) grant('millonario');
-    if (newSaldo >= 50) grant('millonario_2');
-    if (newSaldo >= 100) grant('millonario_3');
-    if (newSaldo >= 250) grant('millonario_4');
+    let newXp = (row.xp || 0) + xpGain;
+    let newNivel = calcularNivel(newXp);
 
-    const newXp = (row.xp || 0) + xpGain;
-    const newNivel = calcularNivel(newXp);
+    // Evaluar cadena de nivel (y recalcular nivel si desbloqueó XP extra)
+    if (newNivel >= 5) grant('constante_1');
+    if (newNivel >= 10) grant('constante_2');
+    if (newNivel >= 20) grant('constante_3');
+    if (newNivel >= 35) grant('constante_4');
+
+    newXp = (row.xp || 0) + xpGain;
+    newNivel = calcularNivel(newXp);
 
     db.prepare(`
         UPDATE users
-        SET xp = ?, nivel = ?, victorias = ?, partidas_jugadas = ?, saldo = ?, logros = ?
+        SET xp = ?, nivel = ?, victorias = ?, partidas_jugadas = ?, logros = ?
         WHERE player_id = ?
-    `).run(newXp, newNivel, newVictorias, newPartidas, newSaldo, JSON.stringify(logros), playerId);
+    `).run(newXp, newNivel, newVictorias, newPartidas, JSON.stringify(logros), playerId);
 
     return {
         profile: formatUserProfile(db.prepare('SELECT * FROM users WHERE player_id = ?').get(playerId)),
