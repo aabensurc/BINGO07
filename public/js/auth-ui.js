@@ -233,6 +233,20 @@ function abrirModalPerfilLogros() {
                 return 0;
             };
 
+            const iconoLogroSvg = (raw) => {
+                const map = {
+                    '🏆': 'ic-trophy',
+                    '👑': 'ic-crown',
+                    '📸': 'ic-camera',
+                    '🔥': 'ic-fire',
+                    '🎖️': 'ic-medal',
+                    '🎖': 'ic-medal',
+                    '⭐': 'ic-star'
+                };
+                const cls = map[raw];
+                return cls ? `<span class="ic-svg ic-sm ${cls}"></span>` : (raw || '');
+            };
+
             mLogros.innerHTML = visibles.map(l => {
                 const ok = desbloqueados.includes(l.id);
                 const xpBadge = l.xp ? `<small class="logro-xp-badge">+${l.xp} XP</small>` : '';
@@ -244,7 +258,7 @@ function abrirModalPerfilLogros() {
                     progHtml = `<div class="logro-prog-wrap"><div class="logro-prog-fill" style="width:${pct}%"></div><span>${txt}</span></div>`;
                 }
                 return `<div class="logro-item ${ok ? 'desbloqueado' : ''}">
-                    <div class="logro-top-row"><strong>${l.icono} ${l.nombre}</strong>${xpBadge}</div>
+                    <div class="logro-top-row"><strong>${iconoLogroSvg(l.icono)} ${l.nombre}</strong>${xpBadge}</div>
                     <span>${l.desc}</span>
                     ${progHtml}
                 </div>`;
@@ -334,7 +348,7 @@ function crearFilaSala(s, esPublica) {
             salaPrivadaSeleccionada = s.numeroSala;
             if (listaSalasPrivadas) listaSalasPrivadas.classList.add('oculto');
             if (panelPasswordPrivada) panelPasswordPrivada.classList.remove('oculto');
-            if (hintUnirsePrivada) hintUnirsePrivada.textContent = `🔒 "${s.nombreSala}" (#${formatearNumSala(s.numeroSala)}) — Ingresa la contraseña:`;
+            if (hintUnirsePrivada) hintUnirsePrivada.innerHTML = `<span class="ic-svg ic-sm ic-lock"></span> "${escaparSalaHtml(s.nombreSala)}" (#${formatearNumSala(s.numeroSala)}) — Ingresa la contraseña:`;
             if (errorUnirseModal) mostrarErrorFlotante(errorUnirseModal, '', true);
             if (btnUnirsePartida) btnUnirsePartida.disabled = false;
             if (inputClave) {
@@ -354,7 +368,7 @@ function renderizarListaSalas(salas) {
 
     if (listaSalasPublicas) {
         if (publicas.length === 0) {
-            listaSalasPublicas.innerHTML = '<div class="salas-vacio">No hay salas públicas abiertas.<br>¡Crea una y ponla en 🌐 Pública!</div>';
+            listaSalasPublicas.innerHTML = '<div class="salas-vacio">No hay salas públicas abiertas.<br>¡Crea una y ponla en <span class="ic-svg ic-sm ic-globe"></span> Pública!</div>';
         } else {
             listaSalasPublicas.innerHTML = '';
             publicas.forEach(s => listaSalasPublicas.appendChild(crearFilaSala(s, true)));
@@ -469,7 +483,7 @@ if (btnCrearPartida) {
 if (btnUnirsePartida) {
     btnUnirsePartida.addEventListener('click', () => {
         if (isReconnecting) {
-            if (errorUnirseModal) mostrarErrorFlotante(errorUnirseModal, '⏳ Verificando sesión anterior...');
+            if (errorUnirseModal) mostrarErrorFlotante(errorUnirseModal, 'Verificando sesión anterior...');
             return;
         }
         const nombreAUsar = usuarioLogueadoNombre || miNombre || (inputNombre ? inputNombre.value.trim() : '');
@@ -556,7 +570,7 @@ if (regAvatarInput) {
                 regAvatarPreview.src = registroAvatarBase64;
                 regAvatarPreview.classList.remove('oculto');
             }
-            if (regAvatarPlaceholder) regAvatarPlaceholder.textContent = '✅ Foto lista';
+            if (regAvatarPlaceholder) regAvatarPlaceholder.innerHTML = '<span class="ic-svg ic-sm ic-check"></span> Foto lista';
         } catch {
             registroAvatarBase64 = null;
         }
@@ -871,7 +885,7 @@ socket.on('resultadoVerificarSala', datos => {
         if (typeof ocultarCargando === 'function') ocultarCargando();
         window.entrandoDirectoAJuego = false;
         const avisoHost = datos.esAnfitrionEnActual
-            ? '<br><span style="color:#c0392b;">⚠️ Eres anfitrión: salir cerrará tu sala actual para todos.</span>'
+            ? '<br><span style="color:#c0392b;"><span class="ic-svg ic-sm ic-warn"></span> Eres anfitrión: salir cerrará tu sala actual para todos.</span>'
             : '';
         textoModalCambiarSala.innerHTML =
             `Estás en <strong>${escaparSalaHtml(datos.salaActualNombre || 'otra sala')}</strong>.<br>` +
@@ -945,7 +959,7 @@ if (btnConfirmarCambioSala) {
             }
             try {
                 await navigator.clipboard.writeText(url);
-                btnCopiar.innerHTML = '✅ Copiado';
+                btnCopiar.innerHTML = '<span class="ic-svg ic-sm ic-check"></span> Copiado';
                 setTimeout(() => { btnCopiar.innerHTML = '<span class="ic-svg ic-sm ic-copy"></span> Copiar Link'; }, 2000);
             } catch {
                 prompt('Copia este enlace de invitación:', url);

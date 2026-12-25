@@ -146,7 +146,7 @@ if (btnCambiarCarton) {
         CardManager.fijarIdActivo(null);
         if (checkGuardarFavorito) checkGuardarFavorito.checked = false;
         btnCambiarCarton.disabled = true;
-        btnCambiarCarton.textContent = "🔄 Generando...";
+        btnCambiarCarton.innerHTML = '<span class="ic-svg ic-sm ic-swap"></span> Generando...';
         socket.emit('pedirNuevoCarton');
     });
 }
@@ -157,7 +157,7 @@ if (btnCambiarCartonHost) {
         if (checkGuardarFavoritoHost) checkGuardarFavoritoHost.checked = false;
         if (checkGuardarFavorito) checkGuardarFavorito.checked = false;
         btnCambiarCartonHost.disabled = true;
-        btnCambiarCartonHost.textContent = "🔄 Generando...";
+        btnCambiarCartonHost.innerHTML = '<span class="ic-svg ic-sm ic-swap"></span> Generando...';
         socket.emit('pedirNuevoCarton');
     });
 }
@@ -403,7 +403,7 @@ if (btnCopiarLinkDesdeModalInfo) {
     btnCopiarLinkDesdeModalInfo.addEventListener('click', () => {
         const btnOrig = document.getElementById('btnCopiarInvitacion');
         if (btnOrig) btnOrig.click();
-        btnCopiarLinkDesdeModalInfo.innerHTML = '✅ Copiado';
+        btnCopiarLinkDesdeModalInfo.innerHTML = '<span class="ic-svg ic-sm ic-check"></span> Copiado';
         setTimeout(() => { btnCopiarLinkDesdeModalInfo.innerHTML = '<span class="ic-svg ic-sm ic-copy"></span> Copiar Link'; }, 2000);
     });
 }
@@ -428,7 +428,7 @@ socket.on('actualizarLobby', datos => {
 
         const avatarInner = j.avatar
             ? `<img src="${j.avatar}" class="avatar-mini-lobby" alt="">`
-            : `<span class="avatar-fallback-mini">👤</span>`;
+            : `<span class="avatar-fallback-mini"><span class="ic-svg ic-user" style="width:18px;height:18px;"></span></span>`;
         const nivelBadge = `<span class="badge-nivel-mini">Nv.${j.nivel || 1}</span>`;
         const rangoObj = (typeof obtenerRangoNivel === 'function') ? obtenerRangoNivel(j.nivel || 1) : null;
         const rankHtml = rangoObj
@@ -556,7 +556,7 @@ window.actualizarModalGestion = function (jugadores, expulsados = []) {
         const rankClass = index === 1 ? 'r2' : (index === 2 ? 'r3' : '');
         const avatarInner = j.avatar
             ? `<img src="${j.avatar}" class="avatar-mini-lobby" alt="">`
-            : `<span class="avatar-fallback-mini">👤</span>`;
+            : `<span class="avatar-fallback-mini"><span class="ic-svg ic-user" style="width:18px;height:18px;"></span></span>`;
         const claseEstado = j.estado === 'ausente' ? 'status-rojo' : 'status-verde';
         const hostBadge = j.esAnfitrion ? `<span class="gestion-host-badge">Anfitrión</span>` : '';
 
@@ -595,7 +595,7 @@ window.actualizarModalGestion = function (jugadores, expulsados = []) {
                 row.style.gridTemplateColumns = '1fr auto';
                 const avatarInner = e.avatar
                     ? `<img src="${e.avatar}" class="avatar-mini-lobby" alt="">`
-                    : `<span class="avatar-fallback-mini">👤</span>`;
+                    : `<span class="avatar-fallback-mini"><span class="ic-svg ic-user" style="width:18px;height:18px;"></span></span>`;
                 row.innerHTML = `
                     <div class="gestion-player-info">
                         <div class="avatar-status-wrap">${avatarInner}</div>

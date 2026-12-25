@@ -109,7 +109,7 @@ async function playAudioItem(dataUrl, playBtn, onDone) {
     }
     if (playBtn) {
         playBtn.classList.add('reproduciendo');
-        playBtn.textContent = '🔊';
+        playBtn.innerHTML = '<span class="ic-svg ic-sm ic-sound"></span>';
     }
 
     if (typeof SoundFX !== 'undefined') {
@@ -330,7 +330,7 @@ let grabandoTimer = null;
 socket.on('estadoGrabacion', datos => {
     document.querySelectorAll('.chat-grabando-indicator').forEach(el => {
         if (datos && datos.grabando && datos.nombre) {
-            el.textContent = `🎤 ${datos.nombre} está grabando un audio...`;
+            el.innerHTML = `<span class="ic-svg ic-sm ic-voice"></span> ${escapeBubbleHtml(datos.nombre)} está grabando un audio...`;
             el.classList.remove('oculto');
         } else {
             el.classList.add('oculto');
@@ -397,7 +397,7 @@ function renderFloatingBubbles() {
         let bodyHtml = '';
         if (item.type === 'audio') {
             const durTexto = item.duracion ? `0:${String(item.duracion).padStart(2, '0')}` : 'Audio';
-            bodyHtml = `<span class="cbf-voice">🎙️ ${durTexto}</span>`;
+            bodyHtml = `<span class="cbf-voice"><span class="ic-svg ic-sm ic-voice"></span> ${durTexto}</span>`;
         } else {
             bodyHtml = `<span class="cbf-text">${escapeBubbleHtml(item.msg)}</span>`;
         }
@@ -508,7 +508,7 @@ socket.on('errorChat', msg => {
         ? chatLogModal
         : (pantallaLobby.classList.contains('activa') ? chatLogLobby : (pantallaJuegoAnfitrion.classList.contains('activa') ? chatLogHost : chatLogJugador));
     if (destino && targets.includes(destino)) {
-        mostrarMensajeChat(destino, { type: 'alerta', msg: `⚠️ ${msg}` }, true);
+        mostrarMensajeChat(destino, { type: 'alerta', msg: `${msg}` }, true);
     }
 });
 
@@ -576,7 +576,7 @@ function renderizarFrasesRapidas() {
     if (bar) {
         bar.innerHTML = '';
         if (frases.length === 0) {
-            bar.innerHTML = '<span style="font-size:11px; color:#8d6334; font-weight:700;">Sin frases guardadas (toca ⚙️)</span>';
+            bar.innerHTML = '<span style="font-size:11px; color:#8d6334; font-weight:700;">Sin frases guardadas (toca <span class="ic-svg ic-sm ic-gear"></span>)</span>';
         } else {
             frases.forEach(txt => {
                 const btn = document.createElement('button');

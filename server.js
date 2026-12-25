@@ -687,7 +687,7 @@ function terminarJuego(clave) {
             }
             if (resDb.nuevosLogros && resDb.nuevosLogros.length > 0) {
                 const nombres = resDb.nuevosLogros.map(l => `${l.icono} ${l.nombre}`).join(', ');
-                enviarMensajeSistema(clave, `🏅 ${jugador.nombre} desbloqueó: ${nombres}`, 'evento');
+                enviarMensajeSistema(clave, `${jugador.nombre} desbloqueó: ${nombres}`, 'evento');
             }
         }
     });
@@ -1619,7 +1619,7 @@ io.on('connection', (socket) => {
 
                     // AVISO SUAVE: No cerramos la sala, solo avisamos.
                     // No enviamos 'errorJuego' porque eso recarga la página de los jugadores.
-                    enviarMensajeSistema(clave, `⚠️ El anfitrión perdió conexión. Esperando a que vuelva...`, 'alerta');
+                    enviarMensajeSistema(clave, `El anfitrión perdió conexión. Esperando a que vuelva...`, 'alerta');
                 }
                 // CASO B: Es Jugador Normal
                 else {
@@ -1714,7 +1714,7 @@ io.on('connection', (socket) => {
             const jugador = partida.jugadores.find(j => j.id === socket.id);
             if (jugador && jugador.estado !== 'ausente') {
                 jugador.estado = 'ausente';
-                enviarMensajeSistema(clave, `⚠️ ${jugador.nombre} perdió conexión o minimizó el juego.`, 'alerta');
+                enviarMensajeSistema(clave, `${jugador.nombre} perdió conexión o minimizó el juego.`, 'alerta');
                 actualizarLobby(clave, { tipo: 'ausente', jugador: jugador.nombre });
                 break;
             }
@@ -1727,7 +1727,7 @@ io.on('connection', (socket) => {
             const jugador = partida.jugadores.find(j => j.id === socket.id);
             if (jugador && jugador.estado !== 'presente') {
                 jugador.estado = 'presente';
-                enviarMensajeSistema(clave, `🟢 ${jugador.nombre} ha vuelto a la partida.`, 'alerta');
+                enviarMensajeSistema(clave, `${jugador.nombre} ha vuelto a la partida.`, 'alerta');
                 actualizarLobby(clave, { tipo: 'presente', jugador: jugador.nombre });
                 if (jugador.esAnfitrion && partida.autoRespaldoActivo && partida.juegoIniciado) {
                     socket.emit('autoRespaldoPregunta');
