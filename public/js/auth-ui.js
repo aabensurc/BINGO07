@@ -307,7 +307,7 @@ function crearFilaSala(s, esPublica) {
 
     row.innerHTML = `
         <div class="sala-row-info">
-            <div class="sala-row-titulo">${icono} ${escaparSalaHtml(s.nombreSala)} <small style="opacity:0.7;">#${s.numeroSala}</small></div>
+            <div class="sala-row-titulo">${icono} ${escaparSalaHtml(s.nombreSala)} <small style="opacity:0.7;">#${formatearNumSala(s.numeroSala)}</small></div>
             <div class="sala-row-sub">${escaparSalaHtml(s.anfitrion)} · ${s.jugadoresCount}/${maxJ} jug. · ${estadoTxt} · ${extra}</div>
         </div>
         <button type="button" class="btn-arcade ${btnCls} btn-entrar-sala-lista" ${deshabilitada ? 'disabled style="opacity:0.6;"' : ''}>${btnTxt}</button>
@@ -334,7 +334,7 @@ function crearFilaSala(s, esPublica) {
             salaPrivadaSeleccionada = s.numeroSala;
             if (listaSalasPrivadas) listaSalasPrivadas.classList.add('oculto');
             if (panelPasswordPrivada) panelPasswordPrivada.classList.remove('oculto');
-            if (hintUnirsePrivada) hintUnirsePrivada.textContent = `🔒 "${s.nombreSala}" (#${s.numeroSala}) — Ingresa la contraseña:`;
+            if (hintUnirsePrivada) hintUnirsePrivada.textContent = `🔒 "${s.nombreSala}" (#${formatearNumSala(s.numeroSala)}) — Ingresa la contraseña:`;
             if (errorUnirseModal) mostrarErrorFlotante(errorUnirseModal, '', true);
             if (btnUnirsePartida) btnUnirsePartida.disabled = false;
             if (inputClave) {

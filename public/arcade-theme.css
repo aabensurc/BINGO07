@@ -3271,16 +3271,16 @@ body.voz-deshabilitada .btn-mic {
 }
 
 .chat-fab-btn {
-    width: 40px !important;
-    min-width: 40px !important;
-    height: 40px !important;
+    width: 52px !important;
+    min-width: 52px !important;
+    height: 52px !important;
     padding: 0 !important;
     margin: 0 !important;
     border-radius: 50% !important;
     background: linear-gradient(180deg, #5dade2 0%, #2980b9 100%) !important;
     border: 2.5px solid #fffdf6 !important;
     box-shadow: 0 3px 0 #154360, 0 5px 12px rgba(0, 0, 0, 0.35) !important;
-    font-size: 18px !important;
+    font-size: 22px !important;
     display: flex !important;
     align-items: center;
     justify-content: center;
@@ -3289,11 +3289,11 @@ body.voz-deshabilitada .btn-mic {
 
 .chat-fab-close {
     position: absolute;
-    top: -4px;
-    right: -4px;
-    width: 17px !important;
-    min-width: 17px !important;
-    height: 17px !important;
+    top: -5px;
+    right: -5px;
+    width: 19px !important;
+    min-width: 19px !important;
+    height: 19px !important;
     padding: 0 !important;
     margin: 0 !important;
     border-radius: 50% !important;

@@ -223,10 +223,11 @@ function actualizarUIInfoSala(datos) {
     }
     if (datos.numeroSala) {
         window.salaNumeroActual = datos.numeroSala;
+        const numFmt = `#${formatearNumSala(datos.numeroSala)}`;
         const numDisp = document.getElementById('lobbyNumeroDisplay');
-        if (numDisp) numDisp.textContent = `#${datos.numeroSala}`;
-        if (displayClaveAnfitrion) displayClaveAnfitrion.textContent = `#${datos.numeroSala}`;
-        if (displayClaveJugador) displayClaveJugador.textContent = `#${datos.numeroSala}`;
+        if (numDisp) numDisp.textContent = numFmt;
+        if (displayClaveAnfitrion) displayClaveAnfitrion.textContent = numFmt;
+        if (displayClaveJugador) displayClaveJugador.textContent = numFmt;
     }
     if (datos.password) {
         window.salaPasswordActual = datos.password;
@@ -234,7 +235,7 @@ function actualizarUIInfoSala(datos) {
             inputPasswordSalaLobby.value = datos.password;
         }
     }
-    const nombreSala = datos.nombreSala || (datos.numeroSala ? `Sala #${datos.numeroSala}` : 'Sala');
+    const nombreSala = datos.nombreSala || (datos.numeroSala ? `Sala #${formatearNumSala(datos.numeroSala)}` : 'Sala');
     window.salaNombreActual = nombreSala;
 
     if (soyAnfitrion) {
@@ -372,7 +373,7 @@ function abrirModalInfoSala() {
     const passVal = document.getElementById('infoSalaPassword');
 
     if (nom) nom.textContent = window.salaNombreActual || 'Sala';
-    if (num) num.textContent = window.salaNumeroActual ? `#${window.salaNumeroActual}` : '#---';
+    if (num) num.textContent = window.salaNumeroActual ? `#${formatearNumSala(window.salaNumeroActual)}` : '#---';
     if (priv) priv.innerHTML = salaEsPublicaActual
         ? '<span class="ic-svg ic-sm ic-globe"></span> Pública'
         : '<span class="ic-svg ic-sm ic-lock"></span> Privada';

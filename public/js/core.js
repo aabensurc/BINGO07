@@ -140,6 +140,10 @@ function ocultarCargando() {
     if (ov) ov.classList.add('oculto');
 }
 
+function formatearNumSala(n) {
+    return String(n || 0).padStart(3, '0');
+}
+
 function cerrarModalesSecundarios() {
     window._pendingKickPlayerId = null;
     window._dialogoArcadeCallbacks = null;

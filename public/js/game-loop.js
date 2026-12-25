@@ -212,7 +212,7 @@ socket.on('partidaCreada', datos => {
     if (typeof SoundFX !== 'undefined' && SoundFX.playRoomCreated) SoundFX.playRoomCreated();
     localStorage.setItem(PLAYER_ID_KEY, datos.playerId);
     lobbyClave.textContent = datos.clave;
-    if (displayClaveAnfitrion) displayClaveAnfitrion.textContent = datos.numeroSala ? `#${datos.numeroSala}` : `#${datos.clave}`;
+    if (displayClaveAnfitrion) displayClaveAnfitrion.textContent = datos.numeroSala ? `#${formatearNumSala(datos.numeroSala)}` : `#${datos.clave}`;
 
     lobbyVistaAnfitrion.style.display = 'flex';
     lobbyVistaAnfitrion.style.flexDirection = 'column';
@@ -222,7 +222,7 @@ socket.on('partidaCreada', datos => {
     window.salaNumeroActual = datos.numeroSala || 0;
     window.salaPasswordActual = datos.password || datos.clave || '';
     const numDisp = document.getElementById('lobbyNumeroDisplay');
-    if (numDisp) numDisp.textContent = datos.numeroSala ? `#${datos.numeroSala}` : `#${datos.clave}`;
+    if (numDisp) numDisp.textContent = datos.numeroSala ? `#${formatearNumSala(datos.numeroSala)}` : `#${datos.clave}`;
     if (typeof aplicarEstadoVozSala === 'function') aplicarEstadoVozSala(datos.vozHabilitada);
     if (typeof actualizarUIInfoSala === 'function') actualizarUIInfoSala(datos);
     cambiarPantalla('pantalla-lobby');
@@ -234,7 +234,7 @@ socket.on('unionExitosa', datos => {
     lobbyClave.textContent = datos.clave;
     window.salaNumeroActual = datos.numeroSala || 0;
     const numDisp = document.getElementById('lobbyNumeroDisplay');
-    if (numDisp) numDisp.textContent = datos.numeroSala ? `#${datos.numeroSala}` : `#${datos.clave}`;
+    if (numDisp) numDisp.textContent = datos.numeroSala ? `#${formatearNumSala(datos.numeroSala)}` : `#${datos.clave}`;
     const modalUnirse = document.getElementById('modalUnirseSala');
     if (modalUnirse) modalUnirse.classList.remove('visible');
 

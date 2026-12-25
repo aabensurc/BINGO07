@@ -44,7 +44,17 @@ const MAX_JUGADORES_GLOBAL = 30;
 const DEFAULT_MAX_JUGADORES = 20;
 const INACTIVIDAD_AVISO_MS = 45000;   // Aviso a los 45 s
 const INACTIVIDAD_AUTO_MS = 60000;    // Auto-sorteo a los 60 s
-let contadorSalas = 100;
+
+function obtenerSiguienteNumeroSala() {
+    const usados = new Set(Object.values(partidas).map(p => Number(p.numeroSala)).filter(n => n > 0));
+    let n = 1;
+    while (usados.has(n)) n++;
+    return n;
+}
+
+function formatearNumSala(n) {
+    return String(n || 0).padStart(3, '0');
+}
 
 const partidas = {};
 const spamControl = new Map(); // socket.id -> { lastMsgAt, msgTimes[], lastMsgText, lastAudioAt, badCodeTimes[] }
@@ -797,12 +807,12 @@ io.on('connection', (socket) => {
         registrarSesionUnica(socket, playerId);
         const statsPrevias = construirDatosPerfilJugador(playerId);
 
-        const numeroSala = ++contadorSalas;
+        const numeroSala = obtenerSiguienteNumeroSala();
         partidas[clave] = {
             clave: clave,
             password: clave,
             numeroSala: numeroSala,
-            nombreSala: `Sala #${numeroSala}`,
+            nombreSala: `Sala #${formatearNumSala(numeroSala)}`,
             esPublica: false,
             vozHabilitada: true,
             maxJugadores: DEFAULT_MAX_JUGADORES,
