@@ -3723,17 +3723,6 @@ html.entrando-por-link #overlayCargando {
     box-shadow: 0 4px 0 #154360 !important;
 }
 
-/* --- ANIMACIÓN POP SUAVE AL ABRIR MODALES --- */
-.modal-overlay.visible .arcade-modal-card {
-    animation: arcadeModalPop 0.21s cubic-bezier(0.22, 1.15, 0.36, 1) both;
-}
-
-@keyframes arcadeModalPop {
-    0%   { opacity: 0; transform: scale(0.92); }
-    65%  { opacity: 1; transform: scale(1.03); }
-    100% { opacity: 1; transform: scale(1); }
-}
-
 .bingo-bag-overlay.is-bag-shaking {
     opacity: 1;
     transform: translate(-50%, 4px) scale(1);
