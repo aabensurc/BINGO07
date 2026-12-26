@@ -422,14 +422,19 @@ if (btnCerrarCuenta && modalCuenta) {
 const btnQuickSonido = document.getElementById('btnQuickSonido');
 if (btnQuickSonido) {
     const syncSoundIcon = () => {
-        const cls = (vozMuteada && efectosMuteados) ? 'ic-sound-off' : 'ic-sound';
+        const mut = (typeof SoundFX !== 'undefined') ? SoundFX.musicMuted : (localStorage.getItem('bingoMusicaMute') === 'true');
+        const cls = mut ? 'ic-sound-off' : 'ic-sound';
         btnQuickSonido.innerHTML = `<span class="ic-svg ${cls} ic-lg"></span>`;
+        btnQuickSonido.title = mut ? 'Activar música de inicio' : 'Silenciar música de inicio';
     };
     syncSoundIcon();
     btnQuickSonido.addEventListener('click', () => {
-        const mutear = !(vozMuteada && efectosMuteados);
-        actualizarPreferencias('voz', !mutear);
-        actualizarPreferencias('fx', !mutear);
+        const mutActual = (typeof SoundFX !== 'undefined') ? SoundFX.musicMuted : (localStorage.getItem('bingoMusicaMute') === 'true');
+        if (typeof SoundFX !== 'undefined' && SoundFX.setMusicMute) {
+            SoundFX.setMusicMute(!mutActual);
+        } else {
+            localStorage.setItem('bingoMusicaMute', !mutActual ? 'true' : 'false');
+        }
         syncSoundIcon();
     });
 }

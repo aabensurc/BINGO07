@@ -1,6 +1,7 @@
 const SoundFX = {
     ctx: null,
     muted: false,
+    musicMuted: localStorage.getItem('bingoMusicaMute') === 'true',
     unlocked: false,
     buffers: {},
     loading: {},
@@ -23,7 +24,14 @@ const SoundFX = {
         this.muted = isMuted;
         if (isMuted) {
             this.stopAllLoops(0.05);
-            this.stopHomeMusic(0); // iOS: pausar y mutear de inmediato
+        }
+    },
+
+    setMusicMute: function(isMuted) {
+        this.musicMuted = !!isMuted;
+        localStorage.setItem('bingoMusicaMute', this.musicMuted ? 'true' : 'false');
+        if (this.musicMuted) {
+            this.stopHomeMusic(0); // iOS: pausar y mutear de inmediato, sin fade
         } else {
             const pInicio = document.getElementById('pantalla-bienvenida');
             if (pInicio && pInicio.classList.contains('activa')) {
@@ -50,7 +58,7 @@ const SoundFX = {
     },
 
     startHomeMusic: function() {
-        if (this.muted) return;
+        if (this.musicMuted) return;
         const pInicio = document.getElementById('pantalla-bienvenida');
         if (pInicio && !pInicio.classList.contains('activa')) return;
         const a = this._ensureHomeAudio();
@@ -62,7 +70,7 @@ const SoundFX = {
         let step = 0;
         const totalSteps = 8;
         this._homeFadeTimer = setInterval(() => {
-            if (this.muted) { this.stopHomeMusic(0); return; }
+            if (this.musicMuted) { this.stopHomeMusic(0); return; }
             step++;
             const ratio = Math.min(1, step / totalSteps);
             try { a.volume = this._homeTargetVol * ratio; } catch (e) {}
@@ -348,17 +356,23 @@ const SoundFX = {
 
 // Desbloquear y precargar en la primera interacción del usuario
 (function initSoundHooks() {
-    const unlockOnce = () => {
+    const unlockOnce = (e) => {
         if (typeof SoundFX !== 'undefined') {
             SoundFX.init();
+            const esBotonMute = e && e.target && e.target.closest && e.target.closest('#btnQuickSonido');
             const pInicio = document.getElementById('pantalla-bienvenida');
-            if (pInicio && pInicio.classList.contains('activa') && !SoundFX.muted) {
+            if (!esBotonMute && pInicio && pInicio.classList.contains('activa') && !SoundFX.musicMuted) {
                 SoundFX.startHomeMusic();
             }
         }
         document.removeEventListener('pointerdown', unlockOnce);
     };
     document.addEventListener('pointerdown', unlockOnce, { passive: true });
+    document.addEventListener('DOMContentLoaded', () => {
+        if (typeof SoundFX !== 'undefined' && !SoundFX.musicMuted) {
+            SoundFX.startHomeMusic();
+        }
+    });
 
     // Sonido general de botones de menú/modales (excluye cartilla, jugar bolilla y cantar bingo)
     const BTN_SELECTOR = [
