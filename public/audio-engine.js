@@ -193,6 +193,19 @@ const SoundFX = {
     playPlayerJoin: function() { this.playFile('player_join', 0.7); },
     playPlayerLeave: function() { this.playFile('player_leave', 0.7); },
     playRoomCreated: function() { this.playFile('room_created', 0.75); },
+    // Activa cada reacción a true cuando agregues public/sounds/reaction_<tipo>.mp3
+    reactionSoundsReady: {
+        risa: false,
+        llanto: false,
+        aplausos: false,
+        fuego: false
+    },
+    playReaction: function(tipo) {
+        if (!this.reactionSoundsReady || !this.reactionSoundsReady[tipo]) return;
+        const key = `reaction_${tipo}`;
+        if (!this.soundUrls[key]) this.soundUrls[key] = `/sounds/reaction_${tipo}.mp3`;
+        this.playFile(key, 0.72);
+    },
 
     startLoop: function(key, volume = 0.72) {
         if (!this.canPlay()) return;

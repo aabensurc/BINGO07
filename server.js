@@ -1442,8 +1442,41 @@ io.on('connection', (socket) => {
         emitirEstadoListos(clave);
     });
 
+    // -- Evento: Ranking Global Top 10 --
+    socket.on('pedirRankingGlobal', () => {
+        try {
+            const top = db.getTopPlayers(10);
+            socket.emit('rankingGlobalActualizado', { top });
+        } catch (e) {
+            socket.emit('rankingGlobalActualizado', { top: [] });
+        }
+    });
+
+    // -- Evento: Reacciones rápidas flotantes (estilo Ludo World) --
+    socket.on('reaccionRapida', (datos) => {
+        const tipo = datos && typeof datos.tipo === 'string' ? datos.tipo.trim() : '';
+        const PERMITIDAS = ['risa', 'llanto', 'aplausos', 'fuego'];
+        if (!PERMITIDAS.includes(tipo)) return;
+
+        const st = obtenerEstadoSpam(socket.id);
+        const now = Date.now();
+        if (st.lastReactionAt && (now - st.lastReactionAt) < 1500) return;
+        st.lastReactionAt = now;
+
+        for (const clave in partidas) {
+            const j = partidas[clave].jugadores.find(p => p.id === socket.id);
+            if (j) {
+                io.to(clave).emit('reaccionRapida', {
+                    tipo,
+                    nombre: j.nombre
+                });
+                break;
+            }
+        }
+    });
+
     // -- Evento: Cantar Bingo (Con corrección de seguridad) --
-    socket.on('cantarBingo', () => {
+    socket.on('cantarBingo', (datos) => {
         // 1. Buscar partida y jugador (Igual que antes)
         let clave = null;
         for (const k in partidas) {
@@ -1460,10 +1493,10 @@ io.on('connection', (socket) => {
         // 2. Validaciones básicas
         if (!jugador || !partida.juegoIniciado) return socket.emit('bingoFalso');
 
-        // Anti-spam: cooldown de 6 segundos tras un Bingo Falso
+        // Anti-spam: cooldown de 10 segundos tras un Bingo Falso
         const ahora = Date.now();
-        if (jugador.ultimoBingoFalsoAt && (ahora - jugador.ultimoBingoFalsoAt) < 6000) {
-            const restantes = Math.ceil((6000 - (ahora - jugador.ultimoBingoFalsoAt)) / 1000);
+        if (jugador.ultimoBingoFalsoAt && (ahora - jugador.ultimoBingoFalsoAt) < 10000) {
+            const restantes = Math.ceil((10000 - (ahora - jugador.ultimoBingoFalsoAt)) / 1000);
             socket.emit('bingoCooldown', { segundos: restantes });
             return;
         }
@@ -1475,8 +1508,29 @@ io.on('connection', (socket) => {
 
         console.log(`Jugador ${jugador.nombre} canta BINGO. Verificando...`);
 
-        // 3. Verificar Cartón
-        const celdasGanadoras = verificarBingo(jugador.cartilla, partida.patronJuego, partida.fichasSorteadasSet);
+        // 3. Verificar Cartón (salidas en bombo)
+        const celdasSorteadas = verificarBingo(jugador.cartilla, partida.patronJuego, partida.fichasSorteadasSet);
+
+        if (!celdasSorteadas) {
+            jugador.ultimoBingoFalsoAt = Date.now();
+            socket.emit('bingoFalso');
+            enviarMensajeSistema(clave, `Bingo Falso de ${jugador.nombre}.`, 'alerta');
+            return;
+        }
+
+        // 4. Verificar que las casillas ganadoras estén realmente MARCADAS por el jugador
+        const marcasArray = (datos && Array.isArray(datos.marcas)) ? datos.marcas : [];
+        const marcasValidasSet = new Set(
+            marcasArray
+                .map(n => parseInt(n, 10))
+                .filter(n => !isNaN(n) && partida.fichasSorteadasSet.has(n))
+        );
+        const celdasGanadoras = verificarBingo(jugador.cartilla, partida.patronJuego, marcasValidasSet);
+
+        if (!celdasGanadoras) {
+            socket.emit('bingoSinMarcar', '¡Primero marca tus números ganadores en el cartón!');
+            return;
+        }
 
         if (celdasGanadoras) {
             enviarMensajeSistema(clave, `¡ALERTA! ${jugador.nombre} cantó BINGO. Verificando...`, 'alerta');

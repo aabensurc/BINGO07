@@ -658,4 +658,22 @@ if (inputNuevaFraseRapida) {
     });
 }
 
+// Reacciones rápidas flotantes dentro del modal de chat
+(function initReaccionesChat() {
+    const row = document.getElementById('chatReactionsRow');
+    if (!row) return;
+    row.querySelectorAll('.btn-reaccion-chat').forEach(btn => {
+        const tipo = btn.dataset.rx;
+        if (typeof REACCIONES_SVG !== 'undefined' && REACCIONES_SVG[tipo]) {
+            btn.innerHTML = REACCIONES_SVG[tipo];
+        }
+        btn.addEventListener('click', () => {
+            if (btn.disabled) return;
+            socket.emit('reaccionRapida', { tipo });
+            btn.disabled = true;
+            setTimeout(() => { btn.disabled = false; }, 1400);
+        });
+    });
+})();
+
 renderizarFrasesRapidas();

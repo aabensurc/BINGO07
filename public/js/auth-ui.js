@@ -265,6 +265,27 @@ function abrirModalPerfilLogros() {
             }).join('');
         }
     }
+    const gridTemas = document.getElementById('selectorTemasCarton');
+    if (gridTemas && typeof TEMAS_CARTON !== 'undefined') {
+        const miNivel = p.nivel || 1;
+        const temaActivo = localStorage.getItem('bingoTemaCarton') || 'clasico';
+        gridTemas.innerHTML = TEMAS_CARTON.map(t => {
+            const unlocked = miNivel >= t.nivel;
+            const active = temaActivo === t.id && unlocked;
+            return `<button type="button" class="tema-carton-chip ${active ? 'activo' : ''} ${unlocked ? '' : 'bloqueado'}" data-tema="${t.id}" ${unlocked ? '' : 'disabled'}>
+                <span class="tema-swatch" style="background:${t.swatch};"></span>
+                <span class="tema-nombre">${t.nombre}</span>
+                ${unlocked ? '' : `<small><span class="ic-svg ic-sm ic-lock" style="width:11px;height:11px;"></span> Nv.${t.nivel}</small>`}
+            </button>`;
+        }).join('');
+        gridTemas.querySelectorAll('.tema-carton-chip:not(.bloqueado)').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (typeof aplicarTemaCarton === 'function') aplicarTemaCarton(btn.dataset.tema);
+                gridTemas.querySelectorAll('.tema-carton-chip').forEach(b => b.classList.remove('activo'));
+                btn.classList.add('activo');
+            });
+        });
+    }
     modalPerfilLogros.classList.add('visible');
 }
 
@@ -443,6 +464,52 @@ const btnQuickLogros = document.getElementById('btnQuickLogros');
 if (btnQuickLogros) {
     btnQuickLogros.addEventListener('click', abrirModalPerfilLogros);
 }
+
+// Mini Ranking Global Top 10
+const btnQuickRanking = document.getElementById('btnQuickRanking');
+const modalRankingGlobal = document.getElementById('modalRankingGlobal');
+const listaRankingGlobal = document.getElementById('listaRankingGlobal');
+const btnCerrarRankingGlobal = document.getElementById('btnCerrarRankingGlobal');
+const btnCerrarRankingGlobalX = document.getElementById('btnCerrarRankingGlobalX');
+
+if (btnQuickRanking && modalRankingGlobal) {
+    btnQuickRanking.addEventListener('click', () => {
+        if (listaRankingGlobal) listaRankingGlobal.innerHTML = '<div style="padding:18px; color:#7a5228; font-weight:700; font-size:13px;">Cargando ranking...</div>';
+        modalRankingGlobal.classList.add('visible');
+        socket.emit('pedirRankingGlobal');
+    });
+}
+if (btnCerrarRankingGlobal && modalRankingGlobal) btnCerrarRankingGlobal.addEventListener('click', () => modalRankingGlobal.classList.remove('visible'));
+if (btnCerrarRankingGlobalX && modalRankingGlobal) btnCerrarRankingGlobalX.addEventListener('click', () => modalRankingGlobal.classList.remove('visible'));
+if (modalRankingGlobal) modalRankingGlobal.addEventListener('click', e => { if (e.target === modalRankingGlobal) modalRankingGlobal.classList.remove('visible'); });
+
+socket.on('rankingGlobalActualizado', datos => {
+    if (!listaRankingGlobal) return;
+    const top = (datos && Array.isArray(datos.top)) ? datos.top : [];
+    if (top.length === 0) {
+        listaRankingGlobal.innerHTML = '<div style="padding:18px; color:#7a5228; font-weight:700; font-size:13px;">Aún no hay jugadores registrados.</div>';
+        return;
+    }
+    listaRankingGlobal.innerHTML = top.map((u, idx) => {
+        const rango = (typeof obtenerRangoNivel === 'function') ? obtenerRangoNivel(u.nivel || 1) : null;
+        const avatarInner = u.avatar
+            ? `<img src="${u.avatar}" class="avatar-mini-lobby" alt="">`
+            : `<span class="avatar-fallback-mini"><span class="ic-svg ic-user" style="width:18px;height:18px;"></span></span>`;
+        const rankCls = idx === 0 ? '' : (idx === 1 ? 'r2' : (idx === 2 ? 'r3' : ''));
+        return `<div class="fila-gestion-card">
+            <div class="gestion-rank ${rankCls}">#${idx + 1}</div>
+            <div class="gestion-player-info">
+                <div class="avatar-status-wrap">${avatarInner}</div>
+                <div class="gestion-name-stack">
+                    <span class="gestion-name-text">${escaparSalaHtml(u.nombre)}</span>
+                    <small style="color:#7d5a34; font-weight:700; display:inline-flex; align-items:center; gap:4px;">${rango ? `<span class="rango-badge-svg" style="width:14px;height:14px;">${rango.svg}</span>${rango.nombre}` : ''} · Nv.${u.nivel || 1}</small>
+                </div>
+            </div>
+            <div class="gestion-saldo" style="font-size:12px;">${u.victorias || 0} vict.</div>
+            <div></div>
+        </div>`;
+    }).join('');
+});
 
 // Crear Partida
 if (btnCrearPartida) {

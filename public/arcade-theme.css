@@ -3455,6 +3455,7 @@ body.voz-deshabilitada .btn-mic {
 .ic-hourglass { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 3h12M6 21h12M7.5 3c0 4 4.5 6 4.5 9s-4.5 5-4.5 9M16.5 3c0 4-4.5 6-4.5 9s4.5 5 4.5 9' fill='none' stroke='%23fffaf0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M9 6h6l-3 4zM9 18h6l-3-3z' fill='%23ffe066'/%3E%3C/svg%3E"); }
 .ic-fire { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5c2 3 5.5 5.5 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2.5 1.2-4.8 2.5-6.2.2 1.8 1.2 2.8 1.2 2.8S10 5.5 12 2.5z' fill='%23f39c12' stroke='%23935116' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M12 12.5c1 1.5 2.5 2.5 2.5 4.5a2.5 2.5 0 0 1-5 0c0-1.5 1-3 2.5-4.5z' fill='%23ffe066'/%3E%3C/svg%3E"); }
 .ic-medal { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 2.5h8l-2 6h-4z' fill='%23e74c3c'/%3E%3Ccircle cx='12' cy='14.5' r='6.5' fill='%23ffd86f' stroke='%239c6419' stroke-width='1.8'/%3E%3Cpath d='M12 11l1 2.2 2.4.3-1.7 1.6.4 2.4L12 16.3l-2.1 1.2.4-2.4-1.7-1.6 2.4-.3z' fill='%23fffaf0'/%3E%3C/svg%3E"); }
+.ic-podium { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='2.5' y='13' width='6' height='8' rx='1.2' fill='%23dce3ea' stroke='%235a6b7c' stroke-width='1.4'/%3E%3Crect x='9' y='8' width='6' height='13' rx='1.2' fill='%23ffd84d' stroke='%238c5206' stroke-width='1.4'/%3E%3Crect x='15.5' y='15' width='6' height='6' rx='1.2' fill='%23e0a46e' stroke='%2378350f' stroke-width='1.4'/%3E%3Cpath d='M12 2.5l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z' fill='%23ffe066' stroke='%238c5206' stroke-width='1' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 .ic-xl { width: 56px; height: 56px; vertical-align: middle; }
 
 /* Evitar destello de pantalla de inicio cuando la URL trae ?sala= */
@@ -3721,6 +3722,176 @@ html.entrando-por-link #overlayCargando {
     background: linear-gradient(180deg, #5dade2 0%, #2980b9 100%) !important;
     border-color: #1f618d !important;
     box-shadow: 0 4px 0 #154360 !important;
+}
+
+/* --- REACCIONES RÁPIDAS FLOTANTES (ESTILO LUDO WORLD) --- */
+.chat-reactions-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: 8px;
+    margin: 6px 0 8px;
+    padding: 6px 8px;
+    background: rgba(255, 250, 238, 0.85);
+    border: 1.5px solid #dfbe84;
+    border-radius: 14px;
+}
+
+.btn-reaccion-chat {
+    width: 42px;
+    height: 42px;
+    padding: 4px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(185, 119, 14, 0.35);
+    background: linear-gradient(180deg, #ffffff 0%, #fdf2dc 100%);
+    box-shadow: 0 2px 0 rgba(185, 119, 14, 0.28);
+    cursor: pointer;
+    transition: transform 0.12s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-reaccion-chat svg { width: 100%; height: 100%; display: block; }
+.btn-reaccion-chat:active { transform: scale(0.88) translateY(1px); }
+.btn-reaccion-chat:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.floating-reaction-wrap {
+    position: fixed;
+    bottom: 90px;
+    z-index: 10080;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    transform: translateX(-50%);
+    animation: rxFloatUp 2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.floating-reaction-icon {
+    width: 60px;
+    height: 60px;
+    filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.35));
+}
+
+.floating-reaction-icon svg { width: 100%; height: 100%; display: block; }
+.floating-reaction-wrap.rx-risa .floating-reaction-icon { animation: rxWobble 0.24s ease-in-out infinite; }
+.floating-reaction-wrap.rx-llanto .floating-reaction-icon { animation: rxTremble 0.2s linear infinite; }
+.floating-reaction-wrap.rx-aplausos .floating-reaction-icon { animation: rxPulse 0.28s ease-in-out infinite; }
+.floating-reaction-wrap.rx-fuego .floating-reaction-icon { animation: rxPulse 0.22s ease-in-out infinite; }
+
+.floating-reaction-name {
+    background: rgba(15, 32, 26, 0.82);
+    color: #fffaf0;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 1px 7px;
+    border-radius: 10px;
+    white-space: nowrap;
+}
+
+@keyframes rxFloatUp {
+    0%   { opacity: 0; transform: translateX(-50%) translateY(20px) scale(0.4); }
+    15%  { opacity: 1; transform: translateX(-50%) translateY(-20px) scale(1.12); }
+    30%  { opacity: 1; transform: translateX(-50%) translateY(-55px) scale(1); }
+    80%  { opacity: 1; transform: translateX(-50%) translateY(-190px) scale(1); }
+    100% { opacity: 0; transform: translateX(-50%) translateY(-250px) scale(0.75); }
+}
+
+@keyframes rxWobble {
+    0%, 100% { transform: rotate(-10deg) scale(1.04); }
+    50%      { transform: rotate(10deg) scale(0.98); }
+}
+
+@keyframes rxTremble {
+    0%, 100% { transform: translateX(-2px); }
+    50%      { transform: translateX(2px); }
+}
+
+@keyframes rxPulse {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.16); }
+}
+
+/* --- SELECTOR Y TEMAS MODERNOS DE CARTÓN --- */
+.temas-carton-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+}
+
+.tema-carton-chip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 5px 3px;
+    border-radius: 10px;
+    border: 2px solid #dfe6e9;
+    background: #fff;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 800;
+    color: #4a2c0a;
+}
+
+.tema-carton-chip.activo {
+    border-color: #27ae60;
+    box-shadow: 0 0 0 2px rgba(39, 174, 96, 0.25);
+}
+
+.tema-carton-chip.bloqueado {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.tema-swatch {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    border: 1.5px solid rgba(0, 0, 0, 0.15);
+}
+
+body.tema-carton-cielo .contenedor-cartilla-3d {
+    background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%) !important;
+    border-color: #0284c7 !important;
+    box-shadow: 0 6px 0 #0369a1, 0 10px 22px rgba(2, 132, 199, 0.25) !important;
+}
+body.tema-carton-cielo .celda-3d {
+    background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%) !important;
+    border-color: #7dd3fc !important;
+}
+
+body.tema-carton-lavanda .contenedor-cartilla-3d {
+    background: linear-gradient(180deg, #f3e8ff 0%, #ddd6fe 100%) !important;
+    border-color: #7c3aed !important;
+    box-shadow: 0 6px 0 #5b21b6, 0 10px 22px rgba(124, 58, 237, 0.25) !important;
+}
+body.tema-carton-lavanda .celda-3d {
+    background: linear-gradient(180deg, #ffffff 0%, #faf5ff 100%) !important;
+    border-color: #c4b5fd !important;
+}
+
+body.tema-carton-esmeralda .contenedor-cartilla-3d {
+    background: linear-gradient(180deg, #d1fae5 0%, #a7f3d0 100%) !important;
+    border-color: #059669 !important;
+    box-shadow: 0 6px 0 #047857, 0 10px 22px rgba(5, 150, 105, 0.25) !important;
+}
+body.tema-carton-esmeralda .celda-3d {
+    background: linear-gradient(180deg, #ffffff 0%, #ecfdf5 100%) !important;
+    border-color: #6ee7b7 !important;
+}
+
+body.tema-carton-oro .contenedor-cartilla-3d {
+    background: linear-gradient(180deg, #fef3c7 0%, #fde68a 100%) !important;
+    border-color: #d97706 !important;
+    box-shadow: 0 6px 0 #92400e, 0 0 18px rgba(251, 191, 36, 0.5) !important;
+}
+body.tema-carton-oro .celda-3d {
+    background: linear-gradient(180deg, #fffdf4 0%, #fef9c3 100%) !important;
+    border-color: #f59e0b !important;
 }
 
 .bingo-bag-overlay.is-bag-shaking {

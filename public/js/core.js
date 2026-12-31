@@ -147,7 +147,7 @@ function formatearNumSala(n) {
 function cerrarModalesSecundarios() {
     window._pendingKickPlayerId = null;
     window._dialogoArcadeCallbacks = null;
-    ['modalChatArcade', 'modalAjustesArcade', 'modalTablero75', 'modalGestionJugadores', 'modalGestorCartones', 'modalPatronArcade', 'modalApuestaArcade', 'modalFrasesRapidas', 'modalCambiarSala', 'modalInfoSala', 'modalDialogoArcade', 'modalPrivacidad'].forEach(id => {
+    ['modalChatArcade', 'modalAjustesArcade', 'modalTablero75', 'modalGestionJugadores', 'modalGestorCartones', 'modalPatronArcade', 'modalApuestaArcade', 'modalFrasesRapidas', 'modalCambiarSala', 'modalInfoSala', 'modalDialogoArcade', 'modalPrivacidad', 'modalRankingGlobal'].forEach(id => {
         const m = document.getElementById(id);
         if (m) m.classList.remove('visible');
     });
@@ -274,30 +274,80 @@ function cambiarPantalla(idSiguientePantalla) {
     }
 }
 
-// --- VOZ TTS ---
+// --- TEMAS / MARCOS DE CARTÓN DESBLOQUEABLES POR NIVEL ---
+const TEMAS_CARTON = [
+    { id: 'clasico',   nombre: 'Clásico',   nivel: 1,  swatch: 'linear-gradient(135deg,#f5b82e,#fff3cc)' },
+    { id: 'cielo',     nombre: 'Cielo',     nivel: 5,  swatch: 'linear-gradient(135deg,#38bdf8,#e0f2fe)' },
+    { id: 'lavanda',   nombre: 'Lavanda',   nivel: 10, swatch: 'linear-gradient(135deg,#a78bfa,#f3e8ff)' },
+    { id: 'esmeralda', nombre: 'Esmeralda', nivel: 15, swatch: 'linear-gradient(135deg,#10b981,#d1fae5)' },
+    { id: 'oro',       nombre: 'Oro Real',  nivel: 25, swatch: 'linear-gradient(135deg,#f59e0b,#fef3c7)' }
+];
+
+function aplicarTemaCarton(temaId) {
+    const id = TEMAS_CARTON.some(t => t.id === temaId) ? temaId : 'clasico';
+    localStorage.setItem('bingoTemaCarton', id);
+    TEMAS_CARTON.forEach(t => document.body.classList.remove(`tema-carton-${t.id}`));
+    document.body.classList.add(`tema-carton-${id}`);
+}
+aplicarTemaCarton(localStorage.getItem('bingoTemaCarton') || 'clasico');
+
+// --- VOZ TTS (con desbloqueo y fix para Safari iPhone) ---
+let ttsTimer = null;
+let ttsUnlocked = false;
+
 function cargarVoz() {
     if (!synth) return;
     const voces = synth.getVoices();
-    vozSeleccionada = voces.find(v => v.lang === 'es-US' || v.lang === 'es_US');
-    if (!vozSeleccionada) vozSeleccionada = voces.find(v => v.lang === 'es-ES' || v.lang === 'es_ES');
-    if (!vozSeleccionada) vozSeleccionada = voces.find(v => v.lang.startsWith('es'));
+    if (!voces || voces.length === 0) return;
+    vozSeleccionada = voces.find(v => v.lang === 'es-MX' || v.lang === 'es_MX')
+        || voces.find(v => v.lang === 'es-US' || v.lang === 'es_US')
+        || voces.find(v => v.lang === 'es-ES' || v.lang === 'es_ES')
+        || voces.find(v => (v.lang || '').toLowerCase().startsWith('es'));
 }
 
 cargarVoz();
 if (synth && synth.onvoiceschanged !== undefined) synth.onvoiceschanged = cargarVoz;
 
+// Desbloqueo real de speechSynthesis en iOS Safari con el primer toque del dedo
+document.addEventListener('pointerdown', () => {
+    if (ttsUnlocked || !synth) return;
+    ttsUnlocked = true;
+    try {
+        cargarVoz();
+        const sil = new SpeechSynthesisUtterance(' ');
+        sil.volume = 0;
+        sil.rate = 2;
+        if (vozSeleccionada) sil.voice = vozSeleccionada;
+        synth.speak(sil);
+    } catch (e) {}
+}, { passive: true, once: true });
+
 function hablar(texto) {
     if (vozMuteada || !synth || (typeof isPlayingQueue !== 'undefined' && isPlayingQueue)) return;
-    synth.cancel();
-    const anuncio = new SpeechSynthesisUtterance(texto);
-    if (vozSeleccionada) {
-        anuncio.voice = vozSeleccionada;
-        anuncio.lang = vozSeleccionada.lang;
-    } else {
-        anuncio.lang = 'es-ES';
-    }
-    anuncio.rate = 0.95;
-    synth.speak(anuncio);
+    try {
+        if (!vozSeleccionada) cargarVoz();
+        if (synth.paused) synth.resume();
+        if (ttsTimer) { clearTimeout(ttsTimer); ttsTimer = null; }
+        if (synth.speaking || synth.pending) {
+            synth.cancel();
+        }
+        // Delay breve evita el bug de iOS WebKit donde cancel() borra el speak() inmediato
+        ttsTimer = setTimeout(() => {
+            ttsTimer = null;
+            if (vozMuteada) return;
+            try {
+                const anuncio = new SpeechSynthesisUtterance(String(texto));
+                if (vozSeleccionada) {
+                    anuncio.voice = vozSeleccionada;
+                    anuncio.lang = vozSeleccionada.lang;
+                } else {
+                    anuncio.lang = 'es-MX';
+                }
+                anuncio.rate = 0.96;
+                synth.speak(anuncio);
+            } catch (e) {}
+        }, 55);
+    } catch (e) {}
 }
 
 if (typeof configurarBotonesAjustes === 'function') configurarBotonesAjustes();

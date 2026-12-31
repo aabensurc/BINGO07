@@ -10,7 +10,7 @@ if (btnToggleCartillaHost && panelCartillaHost) {
 
 if (btnCantarBingoHost) {
     btnCantarBingoHost.addEventListener('click', () => {
-        socket.emit('cantarBingo');
+        socket.emit('cantarBingo', { marcas: misMarcas });
         btnCantarBingoHost.disabled = true;
         btnCantarBingoHost.textContent = 'VERIFICANDO...';
     });
@@ -162,7 +162,7 @@ if (cartillaHostContainer) cartillaHostContainer.addEventListener('click', manej
 
 if (btnCantarBingo) {
     btnCantarBingo.addEventListener('click', () => {
-        socket.emit('cantarBingo');
+        socket.emit('cantarBingo', { marcas: misMarcas });
         btnCantarBingo.disabled = true;
         btnCantarBingo.textContent = 'VERIFICANDO...';
     });
@@ -460,6 +460,59 @@ function getLetraDeNumero(num) {
     return 'O';
 }
 
+function cantarBolillaVariada(ficha) {
+    const l = ficha.letra;
+    const n = ficha.numero;
+    const frases = [
+        `${l} ${n}`,
+        `Salió la ${l}, ${n}`,
+        `Atención, ${l} ${n}`,
+        `Siguiente bolilla: ${l} ${n}`,
+        `Y ahora, ${l} ${n}`
+    ];
+    const elegida = frases[Math.floor(Math.random() * frases.length)];
+    hablar(elegida);
+}
+
+socket.on('bingoSinMarcar', msg => {
+    if (typeof SoundFX !== 'undefined' && SoundFX.playError) SoundFX.playError();
+    [btnCantarBingo, btnCantarBingoHost].forEach(btn => {
+        if (btn) {
+            btn.disabled = false;
+            btn.textContent = '¡CANTAR BINGO!';
+        }
+    });
+    if (typeof mostrarAvisoArcade === 'function') {
+        mostrarAvisoArcade(msg || '¡Primero marca tus números ganadores en el cartón!', null, '¡MÁRCALAS PRIMERO!');
+    }
+});
+
+// --- REACCIONES RÁPIDAS FLOTANTES (SVG animados + espacio de audio) ---
+const REACCIONES_SVG = {
+    risa: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#ffd84d" stroke="#8c5206" stroke-width="3"/><path d="M18 24c2-4 7-4 9 0M37 24c2-4 7-4 9 0" fill="none" stroke="#5c3300" stroke-width="4" stroke-linecap="round"/><path d="M16 34c3 12 29 12 32 0z" fill="#78281f" stroke="#5c3300" stroke-width="2.5" stroke-linejoin="round"/><path d="M22 35h20v4H22z" fill="#fffaf0"/><ellipse cx="13" cy="33" rx="4.5" ry="7" transform="rotate(-25 13 33)" fill="#5dade2"/><ellipse cx="51" cy="33" rx="4.5" ry="7" transform="rotate(25 51 33)" fill="#5dade2"/></svg>`,
+    llanto: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#ffd84d" stroke="#8c5206" stroke-width="3"/><path d="M18 26h9M37 26h9" stroke="#5c3300" stroke-width="4" stroke-linecap="round"/><rect x="19" y="28" width="7" height="22" rx="3.5" fill="#5dade2" opacity="0.9"/><rect x="38" y="28" width="7" height="22" rx="3.5" fill="#5dade2" opacity="0.9"/><path d="M22 47c4-6 16-6 20 0" fill="none" stroke="#5c3300" stroke-width="3.8" stroke-linecap="round"/></svg>`,
+    aplausos: `<svg viewBox="0 0 64 64"><path d="M22 10l-2-5M32 8V3M42 10l2-5" stroke="#f39c12" stroke-width="3.2" stroke-linecap="round"/><path d="M18 39l8-18c1.2-2.6 4.5-1.5 3.8 1.2l-3 10 9-13c1.6-2.2 4.8-.3 3.4 2L33 31l7-8c1.8-2 4.6.2 3.1 2.4l-9 13c-1.8 2.6-2 6-1 9-3 5-12 6-15 1-2-3.5-2-7 0-9.4z" fill="#ffe0a3" stroke="#8c5206" stroke-width="2.5" stroke-linejoin="round"/><path d="M25 46l8-17c1.2-2.6 4.4-1.4 3.7 1.3l-2.5 9.5 8-12c1.5-2.2 4.5-.3 3.1 2L39 40l6.5-7c1.8-2 4.5.2 3 2.4L39 48c-2 3-10 4-14-2z" fill="#ffc966" stroke="#8c5206" stroke-width="2.3" stroke-linejoin="round"/></svg>`,
+    fuego: `<svg viewBox="0 0 64 64"><path d="M32 4c5 8 18 14 18 31a18 18 0 0 1-36 0c0-8 4-14 8-19 .5 5 3 8 3 8S26 12 32 4z" fill="#f39c12" stroke="#935116" stroke-width="2.8" stroke-linejoin="round"/><path d="M32 28c3 4 9 7 9 14a9 9 0 0 1-18 0c0-4 3-9 9-14z" fill="#ffe066"/><circle cx="29" cy="44" r="2.2" fill="#fffaf0" opacity="0.8"/></svg>`
+};
+
+function lanzarReaccionFlotante(tipo, nombre) {
+    const svg = REACCIONES_SVG[tipo];
+    if (!svg) return;
+    if (typeof SoundFX !== 'undefined' && SoundFX.playReaction) SoundFX.playReaction(tipo);
+    const wrap = document.createElement('div');
+    wrap.className = `floating-reaction-wrap rx-${tipo}`;
+    const leftPct = 18 + Math.random() * 64;
+    wrap.style.left = `${leftPct}%`;
+    wrap.innerHTML = `<div class="floating-reaction-icon">${svg}</div>${nombre ? `<span class="floating-reaction-name">${String(nombre).slice(0, 12)}</span>` : ''}`;
+    document.body.appendChild(wrap);
+    setTimeout(() => { if (wrap.parentNode) wrap.remove(); }, 2100);
+}
+
+socket.on('reaccionRapida', datos => {
+    if (!datos || !datos.tipo) return;
+    lanzarReaccionFlotante(datos.tipo, datos.nombre);
+});
+
 socket.on('fichaAnunciada', datos => {
     SoundFX.playNewBall();
     const { ficha } = datos;
@@ -486,8 +539,7 @@ socket.on('fichaAnunciada', datos => {
                 }
             }, 900);
         }
-        const letra = ficha.letra.split('').join(' ');
-        hablar(`${letra} ${ficha.numero}`);
+        cantarBolillaVariada(ficha);
 
         const miCelda = cartillaHostContainer.querySelector(`.celda-3d[data-numero="${String(ficha.numero)}"]`);
         if (miCelda) {
@@ -498,8 +550,7 @@ socket.on('fichaAnunciada', datos => {
         if (typeof HostUI !== 'undefined') HostUI.marcarFicha(ficha, null);
         actualizarBolasJugador(ficha, true);
         programarMostrarBtnListoJugador();
-        const letra = ficha.letra.split('').join(' ');
-        hablar(`${letra} ${ficha.numero}`);
+        cantarBolillaVariada(ficha);
         const miCelda = cartillaJugador.querySelector(`.celda-3d[data-numero="${String(ficha.numero)}"]`);
         if (miCelda) {
             miCelda.classList.add('llamada');

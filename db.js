@@ -287,11 +287,30 @@ function recordGameResult({ playerId, won, patron, saldoDelta }) {
     };
 }
 
+function getTopPlayers(limit = 10) {
+    const n = Math.max(1, Math.min(25, parseInt(limit, 10) || 10));
+    const rows = db.prepare(`
+        SELECT nombre, avatar, nivel, xp, victorias, partidas_jugadas
+        FROM users
+        ORDER BY nivel DESC, xp DESC, victorias DESC
+        LIMIT ?
+    `).all(n);
+    return rows.map(r => ({
+        nombre: r.nombre,
+        avatar: r.avatar || null,
+        nivel: r.nivel || 1,
+        xp: r.xp || 0,
+        victorias: r.victorias || 0,
+        partidasJugadas: r.partidas_jugadas || 0
+    }));
+}
+
 module.exports = {
     LOGROS_CATALOGO,
     authenticateUser,
     registerUser,
     updateUserAvatar,
     getUserProfile,
+    getTopPlayers,
     recordGameResult
 };
