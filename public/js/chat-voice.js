@@ -398,7 +398,8 @@ function renderFloatingBubbles() {
         let bubbleExtraCls = '';
         if (item.type === 'reaction') {
             bubbleExtraCls = ' is-reaction-bubble';
-            bodyHtml = `<img class="cbf-reaction-img" src="/images/rx/${item.tipo}.webp" alt="${escapeBubbleHtml(item.tipo)}">`;
+            const rxNonce = item.nonce || '';
+            bodyHtml = `<img class="cbf-reaction-img" src="/images/rx/${item.tipo}.webp?v=${rxNonce}" alt="${escapeBubbleHtml(item.tipo)}">`;
         } else if (item.type === 'audio') {
             const durTexto = item.duracion ? `0:${String(item.duracion).padStart(2, '0')}` : 'Audio';
             bodyHtml = `<span class="cbf-voice"><span class="ic-svg ic-sm ic-voice"></span> ${durTexto}</span>`;
@@ -470,7 +471,9 @@ function mostrarSiguienteBurbuja() {
     renderFloatingBubbles();
     if (typeof SoundFX !== 'undefined' && SoundFX.playChatBubble) SoundFX.playChatBubble();
 
-    const duracionMs = calcularDuracionBurbuja(floatingCurrent, floatingChatQueue.length > 0);
+    const duracionMs = floatingCurrent.type === 'reaction'
+        ? 1820
+        : calcularDuracionBurbuja(floatingCurrent, floatingChatQueue.length > 0);
     floatingTimer = setTimeout(mostrarSiguienteBurbuja, duracionMs);
 }
 
@@ -481,6 +484,7 @@ function pushFloatingBubble(data) {
     floatingChatQueue.push({
         type: data.type,
         tipo: data.tipo || '',
+        nonce: data.type === 'reaction' ? Date.now() : '',
         nombre: data.nombre || '',
         msg: data.msg || '',
         duracion: data.duracion || null,
