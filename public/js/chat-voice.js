@@ -381,14 +381,49 @@ function renderFloatingBubbles() {
         document.getElementById('chatBubblesJugador')
     ].filter(Boolean);
 
+    const lobbySlot = document.getElementById('lobbyReactionSlot');
+    const enLobby = pantallaLobby && pantallaLobby.classList.contains('activa');
+
     if (!burbujasChatActivas) {
         containers.forEach(c => { c.innerHTML = ''; });
+        if (lobbySlot) lobbySlot.innerHTML = '';
         return;
     }
 
     // Si hay mensaje activo, mostramos foto + burbuja (ocultando el botón 💬 por defecto)
     if (floatingCurrent) {
         const item = floatingCurrent;
+        if (enLobby && item.type === 'reaction' && lobbySlot) {
+            const rxNonce = item.nonce || '';
+            lobbySlot.innerHTML = `
+                <div class="lobby-reaction-pill">
+                    <span>${escapeBubbleHtml(item.nombre || '')}</span>
+                    <img class="cbf-reaction-img" src="/images/rx/${item.tipo}.webp?v=${rxNonce}" alt="${escapeBubbleHtml(item.tipo)}">
+                </div>
+            `;
+            const img = lobbySlot.querySelector('.cbf-reaction-img');
+            if (img) {
+                img.style.visibility = 'hidden';
+                let fired = false;
+                const onReady = () => {
+                    if (fired) return;
+                    fired = true;
+                    img.style.visibility = 'visible';
+                    if (typeof SoundFX !== 'undefined' && SoundFX.playReaction) SoundFX.playReaction(item.tipo);
+                    if (floatingCurrent === item) {
+                        if (floatingTimer) clearTimeout(floatingTimer);
+                        floatingTimer = setTimeout(mostrarSiguienteBurbuja, 1580);
+                    }
+                };
+                if (img.complete && img.naturalWidth > 0) onReady();
+                else {
+                    img.addEventListener('load', onReady, { once: true });
+                    img.addEventListener('error', onReady, { once: true });
+                }
+            }
+            return;
+        }
+        if (lobbySlot) lobbySlot.innerHTML = '';
         const inicial = escapeBubbleHtml((item.nombre || '?').trim().charAt(0).toUpperCase());
         const avatarHtml = item.avatar
             ? `<img class="cbf-avatar-img" src="${item.avatar}" alt="">`
@@ -445,6 +480,7 @@ function renderFloatingBubbles() {
         return;
     }
 
+    if (lobbySlot) lobbySlot.innerHTML = '';
     // Si no hay mensaje activo y no cerraron el botón, mostramos la burbuja azul rápida con ✕
     if (!botonBurbujaOculto) {
         const fabHtml = `
