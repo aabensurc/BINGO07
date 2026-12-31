@@ -510,7 +510,15 @@ function lanzarReaccionFlotante(tipo, nombre) {
 
 socket.on('reaccionRapida', datos => {
     if (!datos || !datos.tipo) return;
-    lanzarReaccionFlotante(datos.tipo, datos.nombre);
+    if (typeof SoundFX !== 'undefined' && SoundFX.playReaction) SoundFX.playReaction(datos.tipo);
+    if (typeof pushFloatingBubble === 'function') {
+        pushFloatingBubble({
+            type: 'reaction',
+            tipo: datos.tipo,
+            nombre: datos.nombre || '',
+            avatar: datos.avatar || null
+        });
+    }
 });
 
 socket.on('fichaAnunciada', datos => {

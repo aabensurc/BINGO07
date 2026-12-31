@@ -1455,7 +1455,7 @@ io.on('connection', (socket) => {
     // -- Evento: Reacciones rápidas flotantes (estilo Ludo World) --
     socket.on('reaccionRapida', (datos) => {
         const tipo = datos && typeof datos.tipo === 'string' ? datos.tipo.trim() : '';
-        const PERMITIDAS = ['risa', 'llanto', 'aplausos', 'fuego'];
+        const PERMITIDAS = ['risa', 'llanto', 'sorpresa', 'sospecha', 'feliz'];
         if (!PERMITIDAS.includes(tipo)) return;
 
         const st = obtenerEstadoSpam(socket.id);
@@ -1468,7 +1468,8 @@ io.on('connection', (socket) => {
             if (j) {
                 io.to(clave).emit('reaccionRapida', {
                     tipo,
-                    nombre: j.nombre
+                    nombre: j.nombre,
+                    avatar: j.avatar || null
                 });
                 break;
             }

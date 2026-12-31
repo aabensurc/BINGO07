@@ -395,7 +395,11 @@ function renderFloatingBubbles() {
             : `<span class="cbf-avatar-fallback">${inicial}</span>`;
 
         let bodyHtml = '';
-        if (item.type === 'audio') {
+        let bubbleExtraCls = '';
+        if (item.type === 'reaction') {
+            bubbleExtraCls = ' is-reaction-bubble';
+            bodyHtml = `<img class="cbf-reaction-img" src="/images/rx/${item.tipo}.webp" alt="${escapeBubbleHtml(item.tipo)}">`;
+        } else if (item.type === 'audio') {
             const durTexto = item.duracion ? `0:${String(item.duracion).padStart(2, '0')}` : 'Audio';
             bodyHtml = `<span class="cbf-voice"><span class="ic-svg ic-sm ic-voice"></span> ${durTexto}</span>`;
         } else {
@@ -403,7 +407,7 @@ function renderFloatingBubbles() {
         }
 
         const html = `
-            <div class="chat-bubble-float bubble-newest">
+            <div class="chat-bubble-float bubble-newest${bubbleExtraCls}">
                 <div class="cbf-avatar">${avatarHtml}</div>
                 <div class="cbf-body">${bodyHtml}</div>
             </div>
@@ -472,10 +476,11 @@ function mostrarSiguienteBurbuja() {
 
 function pushFloatingBubble(data) {
     if (!burbujasChatActivas) return;
-    if (!data || (data.type !== 'usuario' && data.type !== 'audio')) return;
+    if (!data || (data.type !== 'usuario' && data.type !== 'audio' && data.type !== 'reaction')) return;
 
     floatingChatQueue.push({
         type: data.type,
+        tipo: data.tipo || '',
         nombre: data.nombre || '',
         msg: data.msg || '',
         duracion: data.duracion || null,
@@ -658,18 +663,16 @@ if (inputNuevaFraseRapida) {
     });
 }
 
-// Reacciones rápidas flotantes dentro del modal de chat
+// Reacciones rápidas animadas (WebP 8 cuadros) dentro del modal de chat
 (function initReaccionesChat() {
     const row = document.getElementById('chatReactionsRow');
     if (!row) return;
     row.querySelectorAll('.btn-reaccion-chat').forEach(btn => {
         const tipo = btn.dataset.rx;
-        if (typeof REACCIONES_SVG !== 'undefined' && REACCIONES_SVG[tipo]) {
-            btn.innerHTML = REACCIONES_SVG[tipo];
-        }
         btn.addEventListener('click', () => {
             if (btn.disabled) return;
             socket.emit('reaccionRapida', { tipo });
+            if (modalChatArcade) modalChatArcade.classList.remove('visible');
             btn.disabled = true;
             setTimeout(() => { btn.disabled = false; }, 1400);
         });

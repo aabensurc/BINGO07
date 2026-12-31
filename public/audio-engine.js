@@ -197,8 +197,9 @@ const SoundFX = {
     reactionSoundsReady: {
         risa: false,
         llanto: false,
-        aplausos: false,
-        fuego: false
+        sorpresa: false,
+        sospecha: false,
+        feliz: false
     },
     playReaction: function(tipo) {
         if (!this.reactionSoundsReady || !this.reactionSoundsReady[tipo]) return;
