@@ -472,7 +472,7 @@ function mostrarSiguienteBurbuja() {
     if (typeof SoundFX !== 'undefined' && SoundFX.playChatBubble) SoundFX.playChatBubble();
 
     const duracionMs = floatingCurrent.type === 'reaction'
-        ? 1820
+        ? 1580
         : calcularDuracionBurbuja(floatingCurrent, floatingChatQueue.length > 0);
     floatingTimer = setTimeout(mostrarSiguienteBurbuja, duracionMs);
 }
