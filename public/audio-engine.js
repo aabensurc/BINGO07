@@ -198,8 +198,10 @@ const SoundFX = {
         risa: false,
         llanto: false,
         sorpresa: false,
-        sospecha: false,
-        feliz: false
+        ira: false,
+        feliz: false,
+        tension: false,
+        sarcasmo: false
     },
     playReaction: function(tipo) {
         if (!this.reactionSoundsReady || !this.reactionSoundsReady[tipo]) return;

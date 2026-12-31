@@ -3728,20 +3728,26 @@ html.entrando-por-link #overlayCargando {
 .chat-reactions-row {
     display: flex;
     align-items: center;
-    justify-content: space-around;
-    gap: 8px;
+    justify-content: flex-start;
+    gap: 5px;
     margin: 6px 0 8px;
-    padding: 6px 8px;
+    padding: 5px 6px;
     background: rgba(255, 250, 238, 0.85);
     border: 1.5px solid #dfbe84;
     border-radius: 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
 }
 
+.chat-reactions-row::-webkit-scrollbar { display: none; }
+
 .btn-reaccion-chat {
-    width: 42px;
-    height: 42px;
-    padding: 4px;
-    border-radius: 12px;
+    flex: 1 0 38px;
+    min-width: 38px;
+    max-width: 46px;
+    height: 38px;
+    padding: 3px;
+    border-radius: 11px;
     border: 1.5px solid rgba(185, 119, 14, 0.35);
     background: linear-gradient(180deg, #ffffff 0%, #fdf2dc 100%);
     box-shadow: 0 2px 0 rgba(185, 119, 14, 0.28);
