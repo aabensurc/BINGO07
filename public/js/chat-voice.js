@@ -413,7 +413,35 @@ function renderFloatingBubbles() {
                 <div class="cbf-body">${bodyHtml}</div>
             </div>
         `;
-        containers.forEach(c => { c.innerHTML = html; });
+        containers.forEach(c => {
+            c.innerHTML = html;
+            if (item.type === 'reaction') {
+                const img = c.querySelector('.cbf-reaction-img');
+                if (img) {
+                    img.style.visibility = 'hidden';
+                    let fired = false;
+                    const onReady = () => {
+                        if (fired) return;
+                        fired = true;
+                        img.style.visibility = 'visible';
+                        if (c === containers[0]) {
+                            if (typeof SoundFX !== 'undefined' && SoundFX.playReaction) {
+                                SoundFX.playReaction(item.tipo);
+                            }
+                            if (floatingCurrent === item) {
+                                if (floatingTimer) clearTimeout(floatingTimer);
+                                floatingTimer = setTimeout(mostrarSiguienteBurbuja, 1580);
+                            }
+                        }
+                    };
+                    if (img.complete && img.naturalWidth > 0) onReady();
+                    else {
+                        img.addEventListener('load', onReady, { once: true });
+                        img.addEventListener('error', onReady, { once: true });
+                    }
+                }
+            }
+        });
         return;
     }
 
@@ -474,7 +502,7 @@ function mostrarSiguienteBurbuja() {
     }
 
     const duracionMs = floatingCurrent.type === 'reaction'
-        ? 1580
+        ? 3500
         : calcularDuracionBurbuja(floatingCurrent, floatingChatQueue.length > 0);
     floatingTimer = setTimeout(mostrarSiguienteBurbuja, duracionMs);
 }
