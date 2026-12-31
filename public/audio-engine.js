@@ -195,19 +195,19 @@ const SoundFX = {
     playRoomCreated: function() { this.playFile('room_created', 0.75); },
     // Activa cada reacción a true cuando agregues public/sounds/reaction_<tipo>.mp3
     reactionSoundsReady: {
-        risa: false,
-        llanto: false,
-        sorpresa: false,
-        ira: false,
-        feliz: false,
-        tension: false,
-        sarcasmo: false
+        risa: true,
+        llanto: true,
+        sorpresa: true,
+        ira: true,
+        feliz: true,
+        tension: true,
+        sarcasmo: true
     },
     playReaction: function(tipo) {
         if (!this.reactionSoundsReady || !this.reactionSoundsReady[tipo]) return;
         const key = `reaction_${tipo}`;
-        if (!this.soundUrls[key]) this.soundUrls[key] = `/sounds/reaction_${tipo}.mp3`;
-        this.playFile(key, 0.72);
+        if (!this.soundUrls[key]) this.soundUrls[key] = `/sounds/emojis/${tipo}.mp3`;
+        this.playFile(key, 0.85);
     },
 
     startLoop: function(key, volume = 0.72) {

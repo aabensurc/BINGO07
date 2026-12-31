@@ -469,7 +469,9 @@ function mostrarSiguienteBurbuja() {
 
     floatingCurrent = floatingChatQueue.shift();
     renderFloatingBubbles();
-    if (typeof SoundFX !== 'undefined' && SoundFX.playChatBubble) SoundFX.playChatBubble();
+    if (floatingCurrent.type !== 'reaction' && typeof SoundFX !== 'undefined' && SoundFX.playChatBubble) {
+        SoundFX.playChatBubble();
+    }
 
     const duracionMs = floatingCurrent.type === 'reaction'
         ? 1580
